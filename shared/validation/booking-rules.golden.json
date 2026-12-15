@@ -1,0 +1,79 @@
+{
+  "constants": {
+    "stayStatus": ["Scheduled", "Checked In", "Cancelled", "No Show"],
+    "profitSplitMode": ["single", "equal", "manual"],
+    "bookingMoneyFields": [
+      "totalAmount",
+      "hotelCost",
+      "amountPaid",
+      "transportationCost",
+      "visaCost",
+      "otherCost",
+      "clientPaid",
+      "commission"
+    ]
+  },
+  "money": [
+    { "name": "positive integer", "value": 125, "valid": true },
+    { "name": "zero", "value": 0, "valid": true },
+    { "name": "decimal", "value": 12.5, "valid": true },
+    { "name": "numeric string", "value": " 12.50 ", "valid": true },
+    { "name": "negative", "value": -0.01, "valid": false },
+    { "name": "non-numeric string", "value": "12x", "valid": false },
+    { "name": "blank string", "value": " ", "valid": false },
+    { "name": "null", "value": null, "valid": false },
+    { "name": "undefined", "value": { "$undefined": true }, "valid": false },
+    { "name": "NaN", "value": { "$nan": true }, "valid": false },
+    { "name": "positive infinity", "value": { "$inf": true }, "valid": false },
+    { "name": "boolean", "value": true, "valid": false }
+  ],
+  "number": [
+    { "name": "integer", "value": 2, "valid": true },
+    { "name": "decimal", "value": 2.5, "valid": true },
+    { "name": "numeric string", "value": "2.5", "valid": true },
+    { "name": "zero", "value": 0, "valid": true },
+    { "name": "negative finite", "value": -1, "valid": true },
+    { "name": "non-numeric string", "value": "two", "valid": false },
+    { "name": "blank string", "value": " ", "valid": false },
+    { "name": "null", "value": null, "valid": false },
+    { "name": "undefined", "value": { "$undefined": true }, "valid": false },
+    { "name": "NaN", "value": { "$nan": true }, "valid": false },
+    { "name": "negative infinity", "value": { "$negInf": true }, "valid": false },
+    { "name": "array", "value": [], "valid": false }
+  ],
+  "requiredString": [
+    { "name": "non-empty string", "value": "Ada", "valid": true },
+    { "name": "string with surrounding whitespace", "value": " Ada ", "valid": true },
+    { "name": "empty string", "value": "", "valid": false },
+    { "name": "whitespace-only string", "value": "  \t", "valid": false },
+    { "name": "number", "value": 1, "valid": false },
+    { "name": "null", "value": null, "valid": false },
+    { "name": "undefined", "value": { "$undefined": true }, "valid": false }
+  ],
+  "payloads": [
+    { "name": "valid create with optional values omitted", "doc": { "clientName": "Ada", "hotelName": "Hilton" }, "requireRequired": true, "valid": true },
+    { "name": "valid partial update", "doc": { "stayStatus": "Checked In", "guests": "2" }, "requireRequired": false, "valid": true },
+    { "name": "missing create names", "doc": {}, "requireRequired": true, "valid": false },
+    { "name": "whitespace-only required create name", "doc": { "clientName": "  ", "hotelName": "Hilton" }, "requireRequired": true, "valid": false },
+    { "name": "invalid numeric booking field", "doc": { "guests": "many" }, "requireRequired": false, "valid": false },
+    { "name": "invalid stay status", "doc": { "stayStatus": "Pending" }, "requireRequired": false, "valid": false },
+    { "name": "invalid profit split mode", "doc": { "profitSplitMode": "half" }, "requireRequired": false, "valid": false },
+    { "name": "non-object payload", "doc": null, "requireRequired": false, "valid": false },
+    { "name": "valid decimal for totalAmount", "doc": { "totalAmount": 12.5 }, "requireRequired": false, "valid": true },
+    { "name": "negative totalAmount", "doc": { "totalAmount": -1 }, "requireRequired": false, "valid": false },
+    { "name": "valid decimal for hotelCost", "doc": { "hotelCost": 12.5 }, "requireRequired": false, "valid": true },
+    { "name": "negative hotelCost", "doc": { "hotelCost": -1 }, "requireRequired": false, "valid": false },
+    { "name": "valid decimal for amountPaid", "doc": { "amountPaid": 12.5 }, "requireRequired": false, "valid": true },
+    { "name": "negative amountPaid", "doc": { "amountPaid": -1 }, "requireRequired": false, "valid": false },
+    { "name": "valid decimal for transportationCost", "doc": { "transportationCost": 12.5 }, "requireRequired": false, "valid": true },
+    { "name": "negative transportationCost", "doc": { "transportationCost": -1 }, "requireRequired": false, "valid": false },
+    { "name": "valid decimal for visaCost", "doc": { "visaCost": 12.5 }, "requireRequired": false, "valid": true },
+    { "name": "negative visaCost", "doc": { "visaCost": -1 }, "requireRequired": false, "valid": false },
+    { "name": "valid decimal for otherCost", "doc": { "otherCost": 12.5 }, "requireRequired": false, "valid": true },
+    { "name": "negative otherCost", "doc": { "otherCost": -1 }, "requireRequired": false, "valid": false },
+    { "name": "valid decimal for clientPaid", "doc": { "clientPaid": 12.5 }, "requireRequired": false, "valid": true },
+    { "name": "negative clientPaid", "doc": { "clientPaid": -1 }, "requireRequired": false, "valid": false },
+    { "name": "valid decimal for commission", "doc": { "commission": 12.5 }, "requireRequired": false, "valid": true },
+    { "name": "negative commission", "doc": { "commission": -1 }, "requireRequired": false, "valid": false }
+  ]
+}

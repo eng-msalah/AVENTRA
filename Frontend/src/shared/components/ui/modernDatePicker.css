@@ -1,0 +1,309 @@
+/* ============================================================
+   ModernDatePicker — custom calendar popup replacing native
+   <input type="date">. Sits in the shared token theme (light +
+   dark aware) and reuses ModernSelect for month/year jumping.
+   ============================================================ */
+
+.mdc {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  vertical-align: middle;
+}
+.mdc--block {
+  display: block;
+  width: 100%;
+}
+
+.mdc__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  text-align: start;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--color-text);
+}
+.mdc__trigger:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.mdc__value {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mdc__value--split {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2);
+  white-space: normal;
+}
+.mdc__value--split .mdc__field {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.mdc__value--split .mdc__field-label {
+  font-size: var(--text-xs);
+  line-height: 1.2;
+  color: var(--color-text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mdc__value--split .mdc__field-value {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mdc__value--placeholder .mdc__field-value {
+  color: var(--color-text-faint);
+}
+.mdc__value--split .mdc__field-sep {
+  align-self: center;
+  color: var(--color-text-faint);
+}
+.mdc__value--placeholder {
+  color: var(--color-text-faint);
+}
+
+.mdc__icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  color: var(--color-text-faint);
+}
+
+.mdc__menu {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+  top: calc(100% + var(--space-1_5));
+  width: 19rem;
+  max-width: min(19rem, calc(100vw - var(--space-4)));
+  z-index: var(--z-dropdown);
+  margin: 0;
+  padding: var(--space-2_5);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+  touch-action: pan-y;
+}
+.mdc__menu--up {
+  top: auto;
+  bottom: calc(100% + var(--space-1_5));
+}
+
+.mdc__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+}
+
+.mdc__nav {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+.mdc__nav:hover {
+  background-color: var(--color-surface-muted);
+  color: var(--color-primary);
+}
+.mdc__nav:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--color-focus-ring);
+}
+
+.mdc__jump {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.mdc__jump--month {
+  flex: 1 1 6.5rem;
+}
+.mdc__jump--year {
+  flex: 0 0 auto;
+}
+.mdc__jump-select {
+  min-height: 30px;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+}
+
+.mdc__weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--space-0_5);
+  margin-bottom: var(--space-1);
+}
+.mdc__weekday {
+  padding: var(--space-0_5) 0;
+  text-align: center;
+  font-size: 0.625rem;
+  line-height: 1.2;
+  font-weight: var(--weight-medium);
+  color: var(--color-text-faint);
+  white-space: nowrap;
+}
+
+.mdc__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--space-0_5);
+  /* The month carousel animates transform/opacity on every slide; promote it to
+     its own compositor layer up front so the first animation never pays a
+     one-frame layer-promotion hitch and each frame stays on the GPU. */
+  will-change: transform;
+}
+
+/* Clips the sliding month so the carousel never bleeds outside the popup. */
+.mdc__shelf {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+/* Muted adjacent-month days (previous/next month) — unmistakably de-emphasized
+   but still clickable, mirroring native calendar apps. */
+.mdc__day--muted {
+  color: var(--color-text-faint);
+  opacity: 0.55;
+}
+.mdc__day--muted.mdc__day--selected,
+.mdc__day--muted.mdc__day--in-range {
+  opacity: 1;
+}
+
+/* Month slide-in/out animation. Debounced in JS (`useMonthSwipe`) so rapid
+   swipes never stack. Only transform/opacity are animated (GPU-friendly). */
+.mdc__grid--out-left,
+.mdc__grid--out-right,
+.mdc__grid--in-left,
+.mdc__grid--in-right {
+  will-change: transform, opacity;
+}
+.mdc__grid--out-left {
+  animation: mdc-grid-out-left 140ms ease-in forwards;
+}
+.mdc__grid--out-right {
+  animation: mdc-grid-out-right 140ms ease-in forwards;
+}
+.mdc__grid--in-left {
+  animation: mdc-grid-in-left 150ms ease-out;
+}
+.mdc__grid--in-right {
+  animation: mdc-grid-in-right 150ms ease-out;
+}
+@keyframes mdc-grid-out-left {
+  to {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+}
+@keyframes mdc-grid-out-right {
+  to {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+@keyframes mdc-grid-in-left {
+  from {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+}
+@keyframes mdc-grid-in-right {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+.mdc__cell {
+  display: contents;
+}
+
+.mdc__day {
+  position: relative;
+  width: 100%;
+  height: 2.25rem;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  background-color: transparent;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
+}
+.mdc__day:hover:not(:disabled):not(.mdc__day--selected) {
+  background-color: var(--color-surface-muted);
+}
+.mdc__day:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-primary) 60%, transparent);
+}
+.mdc__day:disabled {
+  color: var(--color-text-faint);
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.mdc__day--today::after {
+  content: '';
+  position: absolute;
+  inset-inline: var(--space-1_5) auto;
+  bottom: var(--space-1);
+  height: 2px;
+  border-radius: 2px;
+  background-color: color-mix(in srgb, var(--color-primary) 60%, transparent);
+}
+
+.mdc__day--selected,
+.mdc__day--selected:hover:not(:disabled) {
+  background-color: var(--color-primary);
+  color: #fff;
+  font-weight: var(--weight-semibold);
+}
+
+/* Range picker: tinted band between the two endpoint circles. */
+.mdc__day--in-range {
+  border-radius: 0;
+  background-color: color-mix(in srgb, var(--color-primary) 16%, transparent);
+}
+.mdc__day--in-range:hover:not(:disabled):not(.mdc__day--selected) {
+  background-color: color-mix(in srgb, var(--color-primary) 24%, transparent);
+}
+
+[dir='rtl'] .mdc__nav--prev svg,
+[dir='rtl'] .mdc__nav--next svg {
+  transform: scaleX(-1);
+}

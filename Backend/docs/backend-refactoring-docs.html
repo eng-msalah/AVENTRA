@@ -1,0 +1,1173 @@
+<!doctype html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>AVENTRA Backend Refactoring Guide and Task Plan</title>
+<style>
+:root{--bg:#f3f0e8;--surface:#fffdf7;--surface2:#f8f4ea;--ink:#1b2430;--muted:#5d6876;--line:#d9d3c5;--accent:#0f766e;--accent2:#115e59;--soft:#d9f2ee;--warn:#9a5b06;--warnsoft:#fff1cf;--danger:#a82222;--dangersoft:#fde8e8;--code:#10212b;--codeink:#e8f1f4;--shadow:0 12px 30px rgba(27,36,48,.08);--radius:14px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 10% 0%,rgba(15,118,110,.10),transparent 30rem),radial-gradient(circle at 90% 10%,rgba(154,91,6,.08),transparent 26rem),var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.62}
+a{color:var(--accent2);text-underline-offset:3px}a:hover{color:var(--warn)}
+code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',monospace}
+code{background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:.08rem .34rem;font-size:.92em;overflow-wrap:anywhere}
+pre{margin:0;padding:16px 18px;border-radius:12px;background:var(--code);color:var(--codeink);overflow-x:auto;line-height:1.55;font-size:.9rem;border:1px solid rgba(255,255,255,.08)}
+pre code{background:transparent;border:0;padding:0;color:inherit;font-size:inherit}
+h1,h2,h3,h4,h5{line-height:1.2;margin:0}
+h1{font-size:clamp(2rem,5vw,3.6rem);letter-spacing:-.04em}
+h2{font-size:clamp(1.55rem,3vw,2.2rem);letter-spacing:-.025em}
+h3{font-size:1.28rem}h4{font-size:1.08rem}
+h5{font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:6px}
+p{margin:.65rem 0}ul,ol{margin:.55rem 0 .55rem 1.2rem;padding:0}li{margin:.32rem 0}
+.wrap{width:min(1240px,calc(100% - 40px));margin:0 auto}
+.hero{padding:58px 0 34px;border-bottom:1px solid var(--line)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,.55fr);gap:32px;align-items:end}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:var(--soft);color:var(--accent2);font-size:.77rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+.hero h1 span{color:var(--accent2)}
+.lede{max-width:760px;color:var(--muted);font-size:1.08rem}
+.hero-meta{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;background:rgba(255,253,247,.78);padding:5px 10px;font-size:.8rem;color:var(--muted)}
+.hero-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.hero-card strong{display:block;font-size:.82rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.hero-card .big{font-size:2.4rem;font-weight:800;letter-spacing:-.04em;color:var(--accent2)}
+nav.toc{position:sticky;top:0;z-index:20;background:rgba(243,240,232,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.toc-list{display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:thin}
+.toc-list a{flex:0 0 auto;text-decoration:none;border:1px solid transparent;border-radius:999px;padding:6px 11px;color:var(--muted);font-size:.84rem;font-weight:650}
+.toc-list a:hover{background:var(--surface);border-color:var(--line);color:var(--accent2)}
+main{padding:18px 0 70px}
+section{padding:38px 0 10px;scroll-margin-top:78px}
+.section-head{display:flex;gap:16px;align-items:baseline;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.section-head p{color:var(--muted);margin:0;font-size:.92rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font-size:1.75rem;letter-spacing:-.04em;line-height:1.1;color:var(--accent2)}
+.stat span{display:block;color:var(--muted);font-size:.8rem;margin-top:4px}
+.callout{margin:18px 0;padding:18px 20px;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;background:var(--surface)}
+.callout.warn{border-left-color:var(--warn);background:var(--warnsoft)}
+.callout.danger{border-left-color:var(--danger);background:var(--dangersoft)}
+.callout strong{display:block;margin-bottom:4px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 5px 16px rgba(27,36,48,.04)}
+.card>h3{margin-bottom:8px}.card ul{margin-bottom:0}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{background:var(--surface2);color:var(--muted);font-size:.74rem;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+tr:last-child td{border-bottom:0}td code{white-space:nowrap}
+.tree{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;overflow-x:auto;font-size:.87rem;line-height:1.65;white-space:pre;color:var(--ink)}
+.badge{display:inline-flex;align-items:center;border-radius:999px;padding:2px 8px;font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);background:var(--surface2);color:var(--muted);white-space:nowrap}
+.badge.p0{background:var(--dangersoft);color:var(--danger);border-color:#f3bcbc}
+.badge.p1{background:var(--warnsoft);color:var(--warn);border-color:#eed39a}
+.badge.p2{background:var(--soft);color:var(--accent2);border-color:#b2e4dd}
+.badge.none{background:#eef1f4;color:#44505d}
+.task{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:14px 0;box-shadow:0 5px 16px rgba(27,36,48,.04);scroll-margin-top:84px}
+.task-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.task-id{display:inline-block;font-size:.78rem;font-weight:850;letter-spacing:.09em;color:var(--accent2);margin-bottom:3px}
+.task h4{margin:0}
+.task-meta{display:grid;grid-template-columns:110px minmax(0,1fr);gap:5px 12px;margin:12px 0;font-size:.9rem}
+.task-meta dt{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;font-weight:800;padding-top:2px}
+.task-meta dd{margin:0}.task-body h5{margin-top:14px}.cmd{margin:8px 0 4px}
+details.agent-prompt{margin-top:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);overflow:hidden}
+details.agent-prompt summary{cursor:pointer;padding:11px 14px;font-weight:750;color:var(--accent2);user-select:none}
+details.agent-prompt[open] summary{border-bottom:1px solid var(--line)}
+details.agent-prompt pre{border:0;border-radius:0;margin:0;background:#0c1b23}
+.milestone{margin:34px 0 10px;padding:14px 18px;border-radius:12px;background:var(--ink);color:#f8fafc}
+.milestone p{margin:3px 0 0;color:#c7d2d9;font-size:.88rem}
+.milestone .badge{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.2)}
+.checklist{list-style:none;margin-left:0}.checklist li{position:relative;padding-left:26px}
+.checklist li::before{content:'';position:absolute;left:0;top:.42rem;width:12px;height:12px;border:2px solid var(--accent);border-radius:3px;background:var(--surface)}
+.footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);font-size:.86rem}
+.small{color:var(--muted);font-size:.86rem}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',monospace}.nowrap{white-space:nowrap}
+@media(max-width:760px){.hero-grid{grid-template-columns:1fr}.section-head{display:block}.section-head p{margin-top:6px}.task-head{display:block}.task-meta{grid-template-columns:1fr;gap:2px}.task-meta dd{margin-bottom:8px}}
+@media print{nav.toc{display:none}body{background:#fff;font-size:11pt}.hero,section{page-break-inside:avoid}.task,.card,.callout{box-shadow:none;break-inside:avoid}details.agent-prompt{display:none}pre{white-space:pre-wrap}}
+</style>
+</head>
+<body>
+<header class='hero'><div class='wrap hero-grid'><div><span class='eyebrow'>Backend working guide</span><h1>AVENTRA Backend<br><span>Refactoring Guide and Task Plan</span></h1><p class='lede'>A verified snapshot of the backend, the rules that must not break, and 30 small tasks written for one-objective-at-a-time execution by an AI coding agent.</p><div class='hero-meta'><span class='pill'>Updated 8 Nov 2026</span><span class='pill'>Node v24.18.0</span><span class='pill'>Windows PowerShell</span><span class='pill'>Backend working tree</span></div></div><aside class='hero-card'><strong>Execution rule</strong><div class='big'>1 task</div><p class='small'>One agent session. One objective. Stop after verification. Do not combine tasks.</p></aside></div></header>
+<nav class='toc' aria-label='Page sections'><div class='wrap toc-list'><a href='#overview'>Overview</a><a href='#execution'>Execution rules</a><a href='#architecture'>Architecture</a><a href='#folders'>Folders and modules</a><a href='#data'>Data and tenancy</a><a href='#security'>Security</a><a href='#completed'>Completed work</a><a href='#tasks'>Task plan</a><a href='#verification'>Verification</a><a href='#prompts'>Master prompts</a></div></nav>
+<main class='wrap'>
+<section id='overview'>
+<div class='section-head'><h2>1. Verified overview</h2><p>Counts below were checked against the working tree, not inferred from an older plan.</p></div>
+<div class='stats' aria-label='Verified source counts'><div class='stat'><b>35</b><span>module directories</span></div><div class='stat'><b>24</b><span>Mongoose models</span></div><div class='stat'><b>12</b><span>generic CRUD collections</span></div><div class='stat'><b>11</b><span>feature route files</span></div><div class='stat'><b>32</b><span>test files</span></div><div class='stat'><b>229</b><span>unit tests at baseline</span></div><div class='stat'><b>174</b><span>contract checks at baseline</span></div><div class='stat'><b>30</b><span>tasks in this plan</span></div></div>
+<div class='callout'><strong>Baseline is a gate, not a suggestion.</strong>Do not start a refactor until both checks pass from <code>E:\Web\AVENTRA\Backend</code>.<p class='small'>Record the exact counts and timestamps. If either check fails, stop and report the failure before editing code.</p><pre class='cmd'><code>npm test
+node C:\Users\MD\AppData\Local\Temp\opencode\verify-endpoints.mjs</code></pre><p class='small'>Expected baseline: <strong>229 tests pass, 0 fail</strong> and <strong>174 of 174 contract checks pass</strong>. The contract script is external today; task QUA-01 moves it into the repository.</p></div>
+<div class='table-wrap'><table><thead><tr><th>Source of truth</th><th>Location</th><th>What it proves</th></tr></thead><tbody>
+<tr><td>Runtime composition</td><td><a href='../src/bootstrap/index.js'><code>src/bootstrap/index.js</code></a></td><td>Only application composition root.</td></tr>
+<tr><td>Route composition</td><td><a href='../src/bootstrap/routes.js'><code>src/bootstrap/routes.js</code></a></td><td>Route order, generic CRUD mounts, upload static gate.</td></tr>
+<tr><td>Generic persistence</td><td><a href='../src/data-foundation/'><code>src/data-foundation/</code></a></td><td>CRUD router, controller, service, hooks, references.</td></tr>
+<tr><td>HTTP middleware</td><td><a href='../src/http/middleware/'><code>src/http/middleware/</code></a></td><td>Auth, validation, upload access, rate limits, errors.</td></tr>
+<tr><td>Realtime</td><td><a href='../src/realtime/ws.js'><code>src/realtime/ws.js</code></a></td><td>WebSocket auth, tenant rooms, notifications, broadcasts.</td></tr>
+<tr><td>API contract harness</td><td><code>C:\Users\MD\AppData\Local\Temp\opencode\verify-endpoints.mjs</code></td><td>174 endpoint, envelope, auth, and tenant checks.</td></tr>
+<tr><td>Backend readme</td><td><a href='../README.md'><code>README.md</code></a></td><td>Startup, environment, lifecycle, conventions.</td></tr>
+<tr><td>Lifecycle reference</td><td><a href='lifecycle.md'><code>docs/lifecycle.md</code></a></td><td>Startup and shutdown ordering.</td></tr>
+<tr><td>Older restructuring plan</td><td><a href='project-restructuring-task-plan.html'><code>docs/project-restructuring-task-plan.html</code></a></td><td>Historical context; this page supersedes its granularity.</td></tr>
+</tbody></table></div>
+<div class='grid-2'><div class='card'><h3>What this page is</h3><ul><li>A verified architecture and ownership map.</li><li>A task catalog with one objective per task.</li><li>A copy-paste prompt for every task.</li><li>A review and handoff checklist.</li></ul></div><div class='card'><h3>What this page is not</h3><ul><li>It is not permission to make broad cleanup commits.</li><li>It does not replace reading the source file named by a task.</li><li>It does not claim production data has been audited.</li><li>It does not authorize destructive database or file operations.</li></ul></div></div>
+</section>
+
+<section id='execution'>
+<div class='section-head'><h2>2. How to execute this plan</h2><p>The task cards are designed for a work AI agent that must not improvise scope.</p></div>
+<div class='grid-2'><div class='card'><h3>Operating rules</h3><ol><li><strong>One task per session.</strong> Do not combine tasks even when they touch the same folder.</li><li><strong>One objective per task.</strong> If the task needs a second unrelated change, stop and propose a new task.</li><li><strong>Read before editing.</strong> Inspect every file listed on the card.</li><li><strong>Preserve behavior</strong> unless the task explicitly changes behavior.</li><li><strong>Run the smallest relevant test first</strong>, then the full suite.</li><li><strong>Never invent</strong> endpoints, models, status codes, collections, scripts, or file names.</li><li><strong>Never commit secrets.</strong> Never print tokens, passwords, or environment values.</li><li><strong>Never delete user data.</strong> Move upload artifacts with hash verification before removing a source copy.</li><li><strong>Stop on baseline failure.</strong> Report the failing command and output summary.</li><li><strong>Report honestly.</strong> A blocked task is a valid completion state; a guessed fix is not.</li></ol></div><div class='card'><h3>Task card anatomy</h3><ul><li><strong>Objective:</strong> the single result the task must produce.</li><li><strong>Depends on:</strong> tasks that must already be complete.</li><li><strong>Risk:</strong> the blast radius if the change is careless.</li><li><strong>Inspect:</strong> files the agent must read first.</li><li><strong>Steps:</strong> ordered work, not optional suggestions.</li><li><strong>Verify:</strong> commands and expected observations.</li><li><strong>Done when:</strong> the acceptance criteria.</li><li><strong>Agent prompt:</strong> copy-paste instruction with stop conditions.</li></ul></div></div>
+<div class='table-wrap'><table><thead><tr><th>Risk label</th><th>Meaning</th><th>Required behavior</th></tr></thead><tbody><tr><td><span class='badge none'>None</span></td><td>Read-only or documentation-only.</td><td>Still run relevant checks and report evidence.</td></tr><tr><td><span class='badge p2'>Low</span></td><td>Test-only or documentation change.</td><td>Run focused test and full suite when tests change.</td></tr><tr><td><span class='badge p1'>Medium</span></td><td>Runtime path, file movement, realtime extraction, or shared constant.</td><td>Prove behavior preservation and run both baselines.</td></tr><tr><td><span class='badge p0'>High</span></td><td>Data deletion, auth, tenant isolation, or contract change.</td><td>Stop and ask before destructive or ambiguous action.</td></tr></tbody></table></div>
+<div class='callout warn'><strong>Stop and ask if any of these is true.</strong><ul><li>A source test fails before you change anything.</li><li>A file named by the task does not exist.</li><li>The task would require changing a public response shape.</li><li>The task would require deleting database rows or user files.</li><li>Two different limits, paths, or status codes are plausible and the task does not decide.</li><li>You cannot prove the change preserves tenant isolation.</li></ul></div>
+<div class='callout'><strong>Command context.</strong>Unless a task says otherwise, run commands from <code>E:\Web\AVENTRA\Backend</code>. PowerShell is the reference shell. Do not use chained shell operators; run one command at a time so failures are unambiguous.</div>
+</section>
+
+<section id='architecture'>
+<div class='section-head'><h2>3. Architecture that must survive refactoring</h2><p>The current split is deliberate. Refactors may move code, but not responsibilities.</p></div>
+<div class='table-wrap'><table><thead><tr><th>Layer</th><th>Owns</th><th>Must not own</th></tr></thead><tbody><tr><td>Bootstrap</td><td>Composition, startup, shutdown, route registration, static mount ordering.</td><td>Business rules or tenant policy.</td></tr><tr><td>Routes</td><td>Endpoint declaration, auth middleware, validation middleware, route order.</td><td>Persistence queries or multi-step workflows.</td></tr><tr><td>Controllers</td><td>HTTP request and response translation, status codes, envelopes, streaming.</td><td>Business policy that belongs in a service.</td></tr><tr><td>Services</td><td>Workflows, policy, tenant decisions, cross-model orchestration, realtime side effects.</td><td>Express request objects or HTTP response shaping when avoidable.</td></tr><tr><td>Models</td><td>Schema structure, indexes, schema-level defaults, model names.</td><td>HTTP concerns or cross-feature workflows.</td></tr><tr><td>Data foundation</td><td>Generic CRUD, tenant filtering, ownership, pagination, references, transactions, indexes.</td><td>Feature-specific business rules beyond hooks and configuration.</td></tr><tr><td>HTTP middleware</td><td>Auth, tenant context, validation, upload access, rate limits, security headers, errors.</td><td>Feature-specific data decisions.</td></tr></tbody></table></div>
+<div class='grid-2'><div class='card'><h3>Request flow</h3><ol><li><code>src/bootstrap/index.js</code> loads configuration and starts the application.</li><li><code>src/bootstrap/app.js</code> applies the HTTP middleware stack.</li><li><code>src/bootstrap/routes.js</code> mounts custom routers before generic CRUD routers.</li><li>The route applies auth and validation middleware.</li><li>The controller delegates to a service and shapes the response.</li><li>The service or data foundation enforces tenant and ownership rules.</li><li>Central error middleware converts failures into the standard envelope.</li></ol></div><div class='card'><h3>Ordering invariants</h3><ul><li>Custom routes must be registered before generic <code>/:id</code> routes on the same prefix.</li><li><code>requireUploadAccess()</code> must run before <code>express.static</code> for <code>/uploads</code>.</li><li>Generic CRUD routers are registered last in <code>registerRoutes()</code>.</li><li>WebSocket initialization happens after the HTTP listener exists.</li><li>Shutdown stops reminders, then WebSockets, then HTTP, then MongoDB, then telemetry.</li></ul></div></div>
+<div class='table-wrap'><table><thead><tr><th>Lifecycle stage</th><th>Current behavior</th></tr></thead><tbody><tr><td>Startup</td><td>Load <code>.env</code>, install fatal-error handlers, enable error tracking, run auth and environment guards, connect MongoDB, seed templates, inspect migrations, ensure unique indexes.</td></tr><tr><td>HTTP start</td><td>Create the Express app, start the HTTP listener, attach WebSockets, then start the reminder schedule.</td></tr><tr><td>Shutdown</td><td><code>SIGTERM</code> and <code>SIGINT</code> are guarded against duplicate handling.</td></tr><tr><td>Drain order</td><td>Stop scheduled reminders, close WebSockets, stop accepting HTTP connections, close MongoDB, flush telemetry.</td></tr><tr><td>Timeout</td><td>Bounded by <code>SHUTDOWN_TIMEOUT_MS</code>, default 10 seconds. Successful shutdown exits 0; timeout or cleanup failure exits 1.</td></tr></tbody></table></div>
+</section>
+
+<section id='folders'>
+<div class='section-head'><h2>4. Folder map and module inventory</h2><p>35 module directories are present. Runtime uploads are currently stored inside one of them; that is the main filesystem smell.</p></div>
+<pre class='tree'><code>Backend/
+  docs/
+    backend-refactoring-docs.html
+    lifecycle.md
+    project-restructuring-task-plan.html
+  shared/
+  src/
+    bootstrap/          composition, app, routes, startup, shutdown
+    config/             env access, constants, CORS, HTTP limits
+      guards/           auth, environment, startup safety
+    data-foundation/    CRUD router, controller, service, hooks, references
+    database/           connection helpers and schema conventions
+    errors/             application error definitions
+    http/
+      middleware/       auth, validation, upload access, rate limits, security
+      responses.js
+    migrations/         migration registry and runner
+    modules/            35 tenant-aware feature and support modules
+      uploads/          runtime files only; no source imports
+    realtime/           WebSocket server and fan-out
+    seeds/              controlled seed operations
+    utils/              cross-feature utilities
+  package.json
+  README.md
+  .gitignore</code></pre>
+<div class='table-wrap'><table><thead><tr><th>Module</th><th>Role</th><th>Runtime surface</th></tr></thead><tbody>
+<tr><td><code>airlines</code></td><td>Airline reference model.</td><td><code>/api/airlines</code></td></tr>
+<tr><td><code>audit</code></td><td>Platform audit ledger model.</td><td>Superadmin audit endpoints</td></tr>
+<tr><td><code>auth</code></td><td>Login, session, account, user management, JWT helpers.</td><td><code>/api/auth</code></td></tr>
+<tr><td><code>bookings</code></td><td>Booking model, validation, reminder scheduler, check-in processing.</td><td><code>/api/bookings</code>, reminder jobs, WebSocket push</td></tr>
+<tr><td><code>cars</code></td><td>Car reference model.</td><td><code>/api/cars</code></td></tr>
+<tr><td><code>cities</code></td><td>City reference model.</td><td><code>/api/cities</code></td></tr>
+<tr><td><code>clients</code></td><td>Client model with read-all and write-own scope.</td><td><code>/api/clients</code></td></tr>
+<tr><td><code>companies</code></td><td>Company model, logo workflow, company serialization.</td><td><code>/api/company</code></td></tr>
+<tr><td><code>data</code></td><td>State snapshot and sync services, conflict handling.</td><td>Used by <code>/api/state</code></td></tr>
+<tr><td><code>email</code></td><td>Email template model, employee email workflow.</td><td><code>/api/email-templates</code></td></tr>
+<tr><td><code>employees</code></td><td>Employee model, authentication records, stats.</td><td><code>/api/employees</code></td></tr>
+<tr><td><code>excursions</code></td><td>Excursion model.</td><td><code>/api/excursions</code></td></tr>
+<tr><td><code>files</code></td><td>Upload validation, storage, controllers, photo and upload routes.</td><td><code>/api/hotels/photos</code>, <code>/api/hotels/rate-sheets</code>, <code>/api/uploads/passport-photo</code>, <code>/uploads</code></td></tr>
+<tr><td><code>finance</code></td><td>Exchange rates, money normalization, profit calculations.</td><td>Service layer only</td></tr>
+<tr><td><code>flights</code></td><td>Flight model.</td><td><code>/api/flights</code></td></tr>
+<tr><td><code>health</code></td><td>Liveness and readiness response.</td><td><code>/api/health</code></td></tr>
+<tr><td><code>hotels</code></td><td>Hotel model and hotel stats.</td><td><code>/api/hotels</code></td></tr>
+<tr><td><code>inquiries</code></td><td>Inquiry model used by state snapshot and sync flows.</td><td>No direct CRUD router</td></tr>
+<tr><td><code>messaging</code></td><td>Message template model.</td><td>State snapshot slice</td></tr>
+<tr><td><code>monitoring</code></td><td>Error tracking integration.</td><td>Internal telemetry</td></tr>
+<tr><td><code>notifications</code></td><td>Notification model, routes, services, validators, serialization.</td><td><code>/api/notifications</code>, WebSocket bell</td></tr>
+<tr><td><code>pdf</code></td><td>PDF report and voucher services, fonts and assets.</td><td>Used by reports</td></tr>
+<tr><td><code>platform</code></td><td>Platform models, announcements, company deletion, admin workflows.</td><td>Used by superadmin</td></tr>
+<tr><td><code>providers</code></td><td>Provider reference model.</td><td><code>/api/providers</code></td></tr>
+<tr><td><code>reports</code></td><td>Report data, PDF, and voucher routes, controller, validation, workflow service.</td><td><code>/api/reports</code></td></tr>
+<tr><td><code>roles</code></td><td>Roles model.</td><td>State snapshot slice</td></tr>
+<tr><td><code>saved-values</code></td><td>Saved values model.</td><td>State snapshot slice</td></tr>
+<tr><td><code>settings</code></td><td>Settings model.</td><td>State snapshot slice</td></tr>
+<tr><td><code>state</code></td><td>State metadata model.</td><td>Used by snapshot and sync</td></tr>
+<tr><td><code>stats</code></td><td>Booking statistics services.</td><td>Used by reports and stats routes</td></tr>
+<tr><td><code>subscriptions</code></td><td>Subscription model and subscription lifecycle helpers.</td><td>Superadmin subscription endpoints</td></tr>
+<tr><td><code>superadmin</code></td><td>Platform admin routes, controller, validation, services.</td><td><code>/api/superadmin</code></td></tr>
+<tr><td><code>sync</code></td><td>State sync routes, controller, validation.</td><td><code>/api/state</code>, WebSocket state broadcasts</td></tr>
+<tr><td><code>transfers</code></td><td>Transfer model.</td><td><code>/api/transfers</code></td></tr>
+<tr><td><code>uploads</code></td><td>Runtime artifact directory only. No source imports exist.</td><td>Served through <code>/uploads</code>; tracked by FIL tasks</td></tr>
+</tbody></table></div>
+<div class='callout warn'><strong>Filesystem finding.</strong><code>src/modules/files/services/fileStorage.js</code> defaults uploads to <code>src/modules/uploads</code>. The directory currently contains one untracked generated JPEG under a tenant path. No source imports target <code>modules/uploads</code>. Tasks FIL-01 through FIL-05 handle this without deleting data.</div>
+</section>
+
+<section id='data'>
+<div class='section-head'><h2>5. Data, tenancy, and ownership</h2><p>These rules are the backend safety boundary. A refactor that weakens them is a failed refactor.</p></div>
+<div class='table-wrap'><table><thead><tr><th>Rule</th><th>Current implementation</th><th>Required behavior</th></tr></thead><tbody><tr><td>Tenant filter</td><td><code>tenantFilter(ctx)</code> uses <code>ctx.companyId</code>.</td><td>Never trust a client-supplied <code>companyId</code> for scope.</td></tr><tr><td>No tenant scope</td><td>Generic reads fail closed with an impossible filter; state sync returns no data or errors.</td><td>No company means no tenant rows, never a global query.</td></tr><tr><td>Create stamping</td><td>Generic creates stamp <code>companyId</code> and owner fields from the request context.</td><td>Client payload must not choose the tenant or owner for scoped writes.</td></tr><tr><td>Read ownership</td><td>Scoped collections filter by owner unless <code>scopeReads:false</code>.</td><td>Same-tenant non-owner reads return 403 when owner scoping applies.</td></tr><tr><td>Cross-tenant access</td><td>Tenant filter hides the row before ownership checks.</td><td>Direct id operations across tenants return 404, not 403.</td></tr><tr><td>Reference integrity</td><td><code>REFERENCE_MAP</code> blocks hard deletes when references remain.</td><td>Use archive when the frontend convention says archive.</td></tr><tr><td>Company deletion</td><td>Platform workflow cascades tenant collections and removes the tenant upload directory.</td><td>Destructive and last-resort only; never part of a routine refactor.</td></tr></tbody></table></div>
+<div class='grid-2'><div class='card'><h3>Model classification</h3><p class='small'>24 models total, verified by scanning <code>src/modules/*/models/*.js</code>.</p><ul><li><strong>Tenant business models, 20:</strong> Airline, Booking, Car, City, Client, EmailTemplate, Employee, Excursion, Flight, Hotel, Inquiry, MessageTemplate, Notification, Provider, Role, SavedValues, Settings, StateMeta, Subscription, Transfer.</li><li><strong>Tenant registry, 1:</strong> Company. Its <code>_id</code> is the tenant identity, so it does not carry a separate <code>companyId</code>.</li><li><strong>Platform global, 2:</strong> AuditLog, PlatformConfig.</li><li><strong>Platform broadcast, 1:</strong> Announcement. It targets companies through scope metadata, not a <code>companyId</code> field.</li></ul></div><div class='card'><h3>Generic CRUD access modes</h3><ul><li><strong>Scoped by <code>bookedById</code>:</strong> bookings, transfers, excursions, flights.</li><li><strong>Scoped by <code>createdById</code> with read-all:</strong> clients. Reads are tenant-wide; writes are owner-only for non-admins.</li><li><strong>Reference collections, admin-write:</strong> cars, providers, airlines, hotels, employees, cities, email_templates.</li></ul><p class='small'>12 generic CRUD collections are configured in <code>src/bootstrap/routes.js</code>.</p></div></div>
+<div class='table-wrap'><table><thead><tr><th>Collection</th><th>Mode</th><th>Tenant field</th><th>Owner field</th><th>Reference behavior</th></tr></thead><tbody><tr><td><code>bookings</code></td><td>scoped</td><td><code>companyId</code></td><td><code>bookedById</code></td><td>Referenced by transfers, excursions, flights.</td></tr><tr><td><code>transfers</code></td><td>scoped</td><td><code>companyId</code></td><td><code>bookedById</code></td><td>Referenced by booking complimentary pickup.</td></tr><tr><td><code>excursions</code></td><td>scoped</td><td><code>companyId</code></td><td><code>bookedById</code></td><td>No outgoing references in the map.</td></tr><tr><td><code>flights</code></td><td>scoped</td><td><code>companyId</code></td><td><code>bookedById</code></td><td>No outgoing references in the map.</td></tr><tr><td><code>clients</code></td><td>scoped, read-all</td><td><code>companyId</code></td><td><code>createdById</code></td><td>Referenced by bookings, transfers, excursions, flights.</td></tr><tr><td><code>cars</code></td><td>reference</td><td><code>companyId</code></td><td>None</td><td>Referenced by transfers and booking complimentary pickup.</td></tr><tr><td><code>providers</code></td><td>reference</td><td><code>companyId</code></td><td>None</td><td>Referenced by excursions.</td></tr><tr><td><code>airlines</code></td><td>reference</td><td><code>companyId</code></td><td>None</td><td>Referenced by flights.</td></tr><tr><td><code>hotels</code></td><td>reference</td><td><code>companyId</code></td><td>None</td><td>Referenced by bookings.</td></tr><tr><td><code>employees</code></td><td>reference</td><td><code>companyId</code></td><td>None</td><td>Referenced by booking, excursion, flight, transfer, car, and notification fields.</td></tr><tr><td><code>cities</code></td><td>reference</td><td><code>companyId</code></td><td>None</td><td>No outgoing references in the map.</td></tr><tr><td><code>email_templates</code></td><td>reference</td><td><code>companyId</code></td><td>None</td><td>No outgoing references in the map.</td></tr></tbody></table></div>
+<div class='grid-2'><div class='card'><h3>State snapshot slices, 17</h3><p><code>bookings</code>, <code>transfers</code>, <code>cars</code>, <code>providers</code>, <code>excursions</code>, <code>airlines</code>, <code>flights</code>, <code>inquiries</code>, <code>clients</code>, <code>hotels</code>, <code>employees</code>, <code>settings</code>, <code>savedValues</code>, <code>messageTemplates</code>, <code>cities</code>, <code>emailTemplates</code>, <code>roles</code>.</p><p class='small'>Unknown slice names are ignored. No valid slice means the full snapshot is returned.</p></div><div class='card'><h3>State sync owner scope</h3><ul><li><code>bookings</code>, <code>transfers</code>, <code>excursions</code>, <code>flights</code>: <code>bookedById</code>.</li><li><code>inquiries</code>: <code>assignedToId</code>.</li><li><code>clients</code>: <code>createdById</code>.</li><li>Reference data and settings stay tenant-wide.</li></ul></div></div>
+<div class='callout'><strong>Delete behavior.</strong>Generic hard deletes consult <code>REFERENCE_MAP</code> first and refuse deletion when a reference remains. The product convention is archive instead of delete. The only cascade path is the platform company-deletion workflow, which is destructive and uses both ObjectId and legacy hex-string tenant filters.</div>
+</section>
+
+<section id='security'>
+<div class='section-head'><h2>6. Security controls and invariants</h2><p>These controls are already implemented. Refactors must preserve them and tests must prove they still work.</p></div>
+<div class='table-wrap'><table><thead><tr><th>Control</th><th>Current behavior</th><th>Do not break</th></tr></thead><tbody><tr><td>Authentication</td><td>JWT bearer header, plus HttpOnly session cookie for media and select auth routes. The employee record is reloaded per request.</td><td>Deactivated users, companies, or subscriptions must remain rejected.</td></tr><tr><td>Authorization</td><td>Admin and staff roles for tenant routes; superadmin only for platform routes.</td><td>Role checks must fail closed, not fall through.</td></tr><tr><td>Tenant isolation</td><td>Generic CRUD and state sync scope queries by <code>companyId</code>.</td><td>No cross-tenant read or mutation, including by direct id.</td></tr><tr><td>Upload serving</td><td><code>requireUploadAccess()</code> runs before <code>express.static</code>, requires a session and tenant, matches the tenant path, and allowlists servable directories.</td><td>Anonymous upload reads, cross-tenant reads, and unknown directories must stay denied.</td></tr><tr><td>Upload limits</td><td>Image and PDF byte limits are enforced in validators and again in storage. Rate-sheet image count is enforced in the storage service.</td><td>Byte limits must not drift between layers. See FIL-06 for the count mismatch.</td></tr><tr><td>Validation</td><td>Zod schemas validate bodies, params, and queries. Failures become the standard error envelope.</td><td>Invalid ids and malformed bodies must not reach model writes.</td></tr><tr><td>CORS</td><td>Production requires explicit allowed origins; development is localhost-oriented; tests allow the harness.</td><td>Do not make production default to a wildcard.</td></tr><tr><td>Rate limits</td><td>Login and general API limits are configurable.</td><td>Do not remove the login limiter during auth refactors.</td></tr><tr><td>Headers and tracking</td><td>Security headers and request ids are applied centrally.</td><td>Do not bypass the central middleware stack.</td></tr><tr><td>Error envelope</td><td>Failures return <code>{ ok:false, error, code }</code> with extra fields where required.</td><td>Do not return raw stack traces or inconsistent shapes.</td></tr></tbody></table></div>
+<div class='grid-2'><div class='card'><h3>Response contracts</h3><ul><li>Success: <code>{ ok:true, ...payload }</code>.</li><li>Failure: <code>{ ok:false, error, code }</code>; some routes add <code>errors</code> or <code>authRequired</code>.</li><li>Strict auth failure: HTTP 401 with <code>code:'LOGIN_REQUIRED'</code> and <code>authRequired:true</code>.</li><li>Legacy auth failure: HTTP 200 with <code>ok:false</code> and <code>authRequired:true</code>.</li><li>Unknown <code>/api/*</code> route: 404 with <code>code:'NOT_FOUND'</code>.</li></ul></div><div class='card'><h3>Implementation traps</h3><ul><li>Express 5 <code>req.query</code> is getter-only; do not assign to it.</li><li>Zod 4 validation errors are read from <code>err.issues</code>.</li><li><code>AppError</code> resets its prototype; avoid fragile subclass <code>instanceof</code> checks.</li><li>MongoDB driver upserts need <code>includeResultMetadata</code> when the code checks <code>lastErrorObject</code>.</li><li>Custom routes must stay ahead of generic <code>/:id</code> routes.</li><li>Upload access middleware must stay ahead of static serving.</li></ul></div></div>
+<div class='callout warn'><strong>Verified discrepancy tracked by FIL-06.</strong><code>src/modules/files/services/uploadService.js</code> allows at most <strong>8</strong> rate-sheet images. <code>src/modules/files/validators/uploadValidators.js</code> accepts up to <strong>20</strong>, so requests with 9 to 20 images pass validation and then fail deeper in the service. Do not silently change the product limit; confirm the intended value. If no decision is available, preserve the service limit of 8.</div>
+<div class='callout'><strong>Legacy flat upload paths.</strong>The upload gate intentionally permits signed-in access to legacy paths that do not contain <code>/c/&lt;companyId&gt;/</code>. The checked working tree has no such files, only a tenant-scoped JPEG. Do not expand this behavior, and inventory production before changing it.</div>
+</section>
+
+<section id='completed'>
+<div class='section-head'><h2>7. Completed work and current baseline</h2><p>Do not redo these unless a regression test proves they broke.</p></div>
+<div class='table-wrap'><table><thead><tr><th>Area</th><th>Completed state</th><th>Evidence</th></tr></thead><tbody><tr><td>Report workflow</td><td>Report orchestration moved from the controller into <code>reportWorkflowService.js</code>; the controller handles HTTP and PDF streaming.</td><td><code>src/modules/reports/</code></td></tr><tr><td>Platform admin workflow</td><td>Superadmin mutation and audit orchestration moved into <code>platformAdminWorkflows.js</code>.</td><td><code>src/modules/platform/services/</code></td></tr><tr><td>Stats authorization</td><td>Employee and hotel stats authorization moved into their services.</td><td><code>src/modules/employees/</code>, <code>src/modules/hotels/</code></td></tr><tr><td>Generic CRUD split</td><td>Router, controller, service, hooks, references, validation, and tenant helpers are separate modules.</td><td><code>src/data-foundation/</code></td></tr><tr><td>Lifecycle split</td><td>Composition, app creation, route registration, startup, and shutdown are separate bootstrap files.</td><td><code>src/bootstrap/</code></td></tr><tr><td>Upload auth gate</td><td>Authenticated, tenant-scoped upload serving is enabled before static file access.</td><td><code>src/http/middleware/uploadAuth.js</code></td></tr><tr><td>Baseline tests</td><td>229 tests pass in the working tree.</td><td><code>npm test</code></td></tr><tr><td>Baseline contract</td><td>174 contract checks pass with the external harness.</td><td><code>verify-endpoints.mjs</code></td></tr></tbody></table></div>
+<div class='callout danger'><strong>Do not treat this page as a completed refactor record.</strong>The 30 tasks below are the remaining plan. Only the items in this table are claimed as completed. Mark a task done only after its own verification commands pass.</div>
+</section>
+
+<section id='tasks'>
+<div class='section-head'><h2>8. Task plan: 30 single-objective tasks</h2><p>Recommended order is top to bottom, but dependencies control execution. Do not run a dependent task early.</p></div>
+<div class='callout'><strong>Task count:</strong> 30. Each card has exactly one objective, one verification block, and one copy-paste prompt. Prompts assume the operating contract in section 9.</div>
+<div class='table-wrap'><table><thead><tr><th>ID</th><th>Objective</th><th>Depends on</th><th>Risk</th></tr></thead><tbody>
+<tr><td><a href='#task-base-01'><code>BASE-01</code></a></td><td>Verify unit-test baseline.</td><td>None</td><td><span class='badge none'>None</span></td></tr>
+<tr><td><a href='#task-base-02'><code>BASE-02</code></a></td><td>Verify endpoint contract baseline.</td><td>None</td><td><span class='badge none'>None</span></td></tr>
+<tr><td><a href='#task-qua-01'><code>QUA-01</code></a></td><td>Copy contract harness into the repository.</td><td>BASE-02</td><td><span class='badge p2'>Low</span></td></tr>
+<tr><td><a href='#task-qua-02'><code>QUA-02</code></a></td><td>Remove machine-specific path from the harness.</td><td>QUA-01</td><td><span class='badge p2'>Low</span></td></tr>
+<tr><td><a href='#task-qua-03'><code>QUA-03</code></a></td><td>Add the contract npm script.</td><td>QUA-02</td><td><span class='badge p2'>Low</span></td></tr>
+<tr><td><a href='#task-qua-04'><code>QUA-04</code></a></td><td>Document the contract command in README.</td><td>QUA-03</td><td><span class='badge p2'>Low</span></td></tr>
+<tr><td><a href='#task-qua-05'><code>QUA-05</code></a></td><td>Add unresolved-import guard test.</td><td>BASE-01</td><td><span class='badge p2'>Low</span></td></tr>
+<tr><td><a href='#task-qua-06'><code>QUA-06</code></a></td><td>Add upload-artifact import guard test.</td><td>BASE-01</td><td><span class='badge p2'>Low</span></td></tr>
+<tr><td><a href='#task-fil-01'><code>FIL-01</code></a></td><td>Inventory runtime upload artifacts and imports.</td><td>BASE-01</td><td><span class='badge none'>None</span></td></tr>
+<tr><td><a href='#task-fil-02'><code>FIL-02</code></a></td><td>Move default upload root outside <code>src</code>.</td><td>FIL-01</td><td><span class='badge p1'>Medium</span></td></tr>
+<tr><td><a href='#task-fil-03'><code>FIL-03</code></a></td><td>Relocate existing upload artifacts with hash verification.</td><td>FIL-02</td><td><span class='badge p1'>Medium</span></td></tr>
+<tr><td><a href='#task-fil-04'><code>FIL-04</code></a></td><td>Ignore the new runtime upload root.</td><td>FIL-03</td><td><span class='badge p2'>Low</span></td></tr>
+<tr><td><a href='#task-fil-05'><code>FIL-05</code></a></td><td>Remove the empty upload directory from source.</td><td>FIL-03</td><td><span class='badge p2'>Low</span></td></tr>
+<tr><td><a href='#task-fil-06'><code>FIL-06</code></a></td><td>Align the rate-sheet image count limit.</td><td>REF-05</td><td><span class='badge p1'>Medium</span></td></tr>
+<tr><td><a href='#task-dat-01'><code>DAT-01</code></a></td><td>Add model tenant-scope guard test.</td><td>BASE-01</td><td><span class='badge p2'>Low</span></td></tr>
+<tr><td><a href='#task-dat-02'><code>DAT-02</code></a></td><td>Add reference-map coverage test.</td><td>DAT-01</td><td><span class='badge p2'>Low</span></td></tr>
+<tr><td><a href='#task-dat-03'><code>DAT-03</code></a></td><td>Add state snapshot slice contract test.</td><td>BASE-01</td><td><span class='badge p2'>Low</span></td></tr>
+<tr><td><a href='#task-sec-01'><code>SEC-01</code></a></td><td>Add cross-tenant booking list test.</td><td>QUA-03</td><td><span class='badge p1'>Medium</span></td></tr>
+<tr><td><a href='#task-sec-02'><code>SEC-02</code></a></td><td>Add cross-tenant booking mutation test.</td><td>SEC-01</td><td><span class='badge p1'>Medium</span></td></tr>
+<tr><td><a href='#task-sec-03'><code>SEC-03</code></a></td><td>Add client read-all and write-own test.</td><td>QUA-03</td><td><span class='badge p1'>Medium</span></td></tr>
+<tr><td><a href='#task-sec-04'><code>SEC-04</code></a></td><td>Add upload cross-tenant path denial test.</td><td>QUA-03</td><td><span class='badge p1'>Medium</span></td></tr>
+<tr><td><a href='#task-sec-05'><code>SEC-05</code></a></td><td>Add upload unsupported-directory denial test.</td><td>QUA-03</td><td><span class='badge p1'>Medium</span></td></tr>
+<tr><td><a href='#task-sec-06'><code>SEC-06</code></a></td><td>Add superadmin role-boundary test.</td><td>QUA-03</td><td><span class='badge p1'>Medium</span></td></tr>
+<tr><td><a href='#task-ref-01'><code>REF-01</code></a></td><td>Write the realtime split plan.</td><td>BASE-01</td><td><span class='badge none'>None</span></td></tr>
+<tr><td><a href='#task-ref-02'><code>REF-02</code></a></td><td>Extract the WebSocket client registry.</td><td>REF-01</td><td><span class='badge p1'>Medium</span></td></tr>
+<tr><td><a href='#task-ref-03'><code>REF-03</code></a></td><td>Extract notification initialization.</td><td>REF-02</td><td><span class='badge p1'>Medium</span></td></tr>
+<tr><td><a href='#task-ref-04'><code>REF-04</code></a></td><td>Reuse the shared upload root in company deletion.</td><td>FIL-02</td><td><span class='badge p1'>Medium</span></td></tr>
+<tr><td><a href='#task-ref-05'><code>REF-05</code></a></td><td>Centralize upload byte and count limits.</td><td>BASE-01</td><td><span class='badge p1'>Medium</span></td></tr>
+<tr><td><a href='#task-doc-01'><code>DOC-01</code></a></td><td>Write the WebSocket protocol document.</td><td>BASE-01</td><td><span class='badge p2'>Low</span></td></tr>
+<tr><td><a href='#task-doc-02'><code>DOC-02</code></a></td><td>Link the WebSocket document from README.</td><td>DOC-01</td><td><span class='badge p2'>Low</span></td></tr>
+</tbody></table></div>
+
+<div class='milestone'><span class='badge'>Milestone 0</span><h3>Baseline and evidence</h3><p>Run these two tasks first. They produce the baseline that every later task compares against.</p></div>
+
+<article class='task' id='task-base-01'>
+<div class='task-head'><div><span class='task-id'>BASE-01</span><h4>Verify the unit-test baseline</h4></div><span class='badge p0'>P0</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Confirm the current unit-test baseline before any refactor.</dd><dt>Depends on</dt><dd>None.</dd><dt>Risk</dt><dd>None. Read-only.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li><code>Backend/package.json</code> for the test script.</li><li><code>Backend/README.md</code> for the documented command.</li></ul><h5>Steps</h5><ol><li>Run <code>npm test</code> from <code>E:\Web\AVENTRA\Backend</code>.</li><li>Record total tests, pass count, fail count, and duration.</li><li>Run <code>git branch --show-current</code> and <code>git log --oneline -5</code>.</li><li>Run <code>git status --short</code> and record the working-tree state.</li></ol><h5>Verify</h5><pre class='cmd'><code>npm test
+git branch --show-current
+git log --oneline -5
+git status --short</code></pre><h5>Done when</h5><ul><li>229 tests pass and 0 fail.</li><li>The branch, latest commit, and working-tree state are recorded.</li><li>No file is modified by this task.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend verification agent.
+TASK: BASE-01 - Verify the unit-test baseline.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Confirm the current backend test baseline before any refactor.
+INSPECT: Backend/package.json and Backend/README.md.
+DO:
+1. Run npm test from E:\Web\AVENTRA\Backend.
+2. Record total tests, pass count, fail count, and duration.
+3. Run git branch --show-current and git log --oneline -5.
+4. Run git status --short.
+VERIFY:
+- 229 tests pass and 0 fail.
+- No tracked file is changed by this task.
+STOP IF:
+- Any test fails.
+- The test command is missing from package.json.
+RETURN:
+- Command output summary, branch, latest commit, and a one-line pass/fail statement.</code></pre></details>
+</article>
+
+<article class='task' id='task-base-02'>
+<div class='task-head'><div><span class='task-id'>BASE-02</span><h4>Verify the endpoint contract baseline</h4></div><span class='badge p0'>P0</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Confirm the current 174-check endpoint contract baseline.</dd><dt>Depends on</dt><dd>None.</dd><dt>Risk</dt><dd>None. Read-only against the repository.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li>The external harness at <code>C:\Users\MD\AppData\Local\Temp\opencode\verify-endpoints.mjs</code>.</li><li><code>Backend/.env</code> presence and MongoDB availability.</li></ul><h5>Steps</h5><ol><li>Confirm the harness file exists.</li><li>Run <code>node C:\Users\MD\AppData\Local\Temp\opencode\verify-endpoints.mjs</code> from <code>E:\Web\AVENTRA\Backend</code>.</li><li>Record the final pass count and any failure text.</li><li>Run <code>git status --short</code> to confirm the harness did not modify repository files.</li></ol><h5>Verify</h5><pre class='cmd'><code>Test-Path C:\Users\MD\AppData\Local\Temp\opencode\verify-endpoints.mjs
+node C:\Users\MD\AppData\Local\Temp\opencode\verify-endpoints.mjs
+git status --short</code></pre><h5>Done when</h5><ul><li>174 of 174 checks pass.</li><li>No repository file is modified by the harness.</li><li>Any failure is reported with the check name and response text.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend contract verification agent.
+TASK: BASE-02 - Verify the endpoint contract baseline.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Confirm the current 174-check endpoint contract baseline.
+INSPECT: C:\Users\MD\AppData\Local\Temp\opencode\verify-endpoints.mjs.
+DO:
+1. Confirm the harness file exists.
+2. Run node C:\Users\MD\AppData\Local\Temp\opencode\verify-endpoints.mjs from E:\Web\AVENTRA\Backend.
+3. Record the final pass count and any failure text.
+4. Run git status --short.
+VERIFY:
+- 174 of 174 checks pass.
+- The harness does not modify repository files.
+STOP IF:
+- The harness file is missing.
+- MongoDB is unavailable.
+- Any contract check fails.
+RETURN:
+- Final check count, failure text if any, and repository status after the run.</code></pre></details>
+</article>
+
+<div class='milestone'><span class='badge'>Milestone 1</span><h3>Verification guardrails</h3><p>Bring the external contract harness under version control, add a repeatable npm command, and add static import guards.</p></div>
+
+<article class='task' id='task-qua-01'>
+<div class='task-head'><div><span class='task-id'>QUA-01</span><h4>Copy the contract harness into the repository</h4></div><span class='badge p1'>P1</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Place the existing contract harness under version control without editing its logic.</dd><dt>Depends on</dt><dd>BASE-02.</dd><dt>Risk</dt><dd>Low. Copy only.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li>Source: <code>C:\Users\MD\AppData\Local\Temp\opencode\verify-endpoints.mjs</code>.</li><li>Target folder: <code>Backend/tests/contracts</code>, which does not exist yet.</li></ul><h5>Steps</h5><ol><li>Create <code>Backend/tests/contracts</code>.</li><li>Copy the harness to <code>Backend/tests/contracts/verifyEndpoints.mjs</code>.</li><li>Do not edit the copy in this task.</li><li>Compare SHA-256 hashes of source and target.</li></ol><h5>Verify</h5><pre class='cmd'><code>New-Item -ItemType Directory -Force tests\contracts
+Copy-Item C:\Users\MD\AppData\Local\Temp\opencode\verify-endpoints.mjs tests\contracts\verifyEndpoints.mjs
+Get-FileHash C:\Users\MD\AppData\Local\Temp\opencode\verify-endpoints.mjs
+Get-FileHash tests\contracts\verifyEndpoints.mjs
+git status --short</code></pre><h5>Done when</h5><ul><li>Target file exists.</li><li>Source and target hashes match.</li><li>No application source file changed.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend verification agent.
+TASK: QUA-01 - Copy the contract harness into the repository.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Place the existing contract harness under version control without editing its logic.
+INSPECT: C:\Users\MD\AppData\Local\Temp\opencode\verify-endpoints.mjs and Backend/package.json.
+DO:
+1. Create Backend\tests\contracts.
+2. Copy the harness to Backend\tests\contracts\verifyEndpoints.mjs.
+3. Do not edit the copy in this task.
+4. Compare source and target SHA-256 hashes.
+VERIFY:
+- Both hashes match.
+- git status shows only the new test file.
+STOP IF:
+- The source harness is missing.
+RETURN:
+- Target path, byte count, hash comparison, and git status.</code></pre></details>
+</article>
+
+<article class='task' id='task-qua-02'>
+<div class='task-head'><div><span class='task-id'>QUA-02</span><h4>Remove the machine-specific path from the harness</h4></div><span class='badge p1'>P1</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Make the copied harness resolve <code>Backend</code> relative to its own file location.</dd><dt>Depends on</dt><dd>QUA-01.</dd><dt>Risk</dt><dd>Low. No endpoint behavior changes.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li>First 60 lines of <code>Backend/tests/contracts/verifyEndpoints.mjs</code>.</li><li>Any hardcoded <code>E:/Web/AVENTRA/Backend</code> or <code>C:\Users\...</code> path.</li></ul><h5>Steps</h5><ol><li>Add <code>import path from 'node:path'</code> and <code>import { fileURLToPath } from 'node:url'</code> if absent.</li><li>Replace the hardcoded backend root with <code>path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')</code>.</li><li>Keep all other harness logic unchanged.</li><li>Search the file for machine-specific absolute paths and remove only the backend-root constant.</li></ol><h5>Verify</h5><pre class='cmd'><code>Select-String -Path tests\contracts\verifyEndpoints.mjs -Pattern 'E:/|C:\\Users'
+node tests\contracts\verifyEndpoints.mjs</code></pre><h5>Done when</h5><ul><li>No machine-specific backend path remains.</li><li>Harness still reports 174 of 174 checks.</li><li>No endpoint expectations changed.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend verification agent.
+TASK: QUA-02 - Remove the machine-specific path from the harness.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Make the copied harness resolve Backend relative to its own file location.
+INSPECT: Backend/tests/contracts/verifyEndpoints.mjs, especially the first 60 lines.
+DO:
+1. Add path and fileURLToPath imports if absent.
+2. Replace the hardcoded backend root with path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..').
+3. Keep all other harness logic unchanged.
+VERIFY:
+- No E:/ or C:\Users path remains for the backend root.
+- node tests\contracts\verifyEndpoints.mjs reports 174 of 174 checks.
+STOP IF:
+- The file still contains a hardcoded backend root after the edit.
+- The harness count changes without a documented reason.
+RETURN:
+- Changed lines, path resolution expression, and final check count.</code></pre></details>
+</article>
+
+<article class='task' id='task-qua-03'>
+<div class='task-head'><div><span class='task-id'>QUA-03</span><h4>Add the contract npm script</h4></div><span class='badge p1'>P1</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Add one repeatable npm command for the in-repository contract harness.</dd><dt>Depends on</dt><dd>QUA-02.</dd><dt>Risk</dt><dd>Low. Script addition only.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li><code>Backend/package.json</code> scripts block.</li><li><code>Backend/tests/contracts/verifyEndpoints.mjs</code> path.</li></ul><h5>Steps</h5><ol><li>Add <code>'test:contracts': 'node tests/contracts/verifyEndpoints.mjs'</code> to the scripts block. Use JSON double quotes in the actual file.</li><li>Preserve <code>start</code>, <code>dev</code>, and <code>test</code> exactly.</li><li>Validate the JSON parses.</li></ol><h5>Verify</h5><pre class='cmd'><code>npm run test:contracts
+npm test</code></pre><h5>Done when</h5><ul><li><code>npm run test:contracts</code> reports 174 of 174 checks.</li><li><code>npm test</code> still reports 229 passing tests.</li><li>Scripts block is valid JSON.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend tooling agent.
+TASK: QUA-03 - Add the contract npm script.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Add one repeatable npm command for the in-repository contract harness.
+INSPECT: Backend/package.json and Backend/tests/contracts/verifyEndpoints.mjs.
+DO:
+1. Add a test:contracts script that runs node tests/contracts/verifyEndpoints.mjs.
+2. Preserve start, dev, and test exactly.
+3. Validate the JSON parses.
+VERIFY:
+- npm run test:contracts reports 174 of 174 checks.
+- npm test still reports 229 passing tests.
+STOP IF:
+- package.json is invalid JSON.
+- The script path does not exist.
+RETURN:
+- The changed scripts block and both command results.</code></pre></details>
+</article>
+
+<article class='task' id='task-qua-04'>
+<div class='task-head'><div><span class='task-id'>QUA-04</span><h4>Document the contract command in README</h4></div><span class='badge p1'>P1</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Document how to run the contract checks and what a passing result means.</dd><dt>Depends on</dt><dd>QUA-03.</dd><dt>Risk</dt><dd>Low. Documentation only.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li><code>Backend/README.md</code>, especially the installation and test section.</li></ul><h5>Steps</h5><ol><li>Add a short contract-check subsection under the existing test instructions.</li><li>State that it requires MongoDB and a valid local environment.</li><li>State the expected baseline: 174 checks.</li><li>Do not rewrite unrelated README sections.</li></ol><h5>Verify</h5><pre class='cmd'><code>Select-String -Path README.md -Pattern 'test:contracts|174'</code></pre><h5>Done when</h5><ul><li>README contains the exact command <code>npm run test:contracts</code>.</li><li>README states the 174-check baseline.</li><li>No code file changed.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend documentation agent.
+TASK: QUA-04 - Document the contract command in README.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Document how to run the contract checks and what a passing result means.
+INSPECT: Backend/README.md, especially the installation and test section.
+DO:
+1. Add a short contract-check subsection under the existing test instructions.
+2. State that it requires MongoDB and a valid local environment.
+3. State the expected baseline of 174 checks.
+4. Do not rewrite unrelated README sections.
+VERIFY:
+- README contains npm run test:contracts.
+- README states the 174-check baseline.
+STOP IF:
+- The command or count is different from QUA-03.
+RETURN:
+- The added README text and the matching search output.</code></pre></details>
+</article>
+
+<article class='task' id='task-qua-05'>
+<div class='task-head'><div><span class='task-id'>QUA-05</span><h4>Add an unresolved-import guard test</h4></div><span class='badge p1'>P1</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Add a static test that fails when a relative import in <code>src</code> points at a missing file.</dd><dt>Depends on</dt><dd>BASE-01.</dd><dt>Risk</dt><dd>Low. Test-only addition.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li>Existing tests under <code>src/**/*.test.js</code> for style.</li><li><code>Backend/package.json</code> test glob.</li></ul><h5>Steps</h5><ol><li>Create <code>src/bootstrap/importGraph.test.js</code>.</li><li>Walk every <code>.js</code> file under <code>src</code>.</li><li>Extract static import and export-from specifiers, plus dynamic relative imports.</li><li>Resolve relative specifiers against the importing file directory and assert the target exists.</li><li>Ignore bare package specifiers and <code>node:</code> built-ins.</li></ol><h5>Verify</h5><pre class='cmd'><code>node --test src/bootstrap/importGraph.test.js
+npm test</code></pre><h5>Done when</h5><ul><li>The focused test passes.</li><li>The full suite passes with no regressions.</li><li>The test does not execute application modules or connect to MongoDB.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend quality agent.
+TASK: QUA-05 - Add an unresolved-import guard test.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Add a static test that fails when a relative import in src points at a missing file.
+INSPECT: Backend/src/**/*.test.js for style and Backend/package.json for the test glob.
+DO:
+1. Create src/bootstrap/importGraph.test.js.
+2. Walk every .js file under src.
+3. Extract static import and export-from specifiers plus dynamic relative imports.
+4. Resolve relative specifiers against the importing file directory and assert the target exists.
+5. Ignore bare package specifiers and node: built-ins.
+VERIFY:
+- node --test src/bootstrap/importGraph.test.js passes.
+- npm test passes with no regressions.
+STOP IF:
+- The scanner would need to execute application modules.
+- The test produces false positives from comments or strings that cannot be excluded safely.
+RETURN:
+- Test file path, files scanned, unresolved count, and both command results.</code></pre></details>
+</article>
+
+<article class='task' id='task-qua-06'>
+<div class='task-head'><div><span class='task-id'>QUA-06</span><h4>Add an upload-artifact import guard test</h4></div><span class='badge p1'>P1</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Prevent source code from importing anything under <code>src/modules/uploads</code>.</dd><dt>Depends on</dt><dd>BASE-01.</dd><dt>Risk</dt><dd>Low. Test-only addition.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li>Current absence of imports to <code>modules/uploads</code>.</li><li>Planned move in FIL-02 through FIL-05.</li></ul><h5>Steps</h5><ol><li>Create <code>src/bootstrap/uploadArtifactImport.test.js</code>.</li><li>Scan <code>src/**/*.js</code> for import specifiers containing <code>modules/uploads</code>.</li><li>Assert the result is empty.</li><li>Do not scan generated files outside <code>src</code>.</li></ol><h5>Verify</h5><pre class='cmd'><code>node --test src/bootstrap/uploadArtifactImport.test.js
+npm test</code></pre><h5>Done when</h5><ul><li>The guard test passes today.</li><li>The full suite passes.</li><li>Moving runtime files later cannot silently create a source dependency.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend quality agent.
+TASK: QUA-06 - Add an upload-artifact import guard test.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Prevent source code from importing anything under src/modules/uploads.
+INSPECT: Current source imports and the runtime directory at src/modules/uploads.
+DO:
+1. Create src/bootstrap/uploadArtifactImport.test.js.
+2. Scan src/**/*.js for import specifiers containing modules/uploads.
+3. Assert the result is empty.
+4. Do not scan generated files outside src.
+VERIFY:
+- node --test src/bootstrap/uploadArtifactImport.test.js passes.
+- npm test passes with no regressions.
+STOP IF:
+- The source currently has a legitimate import under modules/uploads; report it instead of deleting the code.
+RETURN:
+- Test file path, scanned file count, matching imports found, and test results.</code></pre></details>
+</article>
+
+<div class='milestone'><span class='badge'>Milestone 2</span><h3>Upload storage hygiene</h3><p>Move runtime files out of source, preserve existing data, ignore the new root, and resolve the rate-sheet count mismatch.</p></div>
+
+<article class='task' id='task-fil-01'>
+<div class='task-head'><div><span class='task-id'>FIL-01</span><h4>Inventory runtime upload artifacts and imports</h4></div><span class='badge p0'>P0</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Produce a complete inventory of files under <code>src/modules/uploads</code> and all source references to that path.</dd><dt>Depends on</dt><dd>BASE-01.</dd><dt>Risk</dt><dd>None. Read-only.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li><code>Backend/src/modules/uploads</code>.</li><li>All <code>.js</code> files under <code>Backend/src</code>.</li><li>Git tracking state for the upload directory.</li></ul><h5>Steps</h5><ol><li>List every file and directory with size and timestamp.</li><li>Search source for imports or path references containing <code>modules/uploads</code>.</li><li>Check whether the files are tracked, untracked, or ignored.</li><li>Record the tenant path pattern and total bytes.</li></ol><h5>Verify</h5><pre class='cmd'><code>Get-ChildItem src\modules\uploads -Force -Recurse | Select-Object FullName,Length,LastWriteTime
+Get-ChildItem src -Recurse -File -Filter *.js | Select-String -Pattern 'modules[\\/]uploads'
+git ls-files src/modules/uploads
+git status --short -- src/modules/uploads</code></pre><h5>Done when</h5><ul><li>File count and total bytes are recorded.</li><li>Tracking state is recorded.</li><li>Every source reference is listed, or the result explicitly says none.</li><li>No file is moved or deleted.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend filesystem audit agent.
+TASK: FIL-01 - Inventory runtime upload artifacts and imports.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Produce a complete inventory of files under src/modules/uploads and all source references to that path.
+INSPECT: Backend/src/modules/uploads and all .js files under Backend/src.
+DO:
+1. List every file and directory with size and timestamp.
+2. Search source for imports or path references containing modules/uploads.
+3. Check whether files are tracked, untracked, or ignored.
+4. Record the tenant path pattern and total bytes.
+VERIFY:
+- File count and total bytes are recorded.
+- Tracking state is recorded.
+- Every source reference is listed, or the result explicitly says none.
+STOP IF:
+- You find source files, not generated artifacts, in the directory.
+RETURN:
+- Inventory table, total bytes, tracking state, source references, and a recommendation only. Do not change files.</code></pre></details>
+</article>
+
+<article class='task' id='task-fil-02'>
+<div class='task-head'><div><span class='task-id'>FIL-02</span><h4>Move the default upload root outside <code>src</code></h4></div><span class='badge p1'>P1</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Change the default upload directory from <code>src/modules/uploads</code> to <code>Backend/uploads</code>.</dd><dt>Depends on</dt><dd>FIL-01.</dd><dt>Risk</dt><dd>Medium. A wrong relative path changes where new files are written.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li><code>src/modules/files/services/fileStorage.js</code>, especially <code>DEFAULT_UPLOAD_DIR</code> and <code>uploadDir()</code>.</li><li><code>src/config/env.js</code> for the <code>UPLOAD_DIR</code> override.</li></ul><h5>Steps</h5><ol><li>Locate the current default resolution: <code>path.resolve(__dirname, '..', '..', 'uploads')</code>.</li><li>Change it to four parent levels: <code>path.resolve(__dirname, '..', '..', '..', '..', 'uploads')</code>, which resolves to <code>Backend/uploads</code>.</li><li>Keep the <code>UPLOAD_DIR</code> environment override behavior unchanged.</li><li>Do not move existing files in this task.</li></ol><h5>Verify</h5><pre class='cmd'><code>npm test
+Select-String -Path src\modules\files\services\fileStorage.js -Pattern 'DEFAULT_UPLOAD_DIR'</code></pre><h5>Done when</h5><ul><li>The default path resolves to <code>E:\Web\AVENTRA\Backend\uploads</code>.</li><li>The <code>UPLOAD_DIR</code> override still wins when set.</li><li>All 229 tests still pass.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend filesystem agent.
+TASK: FIL-02 - Move the default upload root outside src.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Change the default upload directory from src/modules/uploads to Backend/uploads.
+INSPECT: src/modules/files/services/fileStorage.js and src/config/env.js.
+DO:
+1. Locate path.resolve(__dirname, '..', '..', 'uploads') in fileStorage.js.
+2. Change it to path.resolve(__dirname, '..', '..', '..', '..', 'uploads').
+3. Keep the UPLOAD_DIR environment override behavior unchanged.
+4. Do not move existing files in this task.
+VERIFY:
+- The default path resolves to E:\Web\AVENTRA\Backend\uploads.
+- The UPLOAD_DIR override still wins when set.
+- npm test passes.
+STOP IF:
+- The resolved path is not Backend/uploads.
+- Any test fails.
+RETURN:
+- The changed line, resolved default path, override check, and test result.</code></pre></details>
+</article>
+
+<article class='task' id='task-fil-03'>
+<div class='task-head'><div><span class='task-id'>FIL-03</span><h4>Relocate existing upload artifacts with hash verification</h4></div><span class='badge p1'>P1</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Move the existing files from <code>src/modules/uploads</code> to <code>Backend/uploads</code> preserving every relative path.</dd><dt>Depends on</dt><dd>FIL-02.</dd><dt>Risk</dt><dd>Medium. User-uploaded content must not be lost.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li>FIL-01 inventory.</li><li>Source: <code>Backend/src/modules/uploads</code>.</li><li>Target: <code>Backend/uploads</code>.</li></ul><h5>Steps</h5><ol><li>Create <code>Backend/uploads</code> if absent.</li><li>Copy the full source tree to the target with <code>Copy-Item -Recurse</code>.</li><li>Compare file counts and SHA-256 hashes for every file.</li><li>Only after every hash matches, remove the source files.</li><li>Do not stage or commit the target files.</li></ol><h5>Verify</h5><pre class='cmd'><code>Get-ChildItem uploads -Force -Recurse | Select-Object FullName,Length
+Get-ChildItem uploads -Recurse -File | Get-FileHash
+Get-ChildItem src\modules\uploads -Recurse -File | Measure-Object</code></pre><h5>Done when</h5><ul><li>Target contains the same file count and hashes as the source.</li><li>Source has no remaining files.</li><li>No user file was deleted before hash verification.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend filesystem migration agent.
+TASK: FIL-03 - Relocate existing upload artifacts with hash verification.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Move existing files from src/modules/uploads to Backend/uploads preserving every relative path.
+INSPECT: The FIL-01 inventory, Backend/src/modules/uploads, and Backend/uploads.
+DO:
+1. Create Backend/uploads if absent.
+2. Copy the full source tree to the target with Copy-Item -Recurse.
+3. Compare file counts and SHA-256 hashes for every file.
+4. Only after every hash matches, remove the source files.
+5. Do not stage or commit the target files.
+VERIFY:
+- Target contains the same file count and hashes as the source.
+- Source has no remaining files.
+STOP IF:
+- Any hash differs.
+- Any source file is not clearly a runtime upload artifact.
+- The target already contains a different file at the same relative path.
+RETURN:
+- Source and target counts, hash comparison summary, and source cleanup result.</code></pre></details>
+</article>
+
+<article class='task' id='task-fil-04'>
+<div class='task-head'><div><span class='task-id'>FIL-04</span><h4>Ignore the new runtime upload root</h4></div><span class='badge p1'>P1</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Prevent runtime uploads under <code>Backend/uploads</code> from being committed.</dd><dt>Depends on</dt><dd>FIL-03.</dd><dt>Risk</dt><dd>Low. Git ignore only.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li><code>Backend/.gitignore</code>, especially the runtime artifacts section.</li><li><code>git check-ignore</code> behavior.</li></ul><h5>Steps</h5><ol><li>Add <code>uploads/</code> under the runtime artifacts section.</li><li>Do not ignore source directories or test fixtures.</li><li>Confirm the target path is ignored.</li></ol><h5>Verify</h5><pre class='cmd'><code>git check-ignore -v uploads\test.jpg
+git status --short</code></pre><h5>Done when</h5><ul><li><code>uploads/test.jpg</code> reports the new ignore rule.</li><li>No runtime file appears in <code>git status</code>.</li><li>No unrelated ignore rule changed.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend repository hygiene agent.
+TASK: FIL-04 - Ignore the new runtime upload root.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Prevent runtime uploads under Backend/uploads from being committed.
+INSPECT: Backend/.gitignore and the existing runtime artifacts section.
+DO:
+1. Add uploads/ under the runtime artifacts section.
+2. Do not ignore source directories or test fixtures.
+3. Confirm the target path is ignored.
+VERIFY:
+- git check-ignore -v uploads\test.jpg reports the new rule.
+- No runtime file appears in git status.
+STOP IF:
+- The ignore rule would also hide a source directory.
+RETURN:
+- The added ignore line and check-ignore output.</code></pre></details>
+</article>
+
+<article class='task' id='task-fil-05'>
+<div class='task-head'><div><span class='task-id'>FIL-05</span><h4>Remove the empty upload directory from source</h4></div><span class='badge p1'>P1</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Remove the now-empty <code>src/modules/uploads</code> directory from the source tree.</dd><dt>Depends on</dt><dd>FIL-03.</dd><dt>Risk</dt><dd>Low. Directory removal only after it is empty.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li><code>src/modules/uploads</code> contents.</li><li><code>git status --short -- src/modules/uploads</code>.</li></ul><h5>Steps</h5><ol><li>Confirm the directory contains no files.</li><li>Confirm no source imports reference the path, using the QUA-06 guard if available.</li><li>Remove the empty directory tree.</li><li>Do not remove <code>Backend/uploads</code>.</li></ol><h5>Verify</h5><pre class='cmd'><code>Test-Path src\modules\uploads
+npm test</code></pre><h5>Done when</h5><ul><li><code>src/modules/uploads</code> no longer exists.</li><li><code>Backend/uploads</code> remains intact.</li><li>All tests pass.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend repository hygiene agent.
+TASK: FIL-05 - Remove the empty upload directory from source.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Remove the now-empty src/modules/uploads directory from the source tree.
+INSPECT: src/modules/uploads contents and git status for that path.
+DO:
+1. Confirm the directory contains no files.
+2. Confirm no source imports reference the path.
+3. Remove the empty directory tree.
+4. Do not remove Backend/uploads.
+VERIFY:
+- Test-Path src\modules\uploads returns False.
+- Backend/uploads remains intact.
+- npm test passes.
+STOP IF:
+- Any file remains in src/modules/uploads.
+- Any source import references modules/uploads.
+RETURN:
+- Directory removal result, target-root existence, and test result.</code></pre></details>
+</article>
+
+<article class='task' id='task-fil-06'>
+<div class='task-head'><div><span class='task-id'>FIL-06</span><h4>Align the rate-sheet image count limit</h4></div><span class='badge p1'>P1</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Make the rate-sheet validator and storage service enforce the same maximum image count.</dd><dt>Depends on</dt><dd>REF-05.</dd><dt>Risk</dt><dd>Medium. This changes a request boundary, so confirm the intended product limit.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li><code>src/modules/files/services/uploadService.js</code>: <code>MAX_IMAGES_PER_SHEET</code> is 8.</li><li><code>src/modules/files/validators/uploadValidators.js</code>: <code>mergeRateSheetImagesBodySchema</code> currently allows 20.</li><li><code>src/modules/files/validators/uploadValidators.test.js</code>.</li></ul><h5>Steps</h5><ol><li>Confirm the intended limit with the product owner if possible. If no decision is available, preserve the service limit of 8.</li><li>Use the shared <code>MAX_IMAGES_PER_SHEET</code> constant from REF-05 in the validator.</li><li>Update the validator maximum to match the chosen limit.</li><li>Add boundary assertions: the limit is accepted, limit plus one is rejected.</li></ol><h5>Verify</h5><pre class='cmd'><code>node --test src/modules/files/validators/uploadValidators.test.js
+npm test</code></pre><h5>Done when</h5><ul><li>Validator and service use one shared count constant.</li><li>Boundary tests pass.</li><li>The chosen limit is stated in the completion report.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend files agent.
+TASK: FIL-06 - Align the rate-sheet image count limit.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Make the rate-sheet validator and storage service enforce the same maximum image count.
+INSPECT: uploadService.js, uploadValidators.js, and uploadValidators.test.js.
+DO:
+1. Confirm the intended limit with the product owner if possible. If no decision is available, preserve the service limit of 8.
+2. Use the shared MAX_IMAGES_PER_SHEET constant from REF-05 in the validator.
+3. Update the validator maximum to match the chosen limit.
+4. Add boundary assertions: limit accepted, limit plus one rejected.
+VERIFY:
+- Validator and service use one shared count constant.
+- node --test src/modules/files/validators/uploadValidators.test.js passes.
+- npm test passes.
+STOP IF:
+- The intended limit is ambiguous and no owner decision is available; report the ambiguity instead of guessing beyond the documented fallback.
+RETURN:
+- Chosen limit, changed files, boundary test names, and command results.</code></pre></details>
+</article>
+
+<div class='milestone'><span class='badge'>Milestone 3</span><h3>Data guardrails</h3><p>Freeze the model, reference, and snapshot contracts with tests that read schemas without connecting to MongoDB.</p></div>
+
+<article class='task' id='task-dat-01'>
+<div class='task-head'><div><span class='task-id'>DAT-01</span><h4>Add the model tenant-scope guard test</h4></div><span class='badge p1'>P1</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Fail the test suite when a model is neither tenant-scoped nor explicitly platform-global.</dd><dt>Depends on</dt><dd>BASE-01.</dd><dt>Risk</dt><dd>Low. Test-only addition.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li>All files under <code>src/modules/*/models/*.js</code>.</li><li><code>src/data-foundation/</code> test style.</li></ul><h5>Steps</h5><ol><li>Create <code>src/data-foundation/tenantScope.test.js</code>.</li><li>Scan and import every model file under <code>src/modules/*/models/*.js</code>.</li><li>Assert the total is 24.</li><li>Allow exactly these platform-global models: <code>Company</code>, <code>AuditLog</code>, <code>PlatformConfig</code>, <code>Announcement</code>.</li><li>Assert every other model has a <code>companyId</code> schema path.</li><li>Assert the platform-global models do not have a <code>companyId</code> schema path.</li></ol><h5>Verify</h5><pre class='cmd'><code>node --test src/data-foundation/tenantScope.test.js
+npm test</code></pre><h5>Done when</h5><ul><li>The test discovers 24 models.</li><li>All tenant models have <code>companyId</code>.</li><li>The four platform-global models are explicitly allowlisted and contain no <code>companyId</code>.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend data guardrail agent.
+TASK: DAT-01 - Add the model tenant-scope guard test.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Fail the test suite when a model is neither tenant-scoped nor explicitly platform-global.
+INSPECT: All files under src/modules/*/models/*.js and existing data-foundation tests.
+DO:
+1. Create src/data-foundation/tenantScope.test.js.
+2. Scan and import every model file under src/modules/*/models/*.js.
+3. Assert the total is 24.
+4. Allow exactly Company, AuditLog, PlatformConfig, and Announcement as platform-global.
+5. Assert every other model has a companyId schema path.
+6. Assert the platform-global models do not have a companyId schema path.
+VERIFY:
+- The test discovers 24 models.
+- node --test src/data-foundation/tenantScope.test.js passes.
+- npm test passes.
+STOP IF:
+- The discovered model count is not 24.
+- A model cannot be imported without a database connection.
+RETURN:
+- Discovered model names, allowlist, companyId assertions, and command results.</code></pre></details>
+</article>
+
+<article class='task' id='task-dat-02'>
+<div class='task-head'><div><span class='task-id'>DAT-02</span><h4>Add the reference-map coverage test</h4></div><span class='badge p1'>P1</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Prove that every reference-map path exists on its target model schema.</dd><dt>Depends on</dt><dd>DAT-01.</dd><dt>Risk</dt><dd>Low. Test-only addition.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li><code>src/data-foundation/references.js</code>.</li><li>Target model schemas.</li></ul><h5>Steps</h5><ol><li>Create <code>src/data-foundation/references.test.js</code>.</li><li>Assert <code>COLLECTION_NAMES</code> contains exactly these 12 keys: <code>clients</code>, <code>cars</code>, <code>providers</code>, <code>airlines</code>, <code>hotels</code>, <code>employees</code>, <code>bookings</code>, <code>transfers</code>, <code>excursions</code>, <code>flights</code>, <code>cities</code>, <code>email_templates</code>.</li><li>Assert every entry has a model and a refs array.</li><li>Assert every ref path exists on the target schema, including dotted paths.</li></ol><h5>Verify</h5><pre class='cmd'><code>node --test src/data-foundation/references.test.js
+npm test</code></pre><h5>Done when</h5><ul><li>Twelve collections are asserted.</li><li>Every ref path resolves on its model.</li><li>No database connection is required.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend data guardrail agent.
+TASK: DAT-02 - Add the reference-map coverage test.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Prove that every reference-map path exists on its target model schema.
+INSPECT: src/data-foundation/references.js and the target model schemas.
+DO:
+1. Create src/data-foundation/references.test.js.
+2. Assert COLLECTION_NAMES contains exactly the 12 expected keys.
+3. Assert every entry has a model and a refs array.
+4. Assert every ref path exists on the target schema, including dotted paths.
+VERIFY:
+- Twelve collections are asserted.
+- Every ref path resolves on its model.
+- node --test src/data-foundation/references.test.js passes.
+- npm test passes.
+STOP IF:
+- A ref path does not exist on the target schema; report the exact collection and path.
+RETURN:
+- Collection list, ref-path count, failures if any, and command results.</code></pre></details>
+</article>
+
+<article class='task' id='task-dat-03'>
+<div class='task-head'><div><span class='task-id'>DAT-03</span><h4>Add the state snapshot slice contract test</h4></div><span class='badge p1'>P1</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Freeze the 17 public state snapshot slice keys with a unit test.</dd><dt>Depends on</dt><dd>BASE-01.</dd><dt>Risk</dt><dd>Low. Test-only addition.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li><code>src/modules/data/services/stateSnapshotService.js</code>.</li><li>Existing <code>src/modules/data/services/stateConflict.test.js</code>.</li></ul><h5>Steps</h5><ol><li>Create <code>src/modules/data/services/stateSnapshotSlices.test.js</code>.</li><li>Import <code>SNAPSHOT_SLICE_KEYS</code>.</li><li>Assert there are 17 keys and no duplicates.</li><li>Assert the exact expected array, in order.</li></ol><h5>Verify</h5><pre class='cmd'><code>node --test src/modules/data/services/stateSnapshotSlices.test.js
+npm test</code></pre><h5>Done when</h5><ul><li>The exact 17-key list is asserted.</li><li>Adding or removing a key without updating the test fails.</li><li>Full suite passes.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend data guardrail agent.
+TASK: DAT-03 - Add the state snapshot slice contract test.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Freeze the 17 public state snapshot slice keys with a unit test.
+INSPECT: src/modules/data/services/stateSnapshotService.js and stateConflict.test.js.
+DO:
+1. Create src/modules/data/services/stateSnapshotSlices.test.js.
+2. Import SNAPSHOT_SLICE_KEYS.
+3. Assert there are 17 keys and no duplicates.
+4. Assert the exact expected array, in order.
+VERIFY:
+- The exact 17-key list is asserted.
+- node --test src/modules/data/services/stateSnapshotSlices.test.js passes.
+- npm test passes.
+STOP IF:
+- The exported key count is not 17.
+RETURN:
+- The asserted key list and command results.</code></pre></details>
+</article>
+
+<div class='milestone'><span class='badge'>Milestone 4</span><h3>Security regression tests</h3><p>Add endpoint checks for cross-tenant isolation, client ownership, upload path denial, and superadmin boundaries.</p></div>
+
+<article class='task' id='task-sec-01'>
+<div class='task-head'><div><span class='task-id'>SEC-01</span><h4>Add the cross-tenant booking list test</h4></div><span class='badge p0'>P0</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Prove that a company admin booking list never contains another company booking.</dd><dt>Depends on</dt><dd>QUA-03.</dd><dt>Risk</dt><dd>Medium. The harness must create and clean up a second tenant.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li><code>tests/contracts/verifyEndpoints.mjs</code>, especially tenant scoping and superadmin tenant creation.</li><li><code>POST /api/superadmin/companies</code> request and response shape.</li></ul><h5>Steps</h5><ol><li>Create a second company with a unique name, admin name, admin email, and password.</li><li>Log in as the second company admin.</li><li>Create a booking in the second company.</li><li>List bookings as the first company admin.</li><li>Assert the second company booking id is absent.</li><li>Delete the second company at the end of the run.</li></ol><h5>Verify</h5><pre class='cmd'><code>npm run test:contracts</code></pre><h5>Done when</h5><ul><li>The new check passes.</li><li>The second company and its rows are cleaned up.</li><li>Existing contract checks still pass.</li><li>The new total is recorded.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend security test agent.
+TASK: SEC-01 - Add the cross-tenant booking list test.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Prove that a company admin booking list never contains another company booking.
+INSPECT: tests/contracts/verifyEndpoints.mjs, especially tenant scoping and superadmin tenant creation.
+DO:
+1. Create a second company with a unique name, admin name, admin email, and password.
+2. Log in as the second company admin.
+3. Create a booking in the second company.
+4. List bookings as the first company admin.
+5. Assert the second company booking id is absent.
+6. Delete the second company at the end of the run.
+VERIFY:
+- The new check passes.
+- The second company and its rows are cleaned up.
+- Existing contract checks still pass.
+STOP IF:
+- The second tenant cannot log in or create a booking because subscription setup is missing. Report the setup gap instead of weakening the test.
+RETURN:
+- New check names, final contract total, cleanup evidence, and command result.</code></pre></details>
+</article>
+
+<article class='task' id='task-sec-02'>
+<div class='task-head'><div><span class='task-id'>SEC-02</span><h4>Add the cross-tenant booking mutation test</h4></div><span class='badge p0'>P0</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Prove that direct booking id reads and writes across tenants return 404 and do not mutate data.</dd><dt>Depends on</dt><dd>SEC-01.</dd><dt>Risk</dt><dd>High. A wrong expectation could hide a real isolation bug.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li>SEC-01 second-company booking setup.</li><li><code>src/data-foundation/crudService.js</code>: tenant filter runs before owner checks.</li></ul><h5>Steps</h5><ol><li>With the first company admin token, request the second company booking by id with GET.</li><li>Assert 404, because the tenant filter hides the row.</li><li>Attempt PATCH and DELETE with the first company admin token.</li><li>Assert both return 404.</li><li>Re-read the booking as the second company admin and assert it is unchanged.</li></ol><h5>Verify</h5><pre class='cmd'><code>npm run test:contracts</code></pre><h5>Done when</h5><ul><li>Cross-tenant GET, PATCH, and DELETE return 404.</li><li>The second company booking still exists and is unchanged.</li><li>Existing checks still pass.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend security test agent.
+TASK: SEC-02 - Add the cross-tenant booking mutation test.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Prove that direct booking id reads and writes across tenants return 404 and do not mutate data.
+INSPECT: The SEC-01 setup and src/data-foundation/crudService.js.
+DO:
+1. With the first company admin token, GET the second company booking by id.
+2. Assert 404 because the tenant filter hides the row.
+3. Attempt PATCH and DELETE with the first company admin token.
+4. Assert both return 404.
+5. Re-read the booking as the second company admin and assert it is unchanged.
+VERIFY:
+- Cross-tenant GET, PATCH, and DELETE return 404.
+- The second company booking still exists and is unchanged.
+- npm run test:contracts passes.
+STOP IF:
+- Any cross-tenant mutation returns success.
+- Any cross-tenant read returns 403 instead of 404; report the behavior difference.
+RETURN:
+- Status codes for GET, PATCH, DELETE, unchanged-data evidence, and final contract total.</code></pre></details>
+</article>
+
+<article class='task' id='task-sec-03'>
+<div class='task-head'><div><span class='task-id'>SEC-03</span><h4>Add the client read-all and write-own test</h4></div><span class='badge p0'>P0</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Prove that clients are tenant-wide readable but non-admin writes stay owner-only.</dd><dt>Depends on</dt><dd>QUA-03.</dd><dt>Risk</dt><dd>Medium. The test must not accidentally change the intended client scope.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li><code>src/bootstrap/routes.js</code>: clients use <code>{ mode:'scoped', ownerField:'createdById', scopeReads:false }</code>.</li><li><code>src/data-foundation/crudController.js</code> and <code>crudService.js</code>.</li></ul><h5>Steps</h5><ol><li>As the company admin, create a client.</li><li>As a staff user in the same company, GET the client and assert 200.</li><li>As the same staff user, PATCH the client and assert 403.</li><li>As the admin, GET the client and assert the data is unchanged.</li><li>Delete the test client as the admin.</li></ol><h5>Verify</h5><pre class='cmd'><code>npm run test:contracts</code></pre><h5>Done when</h5><ul><li>Staff read returns 200.</li><li>Staff write returns 403 with <code>FORBIDDEN</code>.</li><li>The client is unchanged.</li><li>Existing checks still pass.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend security test agent.
+TASK: SEC-03 - Add the client read-all and write-own test.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Prove that clients are tenant-wide readable but non-admin writes stay owner-only.
+INSPECT: src/bootstrap/routes.js client access config and the CRUD controller and service.
+DO:
+1. As the company admin, create a client.
+2. As a staff user in the same company, GET the client and assert 200.
+3. As the same staff user, PATCH the client and assert 403.
+4. As the admin, GET the client and assert the data is unchanged.
+5. Delete the test client as the admin.
+VERIFY:
+- Staff read returns 200.
+- Staff write returns 403 with FORBIDDEN.
+- The client is unchanged.
+- npm run test:contracts passes.
+STOP IF:
+- Staff write succeeds.
+- The test would require changing the client access mode.
+RETURN:
+- Status codes, code values, unchanged-data evidence, cleanup result, and final contract total.</code></pre></details>
+</article>
+
+<article class='task' id='task-sec-04'>
+<div class='task-head'><div><span class='task-id'>SEC-04</span><h4>Add the upload cross-tenant path denial test</h4></div><span class='badge p0'>P0</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Prove that a signed-in company cannot request a file path owned by another company.</dd><dt>Depends on</dt><dd>QUA-03.</dd><dt>Risk</dt><dd>Medium. The check must target the access gate, not a missing-file response.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li><code>src/http/middleware/uploadAuth.js</code>.</li><li><code>src/bootstrap/routes.js</code> upload mount order.</li><li>SEC-01 second-company id.</li></ul><h5>Steps</h5><ol><li>Use the first company admin token.</li><li>Request <code>/uploads/c/CURRENT_COMPANY_ID/hotel-photos/missing.jpg</code> as a control and record the response.</li><li>Request <code>/uploads/c/OTHER_COMPANY_ID/hotel-photos/missing.jpg</code>.</li><li>Assert 403 with <code>code:'TENANT_MISMATCH'</code>.</li><li>Do not create files for the other company.</li></ol><h5>Verify</h5><pre class='cmd'><code>npm run test:contracts</code></pre><h5>Done when</h5><ul><li>Cross-tenant path returns 403 with <code>TENANT_MISMATCH</code>.</li><li>Same-company missing file does not return 403.</li><li>Existing checks still pass.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend security test agent.
+TASK: SEC-04 - Add the upload cross-tenant path denial test.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Prove that a signed-in company cannot request a file path owned by another company.
+INSPECT: src/http/middleware/uploadAuth.js, src/bootstrap/routes.js, and the SEC-01 second-company id.
+DO:
+1. Use the first company admin token.
+2. Request a same-company missing hotel photo path as a control and record the response.
+3. Request the same path shape under the other company id.
+4. Assert 403 with code TENANT_MISMATCH.
+5. Do not create files for the other company.
+VERIFY:
+- Cross-tenant path returns 403 with TENANT_MISMATCH.
+- Same-company missing file does not return 403.
+- npm run test:contracts passes.
+STOP IF:
+- The cross-tenant request reaches static file handling.
+- The check requires creating a file for the other company.
+RETURN:
+- Control response, cross-tenant response, code value, and final contract total.</code></pre></details>
+</article>
+
+<article class='task' id='task-sec-05'>
+<div class='task-head'><div><span class='task-id'>SEC-05</span><h4>Add the upload unsupported-directory denial test</h4></div><span class='badge p0'>P0</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Prove that a non-allowlisted directory under a tenant upload root is denied.</dd><dt>Depends on</dt><dd>QUA-03.</dd><dt>Risk</dt><dd>Medium. The expected code is 404, not 403.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li><code>src/http/middleware/uploadAuth.js</code>: <code>SERVABLE_KINDS</code>.</li><li>Current allowed kinds: <code>hotel-photos</code>, <code>hotel-rate-sheets</code>, <code>passport-photos</code>, <code>logo</code>.</li></ul><h5>Steps</h5><ol><li>Use the first company admin token.</li><li>Request <code>/uploads/c/CURRENT_COMPANY_ID/private/missing.jpg</code>.</li><li>Assert 404 with <code>code:'NOT_FOUND'</code>.</li><li>Do not create the directory or file.</li></ol><h5>Verify</h5><pre class='cmd'><code>npm run test:contracts</code></pre><h5>Done when</h5><ul><li>Unsupported directory returns 404 with <code>NOT_FOUND</code>.</li><li>Existing upload access checks still pass.</li><li>No file or directory is created.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend security test agent.
+TASK: SEC-05 - Add the upload unsupported-directory denial test.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Prove that a non-allowlisted directory under a tenant upload root is denied.
+INSPECT: src/http/middleware/uploadAuth.js and its SERVABLE_KINDS list.
+DO:
+1. Use the first company admin token.
+2. Request a path under the current company id using the directory name private.
+3. Assert 404 with code NOT_FOUND.
+4. Do not create the directory or file.
+VERIFY:
+- Unsupported directory returns 404 with NOT_FOUND.
+- npm run test:contracts passes.
+STOP IF:
+- The request returns 403; report the behavior difference instead of changing the middleware.
+RETURN:
+- Status code, code value, and final contract total.</code></pre></details>
+</article>
+
+<article class='task' id='task-sec-06'>
+<div class='task-head'><div><span class='task-id'>SEC-06</span><h4>Add the superadmin role-boundary test</h4></div><span class='badge p0'>P0</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Prove that only a superadmin can reach platform routes.</dd><dt>Depends on</dt><dd>QUA-03.</dd><dt>Risk</dt><dd>Medium. Auth response shapes differ for strict and legacy routes.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li><code>src/modules/superadmin/routes/superadminRoutes.js</code>.</li><li><code>src/http/middleware/auth.js</code> for <code>requireAuth</code> and <code>requireSuperadmin</code>.</li></ul><h5>Steps</h5><ol><li>Request <code>/api/superadmin/health</code> without a token and assert 401 with <code>LOGIN_REQUIRED</code>.</li><li>Request it with a staff token and assert 403.</li><li>Request it with a tenant admin token and assert 403.</li><li>Request it with the superadmin token and assert 200.</li><li>Do not duplicate an existing assertion without checking the harness first.</li></ol><h5>Verify</h5><pre class='cmd'><code>npm run test:contracts</code></pre><h5>Done when</h5><ul><li>Anonymous, staff, and admin requests are denied with the correct shapes.</li><li>Superadmin request succeeds.</li><li>Existing checks still pass.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend security test agent.
+TASK: SEC-06 - Add the superadmin role-boundary test.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Prove that only a superadmin can reach platform routes.
+INSPECT: src/modules/superadmin/routes/superadminRoutes.js, src/http/middleware/auth.js, and existing harness assertions.
+DO:
+1. Request /api/superadmin/health without a token and assert 401 with LOGIN_REQUIRED.
+2. Request it with a staff token and assert 403.
+3. Request it with a tenant admin token and assert 403.
+4. Request it with the superadmin token and assert 200.
+5. Do not duplicate an existing assertion without checking the harness first.
+VERIFY:
+- Anonymous, staff, and admin requests are denied with the correct shapes.
+- Superadmin request succeeds.
+- npm run test:contracts passes.
+STOP IF:
+- Any non-superadmin request succeeds.
+- An existing assertion already covers the same case and adding another would be redundant.
+RETURN:
+- Status codes and code values for all four callers, and final contract total.</code></pre></details>
+</article>
+
+<div class='milestone'><span class='badge'>Milestone 5</span><h3>Architecture refactors</h3><p>Reduce realtime and upload duplication without changing behavior. Each task preserves existing imports and response shapes.</p></div>
+
+<article class='task' id='task-ref-01'>
+<div class='task-head'><div><span class='task-id'>REF-01</span><h4>Write the realtime split plan</h4></div><span class='badge p2'>P2</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Document how to split <code>src/realtime/ws.js</code> into smaller modules before editing it.</dd><dt>Depends on</dt><dd>BASE-01.</dd><dt>Risk</dt><dd>None. Documentation only.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li><code>src/realtime/ws.js</code>.</li><li>All importers of <code>ws.js</code>: <code>src/bootstrap/startup.js</code>, <code>src/bootstrap/shutdown.js</code>, <code>src/modules/bookings/services/checkInReminderProcessor.js</code>, <code>src/modules/data/services/stateSyncService.js</code>, <code>src/modules/platform/services/announcementMetrics.js</code>, <code>src/modules/platform/services/announcementWorkflows.js</code>, <code>src/modules/platform/services/platformConfigRead.js</code>.</li></ul><h5>Steps</h5><ol><li>List every responsibility currently in <code>ws.js</code>.</li><li>Propose modules for client registry, notification initialization, and message templates.</li><li>List imports that must remain stable.</li><li>List behavior invariants and tests needed.</li><li>Write the plan to <code>Backend/docs/websocket-split-plan.md</code>.</li></ol><h5>Verify</h5><pre class='cmd'><code>Test-Path docs\websocket-split-plan.md
+git diff --stat</code></pre><h5>Done when</h5><ul><li>The plan exists.</li><li>No code file changed.</li><li>Every existing export and importer is listed.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend architecture planner.
+TASK: REF-01 - Write the realtime split plan.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Document how to split src/realtime/ws.js into smaller modules before editing it.
+INSPECT: src/realtime/ws.js and every file that imports it.
+DO:
+1. List every responsibility currently in ws.js.
+2. Propose modules for client registry, notification initialization, and message templates.
+3. List imports that must remain stable.
+4. List behavior invariants and tests needed.
+5. Write the plan to Backend/docs/websocket-split-plan.md.
+VERIFY:
+- The plan exists.
+- No code file changed.
+- Every existing export and importer is listed.
+STOP IF:
+- An importer uses an export that the plan would remove.
+RETURN:
+- Plan path, proposed modules, stable exports, and git diff summary.</code></pre></details>
+</article>
+
+<article class='task' id='task-ref-02'>
+<div class='task-head'><div><span class='task-id'>REF-02</span><h4>Extract the WebSocket client registry</h4></div><span class='badge p2'>P2</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Move the in-memory socket registry out of <code>ws.js</code> without changing behavior or exports.</dd><dt>Depends on</dt><dd>REF-01.</dd><dt>Risk</dt><dd>Medium. Realtime fan-out can silently break if registration or iteration changes.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li><code>src/realtime/ws.js</code>: <code>clients</code>, registration, close cleanup, count, and fan-out loops.</li><li><code>src/modules/platform/services/announcementMetrics.js</code> and <code>platformConfigRead.js</code>, which import <code>connectedSocketCount</code>.</li></ul><h5>Steps</h5><ol><li>Create <code>src/realtime/clientRegistry.js</code>.</li><li>Export registry functions for add, remove, lookup, iteration, and count.</li><li>Update <code>ws.js</code> to use the registry.</li><li>Re-export <code>connectedSocketCount</code> from <code>ws.js</code> so existing importers stay valid.</li><li>Add a unit test for add, remove, count, and iteration.</li></ol><h5>Verify</h5><pre class='cmd'><code>node --test src/realtime/clientRegistry.test.js
+npm test</code></pre><h5>Done when</h5><ul><li>No behavior change in connection registration or fan-out.</li><li><code>connectedSocketCount</code> remains importable from <code>ws.js</code>.</li><li>Registry unit tests and full suite pass.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend realtime refactor agent.
+TASK: REF-02 - Extract the WebSocket client registry.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Move the in-memory socket registry out of ws.js without changing behavior or exports.
+INSPECT: src/realtime/ws.js and every importer of ws.js.
+DO:
+1. Create src/realtime/clientRegistry.js.
+2. Export registry functions for add, remove, lookup, iteration, and count.
+3. Update ws.js to use the registry.
+4. Re-export connectedSocketCount from ws.js so existing importers stay valid.
+5. Add a unit test for add, remove, count, and iteration.
+VERIFY:
+- No behavior change in connection registration or fan-out.
+- connectedSocketCount remains importable from ws.js.
+- node --test src/realtime/clientRegistry.test.js passes.
+- npm test passes.
+STOP IF:
+- Any existing export would disappear.
+- The registry needs database access.
+RETURN:
+- New module path, changed imports, registry test result, and full suite result.</code></pre></details>
+</article>
+
+<article class='task' id='task-ref-03'>
+<div class='task-head'><div><span class='task-id'>REF-03</span><h4>Extract notification initialization</h4></div><span class='badge p2'>P2</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Move the notification filter and initial payload query out of <code>ws.js</code> without changing tenant visibility.</dd><dt>Depends on</dt><dd>REF-02.</dd><dt>Risk</dt><dd>Medium. A filter change can leak notifications across roles or tenants.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li><code>src/realtime/ws.js</code>: <code>notifFilter</code>, <code>sendInit</code>, and the init protocol.</li><li><code>src/modules/notifications/services/notificationSerialize.js</code>.</li></ul><h5>Steps</h5><ol><li>Create <code>src/realtime/notificationInit.js</code>.</li><li>Move <code>notifFilter</code> and <code>sendInit</code> there.</li><li>Export <code>notifFilter</code> for unit testing.</li><li>Update <code>ws.js</code> to import <code>sendInit</code>.</li><li>Add tests for no company, admin, and staff filters.</li></ol><h5>Verify</h5><pre class='cmd'><code>node --test src/realtime/notificationInit.test.js
+npm test</code></pre><h5>Done when</h5><ul><li>No company yields an empty result set.</li><li>Admin filter is company-scoped.</li><li>Staff filter is user-scoped.</li><li>Init payload shape is unchanged.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend realtime refactor agent.
+TASK: REF-03 - Extract notification initialization.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Move the notification filter and initial payload query out of ws.js without changing tenant visibility.
+INSPECT: src/realtime/ws.js and notificationSerialize.js.
+DO:
+1. Create src/realtime/notificationInit.js.
+2. Move notifFilter and sendInit there.
+3. Export notifFilter for unit testing.
+4. Update ws.js to import sendInit.
+5. Add tests for no company, admin, and staff filters.
+VERIFY:
+- No company yields an empty result set.
+- Admin filter is company-scoped.
+- Staff filter is user-scoped.
+- Init payload shape is unchanged.
+- Both focused and full tests pass.
+STOP IF:
+- The filter behavior would change.
+- The new module needs to know about the socket registry.
+RETURN:
+- New module path, filter test names, and command results.</code></pre></details>
+</article>
+
+<article class='task' id='task-ref-04'>
+<div class='task-head'><div><span class='task-id'>REF-04</span><h4>Reuse the shared upload root in company deletion</h4></div><span class='badge p2'>P2</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Remove the duplicate upload-root resolution from <code>companyDeletionWorkflows.js</code> and use the shared <code>uploadDir()</code>.</dd><dt>Depends on</dt><dd>FIL-02.</dd><dt>Risk</dt><dd>Medium. Company deletion must remove the same directory that uploads write to.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li><code>src/modules/platform/services/companyDeletionWorkflows.js</code>.</li><li><code>src/modules/files/services/fileStorage.js</code>.</li></ul><h5>Steps</h5><ol><li>Import <code>uploadDir</code> from <code>../../files/services/fileStorage.js</code>.</li><li>Replace the local <code>env.upload.dir()</code> and <code>path.resolve(here, ...)</code> branch with <code>const root = uploadDir();</code>.</li><li>Remove now-unused imports such as <code>env</code> and <code>fileURLToPath</code>.</li><li>Keep the tenant directory logic unchanged.</li></ol><h5>Verify</h5><pre class='cmd'><code>npm test
+Select-String -Path src\modules\platform\services\companyDeletionWorkflows.js -Pattern 'uploadDir|env|fileURLToPath'</code></pre><h5>Done when</h5><ul><li>Company deletion and upload writes resolve the same root.</li><li>No unused imports remain.</li><li>All tests pass.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend deduplication agent.
+TASK: REF-04 - Reuse the shared upload root in company deletion.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Remove the duplicate upload-root resolution from companyDeletionWorkflows.js and use the shared uploadDir().
+INSPECT: companyDeletionWorkflows.js and fileStorage.js.
+DO:
+1. Import uploadDir from ../../files/services/fileStorage.js.
+2. Replace the local env.upload.dir() and path.resolve(here, ...) branch with const root = uploadDir().
+3. Remove now-unused imports such as env and fileURLToPath.
+4. Keep the tenant directory logic unchanged.
+VERIFY:
+- Company deletion and upload writes resolve the same root.
+- No unused imports remain.
+- npm test passes.
+STOP IF:
+- The two paths would not resolve to the same directory.
+- Any deletion behavior changes beyond the root source.
+RETURN:
+- Changed imports, root expression, and test result.</code></pre></details>
+</article>
+
+<article class='task' id='task-ref-05'>
+<div class='task-head'><div><span class='task-id'>REF-05</span><h4>Centralize upload byte and count limits</h4></div><span class='badge p2'>P2</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Create one shared upload-limits module and import it from the storage service and validators.</dd><dt>Depends on</dt><dd>BASE-01.</dd><dt>Risk</dt><dd>Medium. The limits are security boundaries.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li><code>src/modules/files/services/uploadService.js</code>: exports byte and count limits.</li><li><code>src/modules/files/validators/uploadValidators.js</code>: duplicates byte limits and uses 20 for image count.</li></ul><h5>Steps</h5><ol><li>Create <code>src/modules/files/uploadLimits.js</code>.</li><li>Export <code>MAX_IMAGE_BYTES</code>, <code>MAX_PDF_BYTES</code>, and <code>MAX_IMAGES_PER_SHEET</code>.</li><li>Import the constants in both files.</li><li>Re-export the constants from <code>uploadService.js</code> for compatibility.</li><li>Do not change any numeric value in this task.</li></ol><h5>Verify</h5><pre class='cmd'><code>node --test src/modules/files/validators/uploadValidators.test.js
+npm test</code></pre><h5>Done when</h5><ul><li>One module owns the constants.</li><li>Existing exports remain.</li><li>No numeric limit changed.</li><li>Full suite passes.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend files refactor agent.
+TASK: REF-05 - Centralize upload byte and count limits.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Create one shared upload-limits module and import it from the storage service and validators.
+INSPECT: uploadService.js and uploadValidators.js.
+DO:
+1. Create src/modules/files/uploadLimits.js.
+2. Export MAX_IMAGE_BYTES, MAX_PDF_BYTES, and MAX_IMAGES_PER_SHEET.
+3. Import the constants in both files.
+4. Re-export the constants from uploadService.js for compatibility.
+5. Do not change any numeric value in this task.
+VERIFY:
+- One module owns the constants.
+- Existing exports remain.
+- No numeric limit changed.
+- node --test src/modules/files/validators/uploadValidators.test.js passes.
+- npm test passes.
+STOP IF:
+- Any limit value would change.
+- An external import of the old constants would break.
+RETURN:
+- New module path, importers, preserved exports, and test results.</code></pre></details>
+</article>
+
+<div class='milestone'><span class='badge'>Milestone 6</span><h3>Documentation and handoff</h3><p>Document realtime behavior and make it discoverable. These tasks do not change runtime code.</p></div>
+
+<article class='task' id='task-doc-01'>
+<div class='task-head'><div><span class='task-id'>DOC-01</span><h4>Write the WebSocket protocol document</h4></div><span class='badge p2'>P2</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Document the WebSocket endpoint, auth, tenant rooms, messages, heartbeat, and broadcast rules.</dd><dt>Depends on</dt><dd>BASE-01.</dd><dt>Risk</dt><dd>Low. Documentation only.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li><code>src/realtime/ws.js</code>.</li><li><code>docs/lifecycle.md</code> for formatting.</li></ul><h5>Steps</h5><ol><li>Create <code>Backend/docs/websocket.md</code>.</li><li>Document <code>/ws?token=JWT</code> and close code 4001.</li><li>Document tenant room rules and admin versus staff notification visibility.</li><li>Document server messages: init, notification, unread_count, state_updated, announcement, pong.</li><li>Document client messages: ping and fetch.</li><li>Document the 30-second heartbeat and stale-socket termination.</li></ol><h5>Verify</h5><pre class='cmd'><code>Test-Path docs\websocket.md
+Select-String -Path docs\websocket.md -Pattern 'init|notification|state_updated|4001|heartbeat'</code></pre><h5>Done when</h5><ul><li>The document covers every message type and auth rule.</li><li>No code file changed.</li><li>Statements match <code>ws.js</code>.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend documentation agent.
+TASK: DOC-01 - Write the WebSocket protocol document.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Document the WebSocket endpoint, auth, tenant rooms, messages, heartbeat, and broadcast rules.
+INSPECT: src/realtime/ws.js and docs/lifecycle.md for formatting.
+DO:
+1. Create Backend/docs/websocket.md.
+2. Document /ws?token=JWT and close code 4001.
+3. Document tenant room rules and admin versus staff notification visibility.
+4. Document server messages: init, notification, unread_count, state_updated, announcement, pong.
+5. Document client messages: ping and fetch.
+6. Document the 30-second heartbeat and stale-socket termination.
+VERIFY:
+- The document covers every message type and auth rule.
+- No code file changed.
+- Statements match ws.js.
+STOP IF:
+- ws.js behavior is ambiguous; report the ambiguity instead of inventing protocol details.
+RETURN:
+- Document path, sections added, and verification output.</code></pre></details>
+</article>
+
+<article class='task' id='task-doc-02'>
+<div class='task-head'><div><span class='task-id'>DOC-02</span><h4>Link the WebSocket document from README</h4></div><span class='badge p2'>P2</span></div>
+<dl class='task-meta'><dt>Objective</dt><dd>Make the WebSocket protocol document discoverable from the backend README.</dd><dt>Depends on</dt><dd>DOC-01.</dd><dt>Risk</dt><dd>Low. Documentation only.</dd></dl>
+<div class='task-body'><h5>Inspect</h5><ul><li><code>Backend/README.md</code> architecture or lifecycle section.</li><li><code>Backend/docs/websocket.md</code>.</li></ul><h5>Steps</h5><ol><li>Add one link to <code>docs/websocket.md</code> in the relevant README section.</li><li>Do not rewrite unrelated README text.</li><li>Verify the link target exists.</li></ol><h5>Verify</h5><pre class='cmd'><code>Select-String -Path README.md -Pattern 'websocket.md'
+Test-Path docs\websocket.md</code></pre><h5>Done when</h5><ul><li>README contains the link.</li><li>Link target exists.</li><li>No code file changed.</li></ul></div>
+<details class='agent-prompt'><summary>Copy-paste agent prompt</summary><pre class='prompt'><code>ROLE: Backend documentation agent.
+TASK: DOC-02 - Link the WebSocket document from README.
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: Make the WebSocket protocol document discoverable from the backend README.
+INSPECT: Backend/README.md and Backend/docs/websocket.md.
+DO:
+1. Add one link to docs/websocket.md in the relevant README section.
+2. Do not rewrite unrelated README text.
+3. Verify the link target exists.
+VERIFY:
+- README contains the link.
+- docs/websocket.md exists.
+- No code file changed.
+STOP IF:
+- The target document does not exist.
+RETURN:
+- Added link text and verification output.</code></pre></details>
+</article>
+
+</section>
+
+<section id='verification'>
+<div class='section-head'><h2>9. Verification and acceptance</h2><p>Each level must pass before the next begins. Record the exact output, not just a pass claim.</p></div>
+<div class='callout warn'><strong>Do not compare against invented final counts.</strong>The baseline is 229 unit tests and 174 contract checks. Every task that adds tests will increase one or both totals. Final acceptance requires zero failures, not a specific new total.</div>
+<div class='table-wrap'><table><thead><tr><th>Level</th><th>When</th><th>Command</th><th>Pass condition</th></tr></thead><tbody>
+<tr><td>1. Task-local</td><td>After changing one module.</td><td>The focused command from the task card.</td><td>Every focused assertion passes.</td></tr>
+<tr><td>2. Unit regression</td><td>Before ending any code task.</td><td><code>npm test</code> from <code>E:\Web\AVENTRA\Backend</code>.</td><td>Zero failures. Record total, pass, fail, and duration.</td></tr>
+<tr><td>3. HTTP contract</td><td>After any route, middleware, auth, CRUD, or upload change.</td><td><code>npm run test:contracts</code>.</td><td>Zero failed checks. The harness must start and clean up its own data.</td></tr>
+<tr><td>4. Final acceptance</td><td>After the last task.</td><td>Levels 1 through 3 on a clean run, plus the static page checks below.</td><td>No failures, no skipped task checks, no dirty generated uploads.</td></tr>
+</tbody></table></div>
+<div class='grid2'>
+<div class='card'><h5>Static page checks</h5><ul><li>Every internal nav link resolves to one section id.</li><li>Every task id is unique.</li><li>Every task card has exactly one objective, one verification block, and one prompt.</li><li>All <code>details</code>, <code>section</code>, <code>article</code>, <code>table</code>, and <code>pre</code> tags are balanced.</li><li>No placeholder marker or unresolved <code>TODO</code> remains.</li></ul></div>
+<div class='card'><h5>Repository checks</h5><ul><li><code>git status --short</code> contains only intended changes.</li><li>No runtime file under <code>Backend/uploads</code> is staged.</li><li>No secret, token, password, or real customer record is added.</li><li>Generated test tenants and rows are deleted.</li><li>The completion report names changed files and command results.</li></ul></div>
+</div>
+<h3>Expected behavior matrix</h3>
+<div class='table-wrap'><table><thead><tr><th>Case</th><th>Caller</th><th>Expected result</th><th>Covered by</th></tr></thead><tbody>
+<tr><td>Cross-tenant list</td><td>Company A admin</td><td>Other tenant rows absent.</td><td>SEC-01</td></tr>
+<tr><td>Cross-tenant GET/PATCH/DELETE</td><td>Company A admin using Company B id</td><td>404, row unchanged.</td><td>SEC-02</td></tr>
+<tr><td>Same-tenant client read</td><td>Staff user</td><td>200.</td><td>SEC-03</td></tr>
+<tr><td>Same-tenant client write</td><td>Non-owner staff user</td><td>403 <code>FORBIDDEN</code>.</td><td>SEC-03</td></tr>
+<tr><td>Upload path, other tenant</td><td>Signed-in company user</td><td>403 <code>TENANT_MISMATCH</code>.</td><td>SEC-04</td></tr>
+<tr><td>Upload path, unsupported directory</td><td>Signed-in company user</td><td>404 <code>NOT_FOUND</code>.</td><td>SEC-05</td></tr>
+<tr><td>Superadmin route, anonymous</td><td>No token</td><td>401 <code>LOGIN_REQUIRED</code>.</td><td>SEC-06</td></tr>
+<tr><td>Superadmin route, non-superadmin</td><td>Staff or company admin</td><td>403.</td><td>SEC-06</td></tr>
+<tr><td>Unknown API route</td><td>Any caller</td><td>404 <code>NOT_FOUND</code>.</td><td>QUA-02</td></tr>
+<tr><td>Legacy auth failure</td><td>Legacy route, no token</td><td>HTTP 200 with <code>authRequired:true</code>.</td><td>QUA-02</td></tr>
+</tbody></table></div>
+<div class='callout danger'><strong>Stop conditions are part of acceptance.</strong>Stop and report if the baseline fails, a task dependency is missing, a path does not exist, behavior is ambiguous, a test would need weakened assertions, or an operation could delete user data. Do not continue by guessing.</div>
+</section>
+
+<section id='prompts'>
+<div class='section-head'><h2>10. Master prompts</h2><p>Use these prompts to start, recover, or hand off a work session. Task cards already contain their own copy-paste prompt.</p></div>
+<article class='task'>
+<div class='task-head'><div><span class='task-id'>PROMPT-01</span><h4>Operating contract</h4></div><span class='badge'>All tasks</span></div>
+<div class='task-body'><p>Paste this at the start of every session, before a task prompt.</p></div>
+<details class='agent-prompt master'><summary>Copy-paste operating contract</summary><pre class='prompt'><code>ROLE: Senior backend engineer working in E:\Web\AVENTRA\Backend on Windows PowerShell.
+GOAL: Complete exactly one task from Backend/docs/backend-refactoring-docs.html without regressing behavior.
+RULES:
+1. Read this document, the task card, and every file the card lists before editing.
+2. Do exactly one task. Do not implement later tasks or invent requirements.
+3. Treat the task objective as the only scope. Do not fold in unrelated cleanup.
+4. Preserve public HTTP paths, response envelopes, auth behavior, tenant scoping, and existing exports unless the task explicitly changes them.
+5. Do not weaken or delete a failing test to get green. Fix the cause or stop and report.
+6. Do not invent files, endpoints, models, scripts, data, or test results. Verify every path and count.
+7. Never commit, push, stage, or open a pull request unless explicitly asked.
+8. Never print secrets, tokens, passwords, or real customer data. Do not add them to files.
+9. Never delete user uploads, tenant data, or generated content without hash verification and explicit task permission.
+10. Run the task-local command, then npm test. Run npm run test:contracts when the task touches routes, middleware, auth, CRUD, uploads, or shared data behavior.
+11. Stop and report if the baseline fails, a dependency is missing, a path does not exist, behavior is ambiguous, or the task would be destructive.
+12. Finish with a report: task id, summary, changed files, commands with exact results, acceptance checks, remaining risks, and next dependency.
+Shell rules: run commands from E:\Web\AVENTRA\Backend. Use one command at a time. Do not chain with && or ;. Use PowerShell-safe quoting.</code></pre></details>
+</article>
+<article class='task'>
+<div class='task-head'><div><span class='task-id'>PROMPT-02</span><h4>Session kickoff</h4></div><span class='badge'>Start here</span></div>
+<div class='task-body'><p>Replace the task id, then paste after the operating contract.</p></div>
+<details class='agent-prompt master'><summary>Copy-paste session kickoff</summary><pre class='prompt'><code>SESSION START
+TASK: [TASK-ID]
+SOURCE: Backend/docs/backend-refactoring-docs.html#task-[lowercase-task-id]
+STEP 1: Confirm the repository root is E:\Web\AVENTRA and the backend root is E:\Web\AVENTRA\Backend.
+STEP 2: Read the task card, its dependencies, and every file in its Inspect list.
+STEP 3: Run the baseline gate:
+- npm test
+- npm run test:contracts (if it exists; otherwise run the external harness only when the task requires HTTP checks)
+STEP 4: Report the baseline totals. If either gate fails, stop and do not edit code.
+STEP 5: State the single objective, the files you expect to change, and the command that will prove completion.
+STEP 6: Wait for approval if the task is marked P0, changes uploads, or could delete data.
+STEP 7: Execute only that task, then run its verification block and npm test.
+STEP 8: Report task id, changes, command results, acceptance checks, and the next dependency.
+Do not start a second task in the same session unless explicitly asked.</code></pre></details>
+</article>
+<article class='task'>
+<div class='task-head'><div><span class='task-id'>PROMPT-03</span><h4>Task prompt template</h4></div><span class='badge'>Fallback</span></div>
+<div class='task-body'><p>Use only when a task card is missing its own prompt. Keep the placeholders exact.</p></div>
+<details class='agent-prompt master'><summary>Copy-paste task template</summary><pre class='prompt'><code>ROLE: Backend task agent.
+TASK: [TASK-ID] - [TITLE]
+CONTRACT: Follow the operating contract on this page. Do exactly one task.
+OBJECTIVE: [ONE SENTENCE]
+DEPENDS ON: [TASK-ID OR NONE]
+INSPECT: [EXACT FILES]
+DO:
+1. [SMALLEST REVERSIBLE STEP]
+2. [NEXT STEP]
+3. [NEXT STEP]
+VERIFY:
+- [FOCUSED ASSERTION]
+- npm test passes.
+- npm run test:contracts passes when routes, middleware, auth, CRUD, or uploads change.
+STOP IF:
+- The baseline fails.
+- A dependency or inspected path is missing.
+- Behavior is ambiguous.
+- A destructive operation is required.
+RETURN:
+- Task id, changed files, exact commands and results, acceptance evidence, remaining risk, and next dependency.</code></pre></details>
+</article>
+<article class='task'>
+<div class='task-head'><div><span class='task-id'>PROMPT-04</span><h4>Failure recovery</h4></div><span class='badge'>On failure</span></div>
+<div class='task-body'><p>Use when a test fails, a count differs, or behavior is unclear. Do not edit around a failure.</p></div>
+<details class='agent-prompt master'><summary>Copy-paste recovery prompt</summary><pre class='prompt'><code>RECOVERY MODE
+TASK: [TASK-ID]
+FAILURE: [EXACT COMMAND AND FIRST ERROR]
+Do not make another code change yet.
+1. Re-run the failing command and capture the complete error.
+2. Identify whether the cause is the task change, an environment issue, a missing dependency, or a stale baseline.
+3. Compare the current behavior with the task acceptance criteria.
+4. If the cause is in scope, make the smallest fix and re-run the focused command, then npm test.
+5. If the cause is out of scope, stop and report it without changing unrelated code.
+6. Never weaken an assertion, skip a test, or change a limit just to get green.
+RETURN: failure cause, evidence, fix or stop reason, commands re-run, and current task status.</code></pre></details>
+</article>
+<article class='task'>
+<div class='task-head'><div><span class='task-id'>PROMPT-05</span><h4>Session handoff</h4></div><span class='badge'>End here</span></div>
+<div class='task-body'><p>Paste at the end of every session so the next agent starts from evidence.</p></div>
+<details class='agent-prompt master'><summary>Copy-paste handoff prompt</summary><pre class='prompt'><code>SESSION HANDOFF
+Report only verified facts:
+1. Task id and whether it is complete, partial, or blocked.
+2. Objective completed, in one sentence.
+3. Files changed, with paths.
+4. Commands run and exact results, including npm test totals and contract totals.
+5. Acceptance checks passed and any that were not run.
+6. Remaining risk or ambiguity.
+7. The exact next task id and why it is next.
+8. Any files that must not be touched or data that must be preserved.
+Do not claim a task is complete unless its own verification block and npm test passed.</code></pre></details>
+</article>
+</section>
+</main>
+<footer class='footer'><div class='wrap'><p>AVENTRA backend refactoring guide and 30-task plan. Baseline verified at 229 unit tests and 174 contract checks. Re-run every command before relying on it.</p><p><a href='#overview'>Back to top</a></p></div></footer>
+</body>
+</html>

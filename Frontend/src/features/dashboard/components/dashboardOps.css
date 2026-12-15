@@ -1,0 +1,862 @@
+/* ============================================================
+   Dashboard (ported from src/pages/DashboardPage.html)
+   ============================================================
+   The source page is a Tailwind CDN build. This file reproduces
+   the exact subset of utilities it uses so the markup can stay
+   1:1 with the original class names.
+
+   Two rules matter for fidelity:
+
+   1. Every selector is scoped under `.dash-root`, so nothing
+      leaks into the rest of the app and the app's global resets
+      cannot win against these utilities.
+
+   2. Utilities are emitted in Tailwind's own plugin order
+      (font-family -> font-size -> font-weight -> letter-spacing
+      -> line-height, ...). Source order is what decides the
+      cascade for combined classes such as
+      `font-headline-md text-headline-sm font-bold leading-tight`,
+      so changing it will change the rendering.
+
+   Notables carried over verbatim from the source page:
+   - `rounded-xl` is 48px and `rounded-lg` is 32px: the source
+     Tailwind config overrode borderRadius.lg/xl, while
+     `rounded-2xl` kept the Tailwind default of 16px.
+   - Every icon renders at 24px. The shared icon rule outranks
+     the `text-[Npx]` utilities, so the ported page keeps that
+     behaviour (see the last rule).
+   ============================================================ */
+
+.dash-root {
+  /* Material-3 palette from the source page's tailwind.config */
+  --c-tertiary: #7bd0ff;
+  --c-tertiary-fixed: #c4e7ff;
+  --c-outline-variant: #3f4850;
+  --c-primary-fixed: #cce5ff;
+  --c-surface: #0b1326;
+  --c-secondary-container: #04b4a2;
+  --c-on-secondary-container: #003f38;
+  --c-on-primary-fixed: #001d31;
+  --c-on-background: #dae2fd;
+  --c-on-tertiary-fixed: #001e2c;
+  --c-on-error-container: #ffdad6;
+  --c-primary-container: #3198dc;
+  --c-background: #0b1326;
+  --c-error-container: #93000a;
+  --c-primary: #93ccff;
+  --c-surface-variant: #2d3449;
+  --c-surface-container: #171f33;
+  --c-on-surface: #dae2fd;
+  --c-inverse-on-surface: #283044;
+  --c-surface-dim: #0b1326;
+  --c-on-secondary-fixed: #00201c;
+  --c-on-tertiary: #00354a;
+  --c-on-tertiary-container: #002d40;
+  --c-surface-container-highest: #2d3449;
+  --c-surface-container-lowest: #060e20;
+  --c-secondary: #4fdbc8;
+  --c-primary-fixed-dim: #93ccff;
+  --c-on-primary-fixed-variant: #004b73;
+  --c-on-tertiary-fixed-variant: #004c69;
+  --c-on-error: #690005;
+  --c-surface-tint: #93ccff;
+  --c-tertiary-container: #009bd1;
+  --c-error: #ffb4ab;
+  --c-on-secondary: #003731;
+  --c-on-secondary-fixed-variant: #005048;
+  --c-inverse-surface: #dae2fd;
+  --c-on-primary: #003351;
+  --c-surface-container-high: #222a3d;
+  --c-secondary-fixed-dim: #4fdbc8;
+  --c-on-surface-variant: #bfc7d2;
+  --c-tertiary-fixed-dim: #7bd0ff;
+  --c-on-primary-container: #002c47;
+  --c-secondary-fixed: #71f8e4;
+  --c-surface-bright: #31394d;
+  --c-inverse-primary: #006398;
+  --c-surface-container-low: #131b2e;
+  --c-outline: #89929b;
+
+  /* Custom spacing scale from the source config */
+  --space-space-md: 1rem;
+  --space-space-xl: 2.5rem;
+  --space-space-lg: 1.5rem;
+  --space-space-sm: 0.5rem;
+  --space-space-xs: 0.25rem;
+
+  /* The shared `.app-body` owns the page surface, padding, max width and
+     scroll container. This root only carries the dashboard palette and its
+     internal layout. */
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  color: var(--c-on-surface);
+  font-family: var(--font-hanken);
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Tailwind's universal preflight border reset. Without it the per-side
+   `border-*` utilities below have no style to draw with, and unset borders
+   inherit `color` instead of Tailwind's default gray-200. */
+.dash-root *,
+.dash-root *::before,
+.dash-root *::after {
+  box-sizing: border-box;
+  border-width: 0;
+  border-style: solid;
+  border-color: #e5e7eb;
+}
+
+/* --- Preflight equivalents for the elements this page uses, so the
+   app's own global reset cannot change the ported rendering. --- */
+.dash-root h1,
+.dash-root h2,
+.dash-root h3,
+.dash-root p {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+.dash-root a {
+  color: inherit;
+  text-decoration: inherit;
+  background-color: transparent;
+}
+.dash-root button {
+  font-family: inherit;
+  font-size: 100%;
+  line-height: inherit;
+  color: inherit;
+  margin: 0;
+  padding: 0;
+  background-color: transparent;
+  background-image: none;
+  cursor: pointer;
+}
+.dash-root table {
+  text-indent: 0;
+  border-color: inherit;
+}
+.dash-root th {
+  /* The source page keeps the UA `font-weight: bold` on table headers
+     while `text-align` is inherited from the table's `text-left`. */
+  font-weight: 700;
+  text-align: inherit;
+  margin: 0;
+  padding: 0;
+  vertical-align: middle;
+}
+.dash-root svg {
+  display: block;
+  vertical-align: middle;
+  /* The app's global `canvas, svg { max-width: 100% }` in base.css does not
+     exist in the source page, where these inline sparkline/donut SVGs keep
+     `max-width: none`. Override it back so the wrappers keep driving their
+     width. */
+  max-width: none;
+}
+
+/* --- display --- */
+.dash-root .block { display: block; }
+.dash-root .inline-block { display: inline-block; }
+.dash-root .flex { display: flex; }
+.dash-root .inline-flex { display: inline-flex; }
+.dash-root .grid { display: grid; }
+.dash-root .hidden { display: none; }
+
+/* --- position --- */
+.dash-root .fixed { position: fixed; }
+.dash-root .absolute { position: absolute; }
+.dash-root .relative { position: relative; }
+
+/* --- inset --- */
+.dash-root .top-0 { top: 0; }
+.dash-root .top-1 { top: 0.25rem; }
+.dash-root .right-0 { right: 0; }
+.dash-root .bottom-0 { bottom: 0; }
+.dash-root .left-0 { left: 0; }
+.dash-root .left-64 { left: 16rem; }
+.dash-root .left-\[63\.3\%\] { left: 63.3%; }
+
+/* --- z-index --- */
+.dash-root .z-10 { z-index: 10; }
+.dash-root .z-40 { z-index: 40; }
+.dash-root .z-50 { z-index: 50; }
+
+/* --- sizing --- */
+.dash-root .w-full { width: 100%; }
+.dash-root .w-max { width: max-content; }
+.dash-root .h-full { height: 100%; }
+.dash-root .min-h-screen { min-height: 100vh; }
+.dash-root .w-1\.5 { width: 0.375rem; }
+.dash-root .w-2 { width: 0.5rem; }
+.dash-root .w-6 { width: 1.5rem; }
+.dash-root .w-7 { width: 1.75rem; }
+.dash-root .w-8 { width: 2rem; }
+.dash-root .w-9 { width: 2.25rem; }
+.dash-root .w-10 { width: 2.5rem; }
+.dash-root .w-16 { width: 4rem; }
+.dash-root .w-64 { width: 16rem; }
+.dash-root .h-1\.5 { height: 0.375rem; }
+.dash-root .h-2 { height: 0.5rem; }
+.dash-root .h-6 { height: 1.5rem; }
+.dash-root .h-7 { height: 1.75rem; }
+.dash-root .h-8 { height: 2rem; }
+.dash-root .h-9 { height: 2.25rem; }
+.dash-root .h-10 { height: 2.5rem; }
+.dash-root .h-16 { height: 4rem; }
+.dash-root .h-64 { height: 16rem; }
+.dash-root .h-\[16px\] { height: 16px; }
+.dash-root .h-\[188px\] { height: 188px; }
+.dash-root .min-w-0 { min-width: 0; }
+.dash-root .min-w-\[16px\] { min-width: 16px; }
+.dash-root .min-w-\[850px\] { min-width: 850px; }
+.dash-root .flex-shrink-0 { flex-shrink: 0; }
+
+/* --- margin --- */
+.dash-root .mb-1 { margin-bottom: 0.25rem; }
+.dash-root .mb-6 { margin-bottom: 1.5rem; }
+.dash-root .mb-space-lg { margin-bottom: var(--space-space-lg); }
+.dash-root .mt-0\.5 { margin-top: 0.125rem; }
+.dash-root .mt-1 { margin-top: 0.25rem; }
+.dash-root .mt-1\.5 { margin-top: 0.375rem; }
+.dash-root .ml-auto { margin-left: auto; }
+.dash-root .my-auto { margin-top: auto; margin-bottom: auto; }
+
+/* --- padding --- */
+.dash-root .p-1 { padding: 0.25rem; }
+.dash-root .p-2\.5 { padding: 0.625rem; }
+.dash-root .p-3 { padding: 0.75rem; }
+.dash-root .p-3\.5 { padding: 0.875rem; }
+.dash-root .p-4 { padding: 1rem; }
+.dash-root .p-5 { padding: 1.25rem; }
+.dash-root .p-6 { padding: 1.5rem; }
+.dash-root .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+.dash-root .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+.dash-root .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+.dash-root .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+.dash-root .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+.dash-root .px-4 { padding-left: 1rem; padding-right: 1rem; }
+.dash-root .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+.dash-root .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+.dash-root .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+.dash-root .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+.dash-root .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+.dash-root .py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; }
+.dash-root .py-space-md { padding-top: var(--space-space-md); padding-bottom: var(--space-space-md); }
+.dash-root .pt-1 { padding-top: 0.25rem; }
+.dash-root .pt-2 { padding-top: 0.5rem; }
+.dash-root .pt-3 { padding-top: 0.75rem; }
+.dash-root .pt-16 { padding-top: 4rem; }
+.dash-root .pb-space-xl { padding-bottom: var(--space-space-xl); }
+
+/* --- gap --- */
+.dash-root .gap-0\.5 { gap: 0.125rem; }
+.dash-root .gap-1 { gap: 0.25rem; }
+.dash-root .gap-1\.5 { gap: 0.375rem; }
+.dash-root .gap-2 { gap: 0.5rem; }
+.dash-root .gap-2\.5 { gap: 0.625rem; }
+.dash-root .gap-3 { gap: 0.75rem; }
+.dash-root .gap-3\.5 { gap: 0.875rem; }
+.dash-root .gap-4 { gap: 1rem; }
+.dash-root .gap-5 { gap: 1.25rem; }
+.dash-root .gap-6 { gap: 1.5rem; }
+.dash-root .gap-space-sm { gap: var(--space-space-sm); }
+.dash-root .gap-space-md { gap: var(--space-space-md); }
+.dash-root .gap-space-lg { gap: var(--space-space-lg); }
+
+/* --- flex / grid --- */
+.dash-root .flex-col { flex-direction: column; }
+.dash-root .flex-row { flex-direction: row; }
+.dash-root .items-start { align-items: flex-start; }
+.dash-root .items-center { align-items: center; }
+.dash-root .items-baseline { align-items: baseline; }
+.dash-root .justify-between { justify-content: space-between; }
+.dash-root .justify-center { justify-content: center; }
+.dash-root .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+.dash-root .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dash-root .lg\:col-span-4 { grid-column: span 4 / span 4; }
+.dash-root .lg\:col-span-8 { grid-column: span 8 / span 8; }
+
+/* --- typography: family, then size, then weight, tracking, leading --- */
+.dash-root .font-body-md,
+.dash-root .font-body-lg,
+.dash-root .font-body-sm {
+  font-family: var(--font-hanken);
+}
+.dash-root .font-headline-lg,
+.dash-root .font-headline-md,
+.dash-root .font-headline-sm,
+.dash-root .font-label-caps,
+.dash-root .font-code-telemetry {
+  font-family: var(--font-space);
+}
+
+.dash-root .text-body-md { font-size: 0.875rem; line-height: 1.5rem; letter-spacing: 0em; font-weight: 400; }
+.dash-root .text-body-sm { font-size: 0.75rem; line-height: 1.25rem; letter-spacing: 0.01em; font-weight: 400; }
+.dash-root .text-label-caps { font-size: 0.6875rem; line-height: 1rem; letter-spacing: 0.08em; font-weight: 600; }
+.dash-root .text-code-telemetry { font-size: 0.8125rem; line-height: 1.25rem; letter-spacing: -0.01em; font-weight: 500; }
+.dash-root .text-headline-sm { font-size: 1.25rem; line-height: 1.75rem; letter-spacing: -0.01em; font-weight: 500; }
+  .dash-root .text-headline-md { font-size: var(--fs-heading); line-height: var(--lh-heading); letter-spacing: -0.02em; font-weight: 600; }
+.dash-root .text-headline-lg { font-size: 2.25rem; line-height: 2.75rem; letter-spacing: -0.03em; font-weight: 600; }
+.dash-root .text-xs { font-size: 0.75rem; line-height: 1rem; }
+.dash-root .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+/* Arbitrary sizes only set font-size; line-height stays inherited. */
+.dash-root .text-\[9px\] { font-size: 9px; }
+.dash-root .text-\[10px\] { font-size: 10px; }
+.dash-root .text-\[11px\] { font-size: 11px; }
+.dash-root .text-\[14px\] { font-size: 14px; }
+.dash-root .text-\[15px\] { font-size: 15px; }
+.dash-root .text-\[16px\] { font-size: 16px; }
+.dash-root .text-\[18px\] { font-size: 18px; }
+.dash-root .text-\[20px\] { font-size: 20px; }
+.dash-root .text-\[22px\] { font-size: 22px; }
+
+.dash-root .font-medium { font-weight: 500; }
+.dash-root .font-semibold { font-weight: 600; }
+.dash-root .font-bold { font-weight: 700; }
+
+.dash-root .tracking-tight { letter-spacing: -0.025em; }
+.dash-root .tracking-wider { letter-spacing: 0.05em; }
+
+.dash-root .leading-none { line-height: 1; }
+.dash-root .leading-tight { line-height: 1.25; }
+
+.dash-root .text-left { text-align: start; }
+.dash-root .text-center { text-align: center; }
+.dash-root .text-right { text-align: end; }
+.dash-root .uppercase { text-transform: uppercase; }
+.dash-root .truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dash-root .whitespace-nowrap { white-space: nowrap; }
+
+/* --- colors --- */
+.dash-root .bg-surface { background-color: var(--c-surface); }
+.dash-root .bg-surface-container { background-color: var(--c-surface-container); }
+.dash-root .bg-surface-container-low { background-color: var(--c-surface-container-low); }
+.dash-root .bg-surface-container-high { background-color: var(--c-surface-container-high); }
+.dash-root .bg-surface-container-highest { background-color: var(--c-surface-container-highest); }
+.dash-root .bg-surface-container-lowest { background-color: var(--c-surface-container-lowest); }
+.dash-root .bg-surface-variant { background-color: var(--c-surface-variant); }
+.dash-root .bg-primary { background-color: var(--c-primary); }
+.dash-root .bg-secondary { background-color: var(--c-secondary); }
+.dash-root .bg-tertiary { background-color: var(--c-tertiary); }
+.dash-root .bg-tertiary-fixed { background-color: var(--c-tertiary-fixed); }
+.dash-root .bg-error-container { background-color: var(--c-error-container); }
+
+.dash-root .bg-surface\/90 { background-color: rgb(11 19 38 / 0.9); }
+.dash-root .bg-surface-container-low\/60 { background-color: rgb(19 27 46 / 0.6); }
+.dash-root .bg-surface-container-highest\/95 { background-color: rgb(45 52 73 / 0.95); }
+.dash-root .bg-primary\/15 { background-color: rgb(147 204 255 / 0.15); }
+.dash-root .bg-primary\/20 { background-color: rgb(147 204 255 / 0.2); }
+.dash-root .bg-secondary\/10 { background-color: rgb(79 219 200 / 0.1); }
+.dash-root .bg-secondary\/15 { background-color: rgb(79 219 200 / 0.15); }
+.dash-root .bg-secondary\/20 { background-color: rgb(79 219 200 / 0.2); }
+.dash-root .bg-tertiary-fixed\/10 { background-color: rgb(196 231 255 / 0.1); }
+.dash-root .bg-tertiary-fixed\/15 { background-color: rgb(196 231 255 / 0.15); }
+.dash-root .bg-tertiary-fixed\/20 { background-color: rgb(196 231 255 / 0.2); }
+
+.dash-root .text-on-surface { color: var(--c-on-surface); }
+.dash-root .text-on-surface-variant { color: var(--c-on-surface-variant); }
+.dash-root .text-on-primary { color: var(--c-on-primary); }
+.dash-root .text-on-error-container { color: var(--c-on-error-container); }
+.dash-root .text-primary { color: var(--c-primary); }
+.dash-root .text-secondary { color: var(--c-secondary); }
+.dash-root .text-tertiary { color: var(--c-tertiary); }
+.dash-root .text-tertiary-fixed { color: var(--c-tertiary-fixed); }
+.dash-root .text-outline { color: var(--c-outline); }
+.dash-root .text-outline-variant { color: var(--c-outline-variant); }
+.dash-root .text-surface-container-highest { color: var(--c-surface-container-highest); }
+.dash-root .text-white { color: #fff; }
+
+/* --- gradients --- */
+.dash-root .bg-gradient-to-r {
+  background-image: linear-gradient(to right, var(--dash-from, #93ccff), var(--dash-to, #93ccff));
+}
+.dash-root .from-primary-container { --dash-from: var(--c-primary-container); }
+.dash-root .to-secondary-container { --dash-to: var(--c-secondary-container); }
+
+/* --- borders --- */
+.dash-root .border { border-width: 1px; }
+.dash-root .border-t { border-top-width: 1px; }
+.dash-root .border-r { border-right-width: 1px; }
+.dash-root .border-b { border-bottom-width: 1px; }
+.dash-root .border-collapse { border-collapse: collapse; }
+.dash-root .border-white\/5 { border-color: rgb(255 255 255 / 0.05); }
+.dash-root .border-secondary\/20 { border-color: rgb(79 219 200 / 0.2); }
+.dash-root .border-secondary\/30 { border-color: rgb(79 219 200 / 0.3); }
+.dash-root .border-primary\/20 { border-color: rgb(147 204 255 / 0.2); }
+.dash-root .border-tertiary-fixed\/20 { border-color: rgb(196 231 255 / 0.2); }
+
+/* --- radii (source config overrode lg/xl) --- */
+.dash-root .rounded { border-radius: 1rem; }
+.dash-root .rounded-lg { border-radius: 2rem; }
+.dash-root .rounded-xl { border-radius: 3rem; }
+.dash-root .rounded-2xl { border-radius: 1rem; }
+.dash-root .rounded-full { border-radius: 9999px; }
+.dash-root .rounded-l-xl { border-top-left-radius: 3rem; border-bottom-left-radius: 3rem; }
+.dash-root .rounded-r-xl { border-top-right-radius: 3rem; border-bottom-right-radius: 3rem; }
+.dash-root .rounded-l-full { border-top-left-radius: 9999px; border-bottom-left-radius: 9999px; }
+.dash-root .rounded-r-full { border-top-right-radius: 9999px; border-bottom-right-radius: 9999px; }
+
+/* --- shadows --- */
+.dash-root .shadow-sm { box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05); }
+.dash-root .shadow-2xl { box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25); }
+.dash-root .shadow-\[0_1px_8px_rgba\(0\,0\,0\,0\.4\)\] { box-shadow: 0 1px 8px rgb(0 0 0 / 0.4); }
+.dash-root .shadow-\[0_4px_20px_-2px_rgba\(9\,13\,22\,0\.6\)\] { box-shadow: 0 4px 20px -2px rgb(9 13 22 / 0.6); }
+.dash-root .shadow-\[0_4px_20px_-2px_rgba\(2\,132\,199\,0\.35\)\] { box-shadow: 0 4px 20px -2px rgb(2 132 199 / 0.35); }
+.dash-root .shadow-\[inset_0_1px_0_rgba\(255\,255\,255\,0\.15\)\] { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.15); }
+.dash-root .shadow-\[inset_0_1px_0_rgba\(79\,219\,200\,0\.2\)\] { box-shadow: inset 0 1px 0 rgb(79 219 200 / 0.2); }
+
+/* --- overflow --- */
+.dash-root .overflow-hidden { overflow: hidden; }
+.dash-root .overflow-visible { overflow: visible; }
+.dash-root .overflow-x-auto { overflow-x: auto; }
+.dash-root .overflow-y-auto { overflow-y: auto; }
+.dash-root .pointer-events-none { pointer-events: none; }
+
+.dash-root .divide-y > :not([hidden]) ~ :not([hidden]) {
+  border-top-width: 1px;
+  border-color: rgb(255 255 255 / 0.05);
+}
+
+/* --- transforms --- */
+.dash-root .-rotate-90 { transform: rotate(-90deg); }
+.dash-root .-translate-x-1\/2 { transform: translateX(-50%); }
+.dash-root .group:hover .group-hover\:scale-105 { transform: scale(1.05); }
+.dash-root .hover\:scale-\[1\.02\]:hover { transform: scale(1.02); }
+.dash-root .active\:scale-\[0\.98\]:active { transform: scale(0.98); }
+
+/* --- transitions (property first, then duration) --- */
+.dash-root .transition-all {
+  transition-property: all;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+.dash-root .transition-colors {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+.dash-root .transition-transform {
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+.dash-root .duration-1000 { transition-duration: 1000ms; }
+
+/* --- animation --- */
+.dash-root .animate-pulse { animation: dash-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+.dash-root .animate-ping { animation: dash-ping 1s cubic-bezier(0, 0, 0.2, 1) infinite; }
+@keyframes dash-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+@keyframes dash-ping {
+  75%, 100% { transform: scale(2); opacity: 0; }
+}
+
+/* --- backdrop filter --- */
+.dash-root .backdrop-blur-md { backdrop-filter: blur(12px); }
+.dash-root .backdrop-blur-xl { backdrop-filter: blur(24px); }
+
+/* --- selection --- */
+.dash-root .selection\:bg-secondary::selection { background-color: var(--c-secondary); }
+.dash-root .selection\:text-on-secondary::selection { color: var(--c-on-secondary); }
+
+/* --- hover states --- */
+.dash-root .hover\:bg-surface-container:hover { background-color: var(--c-surface-container); }
+.dash-root .hover\:bg-surface-container-high:hover { background-color: var(--c-surface-container-high); }
+.dash-root .hover\:bg-surface-container-highest:hover { background-color: var(--c-surface-container-highest); }
+.dash-root .hover\:text-on-surface:hover { color: var(--c-on-surface); }
+.dash-root .hover\:text-white:hover { color: #fff; }
+.dash-root .hover\:text-secondary:hover { color: var(--c-secondary); }
+.dash-root .disabled\:opacity-40:disabled { opacity: 0.4; }
+
+/* --- responsive (ascending, so the larger breakpoint wins) --- */
+@media (min-width: 640px) {
+  .dash-root .sm\:flex-row { flex-direction: row; }
+  .dash-root .sm\:items-center { align-items: center; }
+  .dash-root .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-root .md\:inline { display: inline; }
+}
+@media (min-width: 768px) {
+  .dash-root .md\:flex-row { flex-direction: row; }
+  .dash-root .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-root .md\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .dash-root .lg\:flex-row { flex-direction: row; }
+  .dash-root .lg\:items-center { align-items: center; }
+  .dash-root .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .dash-root .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+}
+@media (min-width: 1280px) {
+  .dash-root .xl\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* --- React-owned affordances -------------------------------------------
+   These have no counterpart in the source page: they appear only after a
+   control is activated, so the default rendering is unchanged. --- */
+.dash-root .dash-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline-end: 0;
+  z-index: 50;
+  min-width: 168px;
+  max-width: calc(100vw - 16px);
+  padding: 0.25rem;
+  border: 1px solid rgb(255 255 255 / 0.05);
+  border-radius: 1rem;
+  background-color: rgb(45 52 73 / 0.98);
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.45);
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dash-root .dash-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.625rem;
+  background: none;
+  border: 0;
+  color: var(--c-on-surface-variant);
+  font-family: var(--font-space);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  text-align: start;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.dash-root .dash-menu__item:hover {
+  background-color: var(--c-surface-container-highest);
+  color: var(--c-on-surface);
+}
+.dash-root .dash-menu__item .app-icon {
+  font-size: 18px;
+}
+.dash-root .dash-filter {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline-end: 0;
+  z-index: 45;
+  width: 260px;
+  padding: 1rem;
+  border: 1px solid rgb(255 255 255 / 0.05);
+  border-radius: 1rem;
+  background-color: rgb(23 31 51 / 0.98);
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.45);
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  font-family: var(--font-space);
+  font-size: 0.8125rem;
+}
+.dash-root .dash-filter__row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+.dash-root .dash-filter__label {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--c-outline);
+}
+.dash-root .dash-filter select {
+  width: 100%;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.625rem;
+  border: 1px solid rgb(255 255 255 / 0.05);
+  background-color: var(--c-surface-container-high);
+  color: var(--c-on-surface);
+  font: inherit;
+}
+.dash-root .dash-live {
+  opacity: 1;
+  transition: opacity 0.24s ease;
+}
+.dash-root .dash-live--out { opacity: 0; }
+
+.dash-root .dash-stat-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  padding-inline: 0;
+  border-radius: var(--radius-2xl);
+}
+@media (min-width: 640px) {
+  .dash-root .dash-stat-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .dash-root .dash-stat-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.dash-root .dash-stat-card {
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-xl);
+}
+.dash-root .dash-stat-card > span {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.dash-root .dash-stat-card > span:first-child {
+  line-height: 1.35;
+}
+.dash-root .dash-channel-grid {
+  gap: var(--space-3);
+}
+.dash-root .dash-channel-card {
+  min-width: 0;
+}
+
+.dash-root .dash-chart {
+  width: 100%;
+  /* Stretch with the viewport instead of staying at a fixed desktop height.
+     The 18rem floor keeps the plot readable on short laptop screens; the
+     26rem cap stops it from dominating very tall displays. */
+  height: clamp(18rem, 36vh, 26rem);
+  min-width: 0;
+  position: relative;
+  padding-top: 0.5rem;
+}
+.dash-root .dash-chart__plot {
+  pointer-events: none;
+}
+.dash-root .dash-chart__y-tick,
+.dash-root .dash-chart__x-tick {
+  font-family: var(--font-space);
+}
+.dash-root .dash-chart__dot {
+  transition: r 0.15s ease;
+}
+.dash-root .dash-chart__current-line {
+  stroke-linecap: round;
+}
+.dash-root .dash-chart__tooltip-progress {
+  align-self: flex-start;
+  padding: 0.125rem 0.4375rem;
+  border: 1px dashed rgb(113 248 228 / 0.45);
+  border-radius: var(--radius-full);
+  color: var(--c-secondary-fixed);
+  font-size: 0.625rem;
+  line-height: 1rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.dash-root .dash-chart .recharts-tooltip-wrapper {
+  z-index: 4;
+}
+/* Suspense fallback while the recharts chunk streams in: a transparent box
+   that fills the (already fixed-height) chart area, so the space the chart
+   will occupy is reserved before it paints. */
+.dash-root .dash-chart__ph {
+  width: 100%;
+  height: 100%;
+}
+.dash-root .dash-chart__notice {
+  position: absolute;
+  z-index: 2;
+  top: 0.5rem;
+  right: 0.5rem;
+  max-width: min(22rem, 75%);
+  padding: 0.375rem 0.625rem;
+  border: 1px solid rgb(147 204 255 / 0.2);
+  border-radius: 0.5rem;
+  background: rgb(19 27 46 / 0.94);
+  color: #bfc7d2;
+  font-size: 0.6875rem;
+  line-height: 1rem;
+}
+.dash-root .dash-chart__empty {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  border-block: 1px solid rgb(255 255 255 / 0.08);
+  color: var(--c-on-surface-variant);
+  font-size: 0.875rem;
+}
+.dash-root .dash-chart__tooltip {
+  display: flex;
+  min-width: 9rem;
+  max-width: min(16rem, calc(100vw - 2rem));
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid rgb(79 219 200 / 0.25);
+  border-radius: 0.625rem;
+  background: rgb(19 27 46 / 0.97);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  color: var(--c-on-surface-variant);
+  font-family: var(--font-space);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  overflow-wrap: break-word;
+}
+.dash-root .dash-chart__tooltip strong {
+  color: var(--c-on-surface);
+  font-weight: 600;
+}
+.dash-root .dash-chart__tooltip span:nth-child(2) {
+  color: var(--c-secondary);
+  font-weight: 600;
+}
+.dash-root .home-hicon {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid rgb(255 255 255 / 0.05);
+  border-radius: 9999px;
+  background-color: var(--c-surface-container-high);
+  color: var(--c-on-surface-variant);
+}
+.dash-root .home-hicon:hover {
+  background-color: var(--c-surface-container-highest);
+  color: var(--c-on-surface);
+}
+.dash-root .home-hicon__badge {
+  top: -0.125rem;
+  inset-inline-end: -0.125rem;
+  border: 2px solid var(--c-surface);
+  background-color: var(--c-error-container);
+  color: var(--c-on-error-container);
+}
+@media (max-width: 639.98px) {
+  .dash-root .dash-chart {
+    height: 14rem;
+  }
+}
+
+/* --- Icon sizing -------------------------------------------------------
+   Deliberately last so it outranks the `text-[Npx]` utilities above;
+   every icon ends up at 24px. */
+.dash-root .app-icon {
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* ============================================================
+   RTL (Arabic) — the `.dash-root` layer is built from physical
+   left/right utilities, so under `html[dir='rtl']` the page's directional
+   bits are mirrored here rather than relying on the inherited direction.
+   Chrome geometry (sidebar/header/drawer) lives in appChrome.css.
+   ============================================================ */
+
+html[dir='rtl'] .dash-root .dash-chart__notice {
+  right: auto;
+  left: 0.5rem;
+}
+
+/* ── Console manifest: stack rows into cards below the desktop seam ── */
+@media (max-width: 1023.98px) {
+  .dash-root .dash-console-wrap {
+    overflow-x: visible;
+    border: 0;
+    border-radius: 0;
+  }
+  .dash-root .dash-console-table,
+  .dash-root .dash-console-table thead,
+  .dash-root .dash-console-table tbody,
+  .dash-root .dash-console-table tr,
+  .dash-root .dash-console-table td {
+    display: block;
+    width: 100%;
+  }
+  .dash-root .dash-console-table {
+    min-width: 0;
+  }
+  .dash-root .dash-console-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .dash-root .dash-console-table tbody tr {
+    border: 1px solid rgb(255 255 255 / 0.06);
+    border-radius: 0.75rem;
+    background-color: var(--c-surface-container-low);
+    padding: 0.75rem 0.875rem;
+  }
+  .dash-root .dash-console-table tbody tr + tr {
+    margin-top: 0.625rem;
+  }
+  .dash-root .dash-console-table td {
+    padding: 0.3125rem 0;
+    text-align: start;
+    white-space: normal;
+  }
+  .dash-root .dash-console-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.625rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--c-outline);
+    margin-bottom: 0.125rem;
+  }
+  .dash-root .dash-console-table td[data-primary] {
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.25rem;
+    border-bottom: 1px solid var(--c-outline-variant);
+    font-size: 0.9375rem;
+  }
+  .dash-root .dash-console-table td[data-primary]::before {
+    display: none;
+  }
+  .dash-root .dash-console-table td[data-actions] {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 0.25rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid rgb(255 255 255 / 0.06);
+  }
+  .dash-root .dash-console-table td[data-actions]::before {
+    display: none;
+  }
+}
+
+/* Keep the side rail flush with the revenue card instead of leaving a gap
+   below it. The cards share the extra height proportionally, so none of them
+   is stretched into a mostly-empty panel. */
+@media (min-width: 1024px) {
+  .dash-root .dash-side-rail {
+    height: 100%;
+  }
+  .dash-root .dash-side-rail > .dash-side-card {
+    flex: 1 1 auto;
+  }
+}

@@ -1,0 +1,1397 @@
+/* ============================================================
+   Reports Console — "Service Reports & Intelligence Export"
+   Ported from src/pages/ReportsPage.html.
+
+   The source page is a Tailwind CDN build on the same Material-3
+   dark palette as the dashboard / bookings / clients / inquiries
+   ports. This file reproduces the design with semantic classes
+   scoped under `.rpc-root` so the app's global resets cannot leak
+   in and nothing here escapes the page.
+
+   The page renders inside the shared app shell as a dark console
+   route: `Layout` gives `.app-body` the `app-body--console` modifier
+   (the /reports route is in the console route regex), whose
+   edge-to-edge surface and centered 1600px content column replace
+   the page's former outer padding, background and max-width.
+
+   Type scale (from the source page's tailwind.config):
+     headline-lg  Space Grotesk 2.25/2.75 -0.03em 600
+     headline-sm  Space Grotesk 1.25/1.75 -0.01em 500→600
+     body-md      Hanken Grotesk 0.875/1.5 400
+     body-sm      Hanken Grotesk 0.75/1.25 0.01em 400
+     label-caps   Space Grotesk 0.6875/1 0.08em 600
+     code-tel     Space Grotesk 0.8125/1.25 -0.01em 500
+   ============================================================ */
+
+.rpc-root {
+  /* Material-3 palette from the source page's tailwind.config */
+  --c-primary: #93ccff;
+  --c-primary-container: #3198dc;
+  --c-on-primary: #003351;
+  --c-on-primary-container: #002c47;
+  --c-primary-fixed: #cce5ff;
+  --c-primary-fixed-dim: #93ccff;
+  --c-secondary: #4fdbc8;
+  --c-secondary-container: #04b4a2;
+  --c-on-secondary: #003731;
+  --c-tertiary: #7bd0ff;
+  --c-tertiary-container: #009bd1;
+  --c-error: #ffb4ab;
+  --c-error-container: #93000a;
+  --c-on-error: #690005;
+  --c-surface: #0b1326;
+  --c-surface-container-lowest: #060e20;
+  --c-surface-container-low: #131b2e;
+  --c-surface-container: #171f33;
+  --c-surface-container-high: #222a3d;
+  --c-surface-container-highest: #2d3449;
+  --c-on-surface: #dae2fd;
+  --c-on-surface-variant: #bfc7d2;
+  --c-outline: #89929b;
+  --c-outline-variant: #3f4850;
+
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  color: var(--c-on-surface);
+  font-family: var(--font-hanken);
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Icon sizing — same treatment as the other ports. */
+.rpc-root .app-icon {
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  vertical-align: middle;
+}
+.rpc-root .app-icon[data-size='10'] { font-size: 10px; }
+.rpc-root .app-icon[data-size='11'] { font-size: 11px; }
+.rpc-root .app-icon[data-size='14'] { font-size: 14px; }
+.rpc-root .app-icon[data-size='16'] { font-size: 16px; }
+.rpc-root .app-icon[data-size='18'] { font-size: 18px; }
+.rpc-root .app-icon[data-size='20'] { font-size: 20px; }
+.rpc-root .app-icon[data-size='24'] { font-size: 24px; }
+
+.rpc-root *,
+.rpc-root *::before,
+.rpc-root *::after {
+  box-sizing: border-box;
+}
+
+/* Zero-specificity reset (:where) so the class rules below — e.g.
+   `.rpc-top__title` (h1) — win and render at their designed sizes. */
+:where(.rpc-root) h1,
+:where(.rpc-root) h2,
+:where(.rpc-root) h3,
+:where(.rpc-root) h4,
+:where(.rpc-root) p {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+.rpc-root a {
+  color: inherit;
+  text-decoration: none;
+}
+.rpc-root button {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.rpc-root input,
+.rpc-root select {
+  font-family: inherit;
+}
+.rpc-root button:disabled {
+  cursor: not-allowed;
+}
+
+.rpc-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-block-md);
+  width: 100%;
+}
+
+/* Shared type helpers */
+.rpc-caps {
+  font-family: var(--font-space);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.rpc-code {
+  font-family: var(--font-space);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+}
+.rpc-headline {
+  font-family: var(--font-space);
+}
+
+/* ============================================================
+   1. Breadcrumb + title + right control island
+   ============================================================ */
+.rpc-top {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  justify-content: space-between;
+}
+@media (min-width: 1024px) {
+  .rpc-top {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.rpc-top__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.rpc-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-family: var(--font-space);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--c-outline);
+}
+.rpc-crumbs__sep {
+  color: var(--c-on-surface-variant);
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+}
+.rpc-crumbs__hi {
+  color: var(--c-primary);
+  font-weight: 600;
+}
+
+.rpc-top__title {
+  margin-top: 0.25rem;
+  font-family: var(--font-space);
+  font-size: var(--fs-display);
+  line-height: var(--lh-display);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--c-on-surface);
+}
+/* The old `@media (max-width: 640px) { font-size: 1.75rem }` patch for this
+   title was removed: `--fs-display` already bottoms out at 1.75rem (28px) at
+   320px and grows to 2.25rem (36px) by ~768px, so the query was redundant. */
+
+.rpc-top__sub {
+  margin-top: 0.125rem;
+  max-width: 56rem;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  color: var(--c-on-surface-variant);
+}
+
+.rpc-top__island {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  align-self: flex-start;
+}
+@media (min-width: 1024px) {
+  .rpc-top__island {
+    align-self: center;
+    justify-content: flex-end;
+  }
+}
+
+/* Segmented pills (currency / date range) */
+.rpc-seg {
+  display: flex;
+  align-items: center;
+  /* Guardrail: the pill wraps its own buttons on very narrow viewports instead
+     of forcing the header island (and the page) wider than the screen. */
+  flex-wrap: wrap;
+  gap: 0.125rem;
+  row-gap: 0.25rem;
+  padding: 0.25rem;
+  background-color: var(--c-surface-container-low);
+  border-radius: 9999px;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.35);
+}
+.rpc-seg__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.75rem;
+  border: none;
+  background: transparent;
+  border-radius: 9999px;
+  font-family: var(--font-space);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--c-on-surface-variant);
+  transition: color 0.15s, background-color 0.15s;
+  white-space: nowrap;
+}
+.rpc-seg__btn:hover {
+  color: var(--c-on-surface);
+}
+.rpc-seg__btn--active {
+  background-color: var(--c-primary);
+  color: var(--c-on-primary);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+}
+.rpc-seg__btn--active:hover {
+  color: var(--c-on-primary);
+}
+.rpc-seg__btn--range {
+  padding-inline: 0.625rem;
+}
+.rpc-seg__btn--range.rpc-seg__btn--active {
+  background-color: var(--c-surface-container);
+  color: var(--c-primary);
+}
+
+/* Header action buttons */
+.rpc-hbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 9999px;
+  background-color: var(--c-surface-container);
+  color: var(--c-on-surface);
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+  transition: background-color 0.15s, filter 0.15s, transform 0.1s;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  white-space: nowrap;
+}
+.rpc-hbtn:hover {
+  background-color: var(--c-surface-container-high);
+}
+.rpc-hbtn__ic {
+  color: var(--c-tertiary);
+}
+.rpc-hbtn--gen {
+  padding: 0.5rem 1.25rem;
+  background-color: var(--c-primary-container);
+  color: var(--c-on-primary-container);
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.35);
+}
+.rpc-hbtn--gen:hover {
+  background-color: var(--c-primary-container);
+  filter: brightness(1.1);
+}
+.rpc-hbtn--gen:active {
+  transform: scale(0.95);
+}
+
+/* ============================================================
+   2. Aggregate summary telemetry quad
+   ============================================================ */
+.rpc-stats {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+@media (min-width: 640px) {
+  .rpc-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1280px) {
+  .rpc-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.rpc-stat {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1rem;
+  border: 1px solid rgb(63 72 80 / 0.3);
+  border-radius: 1rem;
+  background-color: var(--c-surface-container-low);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+  transition: background-color 0.15s;
+}
+.rpc-stat:hover {
+  background-color: var(--c-surface-container);
+}
+
+.rpc-stat__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.rpc-stat__label {
+  display: block;
+  font-family: var(--font-space);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--c-on-surface-variant);
+}
+.rpc-stat__ic {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+}
+.rpc-stat__ic--primary {
+  background-color: rgb(147 204 255 / 0.1);
+  color: var(--c-primary);
+}
+.rpc-stat__ic--secondary {
+  background-color: rgb(79 219 200 / 0.1);
+  color: var(--c-secondary);
+}
+.rpc-stat__ic--tertiary {
+  background-color: rgb(123 208 255 / 0.1);
+  color: var(--c-tertiary);
+}
+.rpc-stat__ic--fixeddim {
+  background-color: rgb(49 152 220 / 0.2);
+  color: var(--c-primary-fixed-dim);
+}
+
+.rpc-stat__valrow {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  flex-wrap: wrap;
+}
+.rpc-stat__value {
+  font-family: var(--font-space);
+  font-size: 2.25rem;
+  line-height: 2.75rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--c-on-surface);
+}
+/* bp-keep: max-width:640 overlaps the canonical 640 step (retarget shifts integer-640 output) */
+@media (max-width: 640px) {
+  .rpc-stat__value {
+    font-size: 1.75rem;
+    line-height: 2.25rem;
+  }
+}
+.rpc-stat__chip {
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  font-family: var(--font-space);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.rpc-stat__chip--primary {
+  background-color: var(--c-surface-container);
+  color: var(--c-primary-fixed-dim);
+}
+.rpc-stat__chip--secondary {
+  background-color: rgb(79 219 200 / 0.1);
+  color: var(--c-secondary);
+}
+.rpc-stat__chip--tertiary {
+  background-color: rgb(123 208 255 / 0.1);
+  color: var(--c-tertiary);
+}
+.rpc-stat__unit {
+  font-family: var(--font-space);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+  color: var(--c-on-surface-variant);
+  white-space: nowrap;
+}
+
+.rpc-stat__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding-top: 0.625rem;
+  padding-inline: 1rem;
+  padding-bottom: 0.5rem;
+  margin-inline: -1rem;
+  margin-bottom: -1rem;
+  background-color: rgb(23 31 51 / 0.5);
+  border-top: 1px solid rgb(63 72 80 / 0.2);
+}
+.rpc-stat__footl {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-space);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+  color: var(--c-on-surface-variant);
+}
+.rpc-stat__footr {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-inline-start: 0.5rem;
+  font-family: var(--font-space);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+  color: var(--c-secondary);
+}
+.rpc-stat__footr--plain {
+  color: var(--c-primary-fixed-dim);
+}
+.rpc-stat__footr--muted {
+  color: var(--c-on-surface-variant);
+}
+.rpc-stat__footr--error {
+  color: var(--c-error);
+}
+
+/* Inherits the colour of its footer row (saved/offline/error tones). */
+.rpc-dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 9999px;
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   3. Cross-service intelligence ledgers
+   ============================================================ */
+.rpc-ledgers {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.rpc-ledgers__head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  background-color: var(--c-surface-container-low);
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+}
+@media (min-width: 640px) {
+  .rpc-ledgers__head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+.rpc-ledgers__id {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.rpc-ledgers__ic {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  background-color: var(--c-surface-container);
+  color: var(--c-secondary);
+}
+.rpc-ledgers__title {
+  font-family: var(--font-space);
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+  color: var(--c-on-surface);
+}
+.rpc-ledgers__sub {
+  margin-top: 0.125rem;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  letter-spacing: 0.01em;
+  color: var(--c-on-surface-variant);
+}
+
+.rpc-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  padding: 0.25rem;
+  background-color: var(--c-surface-container);
+  border-radius: 9999px;
+  max-width: 100%;
+}
+.rpc-tab {
+  padding: 0.25rem 0.75rem;
+  border: none;
+  background: transparent;
+  border-radius: 9999px;
+  font-family: var(--font-space);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--c-on-surface-variant);
+  transition: background-color 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+.rpc-tab:hover {
+  background-color: var(--c-surface-container-high);
+  color: var(--c-on-surface);
+}
+.rpc-tab--active,
+.rpc-tab--active:hover {
+  background-color: var(--c-primary);
+  color: var(--c-on-primary);
+}
+
+.rpc-ledgers__rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.625rem;
+}
+
+.rpc-ledger {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+  background-color: var(--c-surface-container-low);
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+  transition: box-shadow 0.15s, background-color 0.15s;
+}
+.rpc-ledger:hover {
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.35);
+}
+@media (min-width: 1280px) {
+  .rpc-ledger {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.rpc-ledger__main {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  min-width: 0;
+}
+.rpc-ledger__ic {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 9999px;
+  background-color: var(--c-surface-container);
+}
+.rpc-ledger__ic--primary { color: var(--c-primary); }
+.rpc-ledger__ic--secondary { color: var(--c-secondary); }
+.rpc-ledger__ic--tertiary { color: var(--c-tertiary); }
+.rpc-ledger__ic--fixeddim { color: var(--c-primary-fixed-dim); }
+
+.rpc-ledger__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.rpc-ledger__titlerow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.rpc-ledger__name {
+  font-family: var(--font-space);
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+  color: var(--c-on-surface);
+}
+.rpc-ledger__badge {
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  font-family: var(--font-space);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.rpc-ledger__badge--primary {
+  background-color: rgb(147 204 255 / 0.1);
+  color: var(--c-primary);
+}
+.rpc-ledger__badge--secondary {
+  background-color: rgb(79 219 200 / 0.1);
+  color: var(--c-secondary);
+}
+.rpc-ledger__badge--tertiary {
+  background-color: rgb(123 208 255 / 0.1);
+  color: var(--c-tertiary);
+}
+.rpc-ledger__badge--error {
+  background-color: rgb(255 180 171 / 0.1);
+  color: var(--c-error);
+}
+.rpc-ledger__code {
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  background-color: var(--c-surface-container);
+  color: var(--c-on-surface-variant);
+  font-family: var(--font-space);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.rpc-ledger__desc {
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  letter-spacing: 0.01em;
+  color: var(--c-on-surface-variant);
+}
+.rpc-ledger__stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 1.5rem;
+  row-gap: 0.25rem;
+  padding-top: 0.25rem;
+  font-family: var(--font-space);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+  color: var(--c-on-surface);
+}
+.rpc-ledger__v {
+  font-weight: 600;
+  color: var(--c-on-surface);
+}
+.rpc-ledger__v--primary { color: var(--c-primary); }
+.rpc-ledger__v--secondary { color: var(--c-secondary); }
+.rpc-ledger__v--error { color: var(--c-error); }
+
+.rpc-ledger__acts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-self: flex-end;
+}
+@media (min-width: 1280px) {
+  .rpc-ledger__acts {
+    align-self: center;
+  }
+}
+.rpc-lact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.375rem 0.75rem;
+  border: none;
+  border-radius: 9999px;
+  background-color: var(--c-surface-container);
+  color: var(--c-on-surface-variant);
+  font-family: var(--font-space);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  text-transform: uppercase;
+  transition: background-color 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+.rpc-lact:hover {
+  background-color: var(--c-surface-container-high);
+  color: var(--c-on-surface);
+}
+.rpc-lact__ic {
+  font-size: 16px;
+}
+.rpc-lact__ic--pdf { color: var(--c-error); }
+.rpc-lact__ic--xlsx { color: var(--c-secondary); }
+.rpc-lact__ic--csv { color: var(--c-tertiary); }
+.rpc-lact--run {
+  margin-inline-start: 0.5rem;
+  padding: 0.375rem 1rem;
+  background-color: var(--c-primary-container);
+  color: var(--c-on-primary-container);
+}
+.rpc-lact--run:hover {
+  background-color: var(--c-primary-container);
+  color: var(--c-on-primary-container);
+  filter: brightness(1.1);
+}
+.rpc-lact--run:active {
+  transform: scale(0.95);
+}
+.rpc-lact--run:disabled {
+  opacity: 0.7;
+  transform: none;
+}
+.rpc-lact--run.is-busy .rpc-lact__ic,
+.rpc-compile.is-busy .rpc-compile__ic {
+  animation: rpc-spin 0.9s linear infinite;
+}
+
+/* ============================================================
+   4. Configurator + queue (split layout)
+   ============================================================ */
+.rpc-builder {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  padding-top: 0.5rem;
+  scroll-margin-top: 5rem;
+}
+@media (min-width: 1024px) {
+  .rpc-builder {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .rpc-panel--left {
+    grid-column: span 7;
+  }
+  .rpc-panel--right {
+    grid-column: span 5;
+  }
+}
+@media (min-width: 1280px) {
+  .rpc-panel--left {
+    grid-column: span 8;
+  }
+  .rpc-panel--right {
+    grid-column: span 4;
+  }
+}
+
+/* Anchor target for the header's "Recent" button. */
+#report-queue {
+  scroll-margin-top: 5rem;
+}
+
+.rpc-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+  background-color: var(--c-surface-container-low);
+  border-radius: 1rem;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.3);
+  min-width: 0;
+}
+.rpc-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.5rem;
+  padding-inline: 1rem;
+  margin-top: -1rem;
+  margin-inline: -1rem;
+  background-color: rgb(6 14 32 / 0.3);
+  border-radius: 1rem 1rem 0 0;
+  flex-wrap: wrap;
+}
+.rpc-panel__titlegroup {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.rpc-panel__ic {
+  font-size: 20px;
+  color: var(--c-primary);
+}
+.rpc-panel__ic--secondary {
+  color: var(--c-secondary);
+}
+.rpc-panel__title {
+  font-family: var(--font-space);
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+  color: var(--c-on-surface);
+}
+.rpc-panel__code {
+  font-family: var(--font-space);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+  color: var(--c-on-surface-variant);
+  white-space: nowrap;
+}
+.rpc-panel__glow {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background-color: var(--c-secondary);
+  box-shadow: 0 0 8px #4fdbc8;
+  flex-shrink: 0;
+}
+
+.rpc-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.rpc-step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.rpc-step__label {
+  display: block;
+  font-family: var(--font-space);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--c-outline);
+}
+.rpc-step__pair {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+@media (min-width: 640px) {
+  .rpc-step__pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Step 1 — vertical pickers */
+.rpc-vgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+@media (min-width: 640px) {
+  .rpc-vgrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.rpc-vpick {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem;
+  border-radius: 1rem;
+  background-color: var(--c-surface-container);
+  cursor: pointer;
+  transition: background-color 0.15s;
+  user-select: none;
+}
+.rpc-vpick:hover {
+  background-color: var(--c-surface-container-high);
+}
+.rpc-vpick input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--c-primary);
+  flex-shrink: 0;
+}
+.rpc-vpick span {
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--c-on-surface);
+}
+
+/* Step 2/3 — selects and period pickers */
+.rpc-select,
+.rpc-input {
+  width: 100%;
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 9999px;
+  background-color: var(--c-surface-container);
+  color: var(--c-on-surface);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.3);
+  outline: none;
+}
+.rpc-select:focus,
+.rpc-input:focus {
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.3), 0 0 0 1px var(--c-primary);
+}
+.rpc-select option {
+  background-color: var(--c-surface-container-high);
+  color: var(--c-on-surface);
+}
+.rpc-input::placeholder {
+  color: var(--c-on-surface-variant);
+}
+.rpc-period {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+.rpc-period__row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.625rem;
+}
+@media (min-width: 640px) {
+  .rpc-period__row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.rpc-period__row--single {
+  grid-template-columns: minmax(0, 20rem);
+}
+.rpc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+}
+.rpc-field__label {
+  font-family: var(--font-space);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--c-outline);
+}
+
+/* Step 5 — format cards */
+.rpc-fgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+@media (min-width: 640px) {
+  .rpc-fgrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.rpc-fcard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0.75rem;
+  border: none;
+  border-radius: 1rem;
+  background-color: var(--c-surface-container);
+  color: var(--c-on-surface-variant);
+  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.rpc-fcard:hover {
+  background-color: var(--c-surface-container-high);
+  color: var(--c-on-surface);
+}
+.rpc-fcard__ic {
+  font-size: 24px;
+}
+.rpc-fcard__ic--xlsx { color: var(--c-secondary); }
+.rpc-fcard__ic--csv { color: var(--c-tertiary); }
+.rpc-fcard__ic--json { color: var(--c-primary); }
+.rpc-fcard__label {
+  margin-top: 0.25rem;
+  font-family: var(--font-space);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.rpc-fcard__sub {
+  font-family: var(--font-space);
+  font-size: 10px;
+  line-height: 1rem;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+  opacity: 0.8;
+}
+.rpc-fcard--active,
+.rpc-fcard--active:hover {
+  background-color: var(--c-primary-container);
+  color: var(--c-on-primary-container);
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.35);
+}
+.rpc-fcard--active .rpc-fcard__ic {
+  color: inherit;
+}
+
+/* Panel footer — compile action */
+.rpc-panel__foot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  align-items: stretch;
+  padding-top: 1rem;
+  margin-top: auto;
+  padding-inline: 1rem;
+  margin-inline: -1rem;
+  margin-bottom: -1rem;
+  padding-bottom: 1rem;
+  background-color: rgb(6 14 32 / 0.2);
+  border-radius: 0 0 1rem 1rem;
+}
+@media (min-width: 640px) {
+  .rpc-panel__foot {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+.rpc-panel__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  color: var(--c-on-surface-variant);
+  font-family: var(--font-space);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+}
+.rpc-panel__meta-ic {
+  font-size: 16px;
+  color: var(--c-secondary);
+}
+.rpc-compile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.625rem 1.5rem;
+  border: none;
+  border-radius: 9999px;
+  background-color: var(--c-primary-container);
+  color: var(--c-on-primary-container);
+  font-family: var(--font-space);
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.35);
+  transition: filter 0.15s, transform 0.1s, background-color 0.15s, color 0.15s;
+}
+@media (min-width: 640px) {
+  .rpc-compile {
+    width: auto;
+  }
+}
+.rpc-compile:hover {
+  filter: brightness(1.1);
+}
+.rpc-compile:active {
+  transform: scale(0.95);
+}
+.rpc-compile:disabled {
+  opacity: 0.85;
+  transform: none;
+}
+.rpc-compile--done {
+  background-color: var(--c-secondary);
+  color: var(--c-on-secondary);
+}
+.rpc-compile--error {
+  background-color: var(--c-error-container);
+  color: var(--c-error);
+}
+.rpc-compile__ic {
+  font-size: 20px;
+}
+
+/* Queue — generated files */
+.rpc-queue {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+.rpc-file {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  background-color: var(--c-surface-container);
+  border-radius: 1rem;
+  transition: background-color 0.15s;
+}
+.rpc-file:hover {
+  background-color: var(--c-surface-container-high);
+}
+.rpc-file__id {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.rpc-file__ic {
+  margin-top: 0.125rem;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.rpc-file__ic--pdf { color: var(--c-error); }
+.rpc-file__ic--xlsx { color: var(--c-secondary); }
+.rpc-file__ic--csv { color: var(--c-tertiary); }
+.rpc-file__ic--json { color: var(--c-primary); }
+.rpc-file__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+.rpc-file__name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 13.125rem;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--c-on-surface);
+}
+.rpc-file__sub {
+  display: block;
+  font-family: var(--font-space);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+  color: var(--c-on-surface-variant);
+  overflow-wrap: anywhere;
+}
+.rpc-file__acts {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+.rpc-iconbtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  border-radius: 9999px;
+  background-color: var(--c-surface-container-low);
+  color: var(--c-primary);
+  transition: background-color 0.15s, color 0.15s;
+}
+.rpc-iconbtn:hover {
+  background-color: var(--c-primary);
+  color: var(--c-on-primary);
+}
+.rpc-iconbtn--muted {
+  color: var(--c-on-surface-variant);
+}
+.rpc-iconbtn--muted:hover {
+  background-color: var(--c-surface-container-low);
+  color: var(--c-on-surface);
+}
+.rpc-iconbtn__ic {
+  font-size: 16px;
+}
+
+.rpc-queue__empty {
+  padding: 1.25rem 1rem;
+  border: 1px dashed var(--c-outline-variant);
+  border-radius: 1rem;
+  background-color: rgb(23 31 51 / 0.4);
+  text-align: center;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  color: var(--c-on-surface-variant);
+}
+
+/* Last-export status card (the design's cron slot) */
+.rpc-lastcard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  background-color: rgb(6 14 32 / 0.6);
+  border-radius: 1rem;
+  border-inline-start: 2px solid var(--c-secondary);
+}
+.rpc-lastcard__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.rpc-lastcard__label {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-family: var(--font-space);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--c-secondary);
+}
+.rpc-lastcard__status {
+  font-family: var(--font-space);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+  color: var(--c-on-surface-variant);
+}
+.rpc-lastcard__body {
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  color: var(--c-on-surface);
+}
+.rpc-lastcard__body strong {
+  font-weight: 600;
+}
+.rpc-lastcard__dist {
+  display: block;
+  font-family: var(--font-space);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+  color: var(--c-outline);
+  overflow-wrap: anywhere;
+}
+
+/* Pulsing activity dot */
+.rpc-ping {
+  position: relative;
+  display: flex;
+  width: 0.5rem;
+  height: 0.5rem;
+}
+.rpc-ping__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background-color: var(--c-secondary);
+  opacity: 0.75;
+  animation: rpc-ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+.rpc-ping__core {
+  position: relative;
+  display: flex;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background-color: var(--c-secondary);
+}
+
+@keyframes rpc-ping {
+  75%, 100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+@keyframes rpc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Inline error line under the ledgers / queue sections. */
+.rpc-inline-error {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid rgb(255 180 171 / 0.35);
+  border-radius: 1rem;
+  background-color: rgb(147 0 10 / 0.25);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  color: var(--c-error);
+}
+
+/* ============================================================
+   RTL adjustments
+   ============================================================ */
+[dir='rtl'] .rpc-root .rpc-stat__footl {
+  direction: rtl;
+  text-align: start;
+}
+[dir='rtl'] .rpc-root .rpc-lact--run {
+  transform: none;
+}
+[dir='rtl'] .rpc-root .rpc-seg__btn,
+[dir='rtl'] .rpc-root .rpc-tab,
+[dir='rtl'] .rpc-root .rpc-lact,
+[dir='rtl'] .rpc-root .rpc-hbtn,
+[dir='rtl'] .rpc-root .rpc-compile {
+  text-transform: none;
+}

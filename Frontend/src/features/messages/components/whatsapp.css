@@ -1,0 +1,306 @@
+/* ============================================================
+   WhatsApp module (plain CSS) — wa- prefix.
+   WhatsApp settings section + single manual-send modal.
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   Section card used by WhatsAppSettings (inside Settings page)
+   ------------------------------------------------------------ */
+.wa-card {
+  padding: var(--space-5);
+}
+.wa-card > * + * {
+  margin-top: var(--space-4);
+}
+.wa-card__title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-faint);
+}
+.wa-card__hint {
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
+}
+
+/* ------------------------------------------------------------
+   Generic inline banners (status / results)
+   ------------------------------------------------------------ */
+.wa-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  border-radius: var(--radius-xl);
+  border: 1px solid transparent;
+  padding: var(--space-3);
+}
+.wa-banner__icon {
+  margin-top: var(--space-0_5);
+  flex-shrink: 0;
+}
+.wa-banner--muted {
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}
+.wa-banner--muted .wa-banner__icon {
+  color: var(--color-success);
+}
+.wa-banner--warning {
+  border-color: var(--color-warning-soft);
+  background-color: var(--color-warning-soft);
+  color: var(--color-warning-ink);
+}
+
+/* ------------------------------------------------------------
+   Recipient summary card (send modal)
+   ------------------------------------------------------------ */
+.wa-recipient {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-3) var(--space-4);
+}
+.wa-recipient__name {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+}
+.wa-recipient__phone {
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
+}
+.wa-recipient__ref {
+  margin-top: var(--space-0_5);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-success-ink);
+}
+.wa-warn {
+  font-size: var(--text-xs);
+  color: var(--color-warning-ink);
+}
+
+/* ------------------------------------------------------------
+   Generic stacks / action rows inside modals
+   ------------------------------------------------------------ */
+.wa-stack > * + * {
+  margin-top: var(--space-4);
+}
+.wa-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.wa-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* ------------------------------------------------------------
+   Settings-internal template editor
+   ------------------------------------------------------------ */
+.wa-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.wa-section-head__title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+}
+.wa-list-empty {
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text-faint);
+}
+.wa-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.wa-tpl-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface);
+  padding: var(--space-3) var(--space-4);
+}
+.wa-tpl-row__body {
+  min-width: 0;
+  flex: 1;
+}
+.wa-tpl-row__tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.wa-tpl-row__name {
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+}
+.wa-tpl-row__preview {
+  margin-top: var(--space-0_5);
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.wa-tpl-row__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.wa-list .btn--icon--edit:hover:not(:disabled) {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-ink);
+}
+.wa-list .btn--icon--danger:hover:not(:disabled) {
+  background-color: var(--color-danger-soft);
+  color: var(--color-danger-ink);
+}
+.wa-editor {
+  border: 1px solid color-mix(in srgb, var(--color-primary) 25%, var(--color-border));
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface);
+  padding: var(--space-4);
+}
+.wa-editor > * + * {
+  margin-top: var(--space-4);
+}
+.wa-editor__title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+}
+.wa-editor__body--tall {
+  min-height: 110px;
+}
+.wa-lang-tabs {
+  display: inline-flex;
+  margin-block: var(--space-2);
+  gap: var(--space-0_5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-0_5);
+  background-color: var(--color-surface-muted);
+}
+.wa-lang-tab {
+  border-radius: var(--radius-xs);
+  padding: var(--space-0_5) var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
+}
+.wa-lang-tab--active {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+.wa-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+@media (min-width: 640px) {
+  .wa-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Placeholder-chip row (message templates) */
+.wa-ph {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1_5);
+}
+.wa-ph__label {
+  margin-inline-end: var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
+}
+.wa-chip {
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  padding: var(--space-0_5) var(--space-2);
+  font-size: var(--text-xs);
+  font-family: monospace;
+  color: var(--color-primary-ink);
+  box-shadow: inset 0 0 0 1px var(--color-primary-soft);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+.wa-chip:hover {
+  background-color: var(--color-primary-soft);
+}
+.wa-chip--transfer {
+  color: var(--color-violet);
+  box-shadow: inset 0 0 0 1px var(--color-violet-soft);
+}
+.wa-chip--transfer:hover {
+  background-color: var(--color-violet-soft);
+}
+.wa-chip--excursion {
+  color: var(--color-success-ink);
+  box-shadow: inset 0 0 0 1px var(--color-success-soft);
+}
+.wa-chip--excursion:hover {
+  background-color: var(--color-success-soft);
+}
+.wa-chip--reminder {
+  color: var(--color-warning-ink);
+  box-shadow: inset 0 0 0 1px var(--color-warning-soft);
+}
+.wa-chip--reminder:hover {
+  background-color: var(--color-warning-soft);
+}
+
+.wa-saved {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-success-ink);
+}
+
+/* Live WhatsApp-style preview of the Check-in Reminder template */
+.wa-preview {
+  margin-top: var(--space-4);
+}
+.wa-preview__hint {
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
+}
+.wa-preview__label {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-faint);
+}
+.wa-preview__bubble {
+  border-radius: var(--radius-xl) var(--radius-xl) var(--radius-xl) var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-muted);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--color-text);
+}
+.wa-preview__bubble[dir='rtl'] {
+  text-align: right;
+}

@@ -1,0 +1,63 @@
+/* ============================================================
+   Cloud sync: conflict banner.
+   ============================================================ */
+
+.conflict-banner {
+  border-bottom: 1px solid var(--color-warning-soft);
+  background-color: var(--color-warning-soft);
+}
+.conflict-banner__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 1400px;
+  margin-inline: auto;
+  padding: var(--space-2_5) var(--space-3);
+}
+@media (min-width: 640px) {
+  .conflict-banner__inner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: var(--space-4);
+  }
+}
+@media (min-width: 768px) {
+  .conflict-banner__inner {
+    padding-inline: var(--space-6);
+  }
+}
+@media (min-width: 1024px) {
+  .conflict-banner__inner {
+    padding-inline: calc(var(--sidebar-w, 220px) + var(--space-8)) var(--space-8);
+  }
+  .app-shell--collapsed .conflict-banner__inner {
+    padding-inline: calc(var(--sidebar-w, 68px) + var(--space-8)) var(--space-8);
+  }
+}
+.conflict-banner__text {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font-size: var(--text-sm);
+  color: var(--color-warning-ink);
+}
+.conflict-banner__title {
+  font-weight: var(--weight-bold);
+}
+.conflict-banner__message {
+  display: none;
+}
+@media (min-width: 640px) {
+  .conflict-banner__message {
+    display: inline;
+  }
+}
+.conflict-banner__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}

@@ -1,0 +1,90 @@
+{
+  "base": "USD",
+  "rates": {},
+  "bookings": [
+    {
+      "id": "booking-profit-with-pickup",
+      "totalAmount": 300,
+      "totalCurrency": "USD",
+      "hotelCost": 120,
+      "hotelCostCurrency": "USD",
+      "amountPaid": 0,
+      "pickupInternalCost": 30,
+      "pickupCurrency": "USD"
+    },
+    {
+      "id": "booking-profit-no-pickup",
+      "totalAmount": 100,
+      "totalCurrency": "USD",
+      "hotelCost": 40,
+      "hotelCostCurrency": "USD",
+      "amountPaid": 0
+    },
+    {
+      "id": "booking-loss",
+      "totalAmount": 100,
+      "totalCurrency": "USD",
+      "hotelCost": 150,
+      "hotelCostCurrency": "USD",
+      "amountPaid": 0
+    }
+  ],
+  "expected": {
+    "perBooking": [
+      {
+        "id": "booking-profit-with-pickup",
+        "revenueBase": 300,
+        "costBase": 120,
+        "pickupCostBase": 30,
+        "profitBase": 150
+      },
+      {
+        "id": "booking-profit-no-pickup",
+        "revenueBase": 100,
+        "costBase": 40,
+        "pickupCostBase": 0,
+        "profitBase": 60
+      },
+      {
+        "id": "booking-loss",
+        "revenueBase": 100,
+        "costBase": 150,
+        "pickupCostBase": 0,
+        "profitBase": -50
+      }
+    ],
+    "totalRevenueBase": 500,
+    "totalCostBase": 310,
+    "totalPickupCostBase": 30,
+    "totalProfitBase": 160
+  },
+  "splits": [
+    {
+      "name": "single employee keeps full profit",
+      "bookingId": "booking-profit-with-pickup",
+      "hasSecond": false,
+      "mode": "single",
+      "employee1ProfitShare": 100,
+      "employee2ProfitShare": 0,
+      "expected": { "mode": "single", "share1": 1, "share2": 0 }
+    },
+    {
+      "name": "two employees split equally",
+      "bookingId": "booking-profit-with-pickup",
+      "hasSecond": true,
+      "mode": "equal",
+      "employee1ProfitShare": 100,
+      "employee2ProfitShare": 0,
+      "expected": { "mode": "equal", "share1": 0.5, "share2": 0.5 }
+    },
+    {
+      "name": "two employees use manual shares",
+      "bookingId": "booking-profit-with-pickup",
+      "hasSecond": true,
+      "mode": "manual",
+      "employee1ProfitShare": 70,
+      "employee2ProfitShare": 30,
+      "expected": { "mode": "manual", "share1": 0.7, "share2": 0.3 }
+    }
+  ]
+}

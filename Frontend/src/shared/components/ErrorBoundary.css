@@ -1,0 +1,559 @@
+/* ============================================================
+   Error boundary — "system telemetry interrupt" screen.
+
+   Converted from the source design (components/ErrorBoundary.html).
+   That mock was built on the Tailwind CDN; none of it is used here.
+   Every rule is scoped to `.eb-*` so nothing leaks into the app, and
+   the palette is self-contained (the screen is its own deep-navy
+   surface) so it looks identical in both app themes.
+   ============================================================ */
+
+.eb-root {
+  /* Source-design palette (from the mock's Tailwind theme). */
+  --eb-surface-lowest: #060e20;
+  --eb-surface: #0b1326;
+  --eb-surface-container: #171f33;
+  --eb-on-surface: #dae2fd;
+  --eb-on-surface-variant: #bfc7d2;
+  --eb-outline: #89929b;
+  --eb-outline-variant: #3f4850;
+  --eb-primary: #93ccff;
+  --eb-primary-fixed-dim: #93ccff;
+  --eb-tertiary: #7bd0ff;
+  --eb-secondary: #4fdbc8;
+  --eb-error: #ffb4ab;
+  --eb-error-container: #93000a;
+
+  /* Typography (all faces are loaded globally in index.html). */
+  --eb-font-body: var(--font-hanken);
+  --eb-font-display: var(--font-space);
+  --eb-font-mono: var(--font-jetbrains-mono);
+
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  overflow-x: hidden;
+  background-color: var(--eb-surface-lowest);
+  color: var(--eb-on-surface);
+  font-family: var(--eb-font-body);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ------------------------------------------------------------
+   Atmosphere: telemetry grid + two soft glows
+   ------------------------------------------------------------ */
+.eb-atmos {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.eb-atmos__grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.4;
+  background-size: 32px 32px;
+  background-image:
+    linear-gradient(to right, rgba(63, 72, 80, 0.18) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(63, 72, 80, 0.18) 1px, transparent 1px);
+}
+
+.eb-atmos__glow {
+  position: absolute;
+  border-radius: 9999px;
+}
+
+.eb-atmos__glow--error {
+  top: -10rem;
+  left: -10rem;
+  width: 24rem;
+  height: 24rem;
+  background-color: color-mix(in srgb, var(--eb-error-container) 20%, transparent);
+  filter: blur(120px);
+}
+
+.eb-atmos__glow--tertiary {
+  top: 33%;
+  right: -8rem;
+  width: 30rem;
+  height: 30rem;
+  background-color: rgba(0, 155, 209, 0.15);
+  filter: blur(140px);
+}
+
+/* ------------------------------------------------------------
+   Flight-deck wrapper
+   ------------------------------------------------------------ */
+.eb-deck {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.5rem;
+  user-select: none;
+}
+@media (min-width: 640px) {
+  .eb-deck {
+    padding: 3rem;
+  }
+}
+
+/* ------------------------------------------------------------
+   Header
+   ------------------------------------------------------------ */
+.eb-top {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--eb-font-display);
+  font-size: 0.8125rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--eb-outline);
+}
+
+.eb-top__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.eb-top__name {
+  color: #ffffff;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+}
+
+.eb-top__sep {
+  color: var(--eb-outline-variant);
+}
+
+.eb-top__sub {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--eb-outline-variant);
+}
+
+.eb-top__code {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.eb-top__ping {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: var(--eb-error);
+  animation: eb-ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.eb-top__code-text {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--eb-outline);
+}
+
+/* ------------------------------------------------------------
+   Main focal point
+   ------------------------------------------------------------ */
+.eb-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-width: 48rem;
+  margin-inline: auto;
+  padding-block: 3rem;
+  text-align: center;
+}
+
+.eb-badge {
+  margin-bottom: 1.5rem;
+  font-family: var(--eb-font-display);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--eb-tertiary);
+  animation: eb-drift 6s ease-in-out infinite;
+}
+@media (min-width: 640px) {
+  .eb-badge {
+    font-size: 0.75rem;
+  }
+}
+
+.eb-number {
+  margin-bottom: 1.5rem;
+  font-family: var(--eb-font-display);
+  font-size: 4.5rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  background-image: linear-gradient(
+    to bottom,
+    #ffffff,
+    var(--eb-primary-fixed-dim),
+    rgba(63, 72, 80, 0.3)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: eb-glow 5s ease-in-out infinite;
+}
+@media (min-width: 640px) {
+  .eb-number {
+    font-size: 8rem;
+  }
+}
+@media (min-width: 1024px) {
+  .eb-number {
+    font-size: 11rem;
+  }
+}
+
+.eb-heading {
+  margin-bottom: 1rem;
+  font-family: var(--eb-font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+@media (min-width: 640px) {
+  .eb-heading {
+    font-size: 1.875rem;
+  }
+}
+
+.eb-sub {
+  max-width: 32rem;
+  margin-bottom: 1.75rem;
+  font-family: var(--eb-font-body);
+  font-weight: 300;
+  line-height: 1.625;
+  color: var(--eb-on-surface-variant);
+  animation: eb-word-fade 4s ease-in-out infinite;
+}
+@media (min-width: 640px) {
+  .eb-sub {
+    font-size: 1.125rem;
+  }
+}
+
+.eb-sub__line {
+  display: block;
+  margin-top: 0.25rem;
+  font-family: var(--eb-font-display);
+  font-size: 0.875rem;
+  letter-spacing: 0.05em;
+  color: var(--eb-outline);
+}
+
+/* ------------------------------------------------------------
+   Visible error message
+   ------------------------------------------------------------ */
+.eb-errmsg {
+  width: 100%;
+  max-width: 44rem;
+  margin: 0 auto 2rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--eb-error) 25%, transparent);
+  border-radius: 0.75rem;
+  background-color: color-mix(in srgb, var(--eb-error-container) 15%, transparent);
+  font-family: var(--eb-font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  text-align: start;
+  color: var(--eb-error);
+  overflow-wrap: break-word;
+}
+
+/* ------------------------------------------------------------
+   Collapsible stack trace
+   ------------------------------------------------------------ */
+.eb-details {
+  width: 100%;
+  max-width: 44rem;
+  margin: 0 auto 2rem;
+}
+
+.eb-details__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  font-family: var(--eb-font-display);
+  font-size: 0.6875rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--eb-outline);
+  transition: color 0.2s ease;
+}
+.eb-details__toggle:hover {
+  color: #ffffff;
+}
+
+.eb-details__icon {
+  font-size: 0.9375rem;
+}
+
+.eb-details__chevron {
+  font-size: 0.875rem;
+  transition: transform 0.3s ease;
+}
+.eb-details__chevron--open {
+  transform: rotate(180deg);
+}
+
+.eb-details__body {
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--eb-outline-variant) 35%, transparent);
+  border-radius: 0.75rem;
+  background-color: color-mix(in srgb, var(--eb-surface) 75%, transparent);
+  text-align: start;
+}
+
+.eb-details__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--eb-outline-variant) 35%, transparent);
+}
+
+.eb-details__bar-label {
+  font-family: var(--eb-font-display);
+  font-size: 0.625rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--eb-outline);
+}
+
+.eb-details__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-family: var(--eb-font-display);
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--eb-outline);
+  transition: color 0.2s ease;
+}
+.eb-details__copy:hover {
+  color: #ffffff;
+}
+.eb-details__copy--done {
+  color: var(--eb-secondary);
+}
+
+.eb-details__code {
+  margin: 0;
+  max-height: 16rem;
+  padding: 1rem;
+  overflow: auto;
+  font-family: var(--eb-font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--eb-on-surface-variant);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------
+   Recovery actions
+   ------------------------------------------------------------ */
+.eb-actions {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+}
+@media (min-width: 640px) {
+  .eb-actions {
+    flex-direction: row;
+    gap: 2rem;
+  }
+}
+
+.eb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 2rem;
+  border: 1px solid color-mix(in srgb, var(--eb-primary) 40%, transparent);
+  border-radius: 9999px;
+  background-color: transparent;
+  color: var(--eb-primary);
+  font-family: var(--eb-font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transition:
+    border-color 0.3s ease,
+    color 0.3s ease,
+    background-color 0.3s ease,
+    transform 0.15s ease;
+}
+.eb-btn:hover:not(:disabled) {
+  border-color: var(--eb-primary);
+  background-color: color-mix(in srgb, var(--eb-primary) 10%, transparent);
+  color: #ffffff;
+}
+.eb-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+.eb-btn:disabled {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+.eb-btn__icon {
+  font-size: 0.875rem;
+  transition: transform 0.5s ease;
+}
+.eb-btn:hover:not(:disabled) .eb-btn__icon {
+  transform: rotate(180deg);
+}
+.eb-btn__icon--spin {
+  animation: eb-spin 1s linear infinite;
+}
+
+.eb-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: transparent;
+  font-family: var(--eb-font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--eb-outline);
+  transition: color 0.2s ease;
+}
+.eb-link:hover {
+  color: #ffffff;
+}
+
+.eb-link__icon {
+  font-size: 0.875rem;
+}
+
+/* ------------------------------------------------------------
+   Footer
+   ------------------------------------------------------------ */
+.eb-foot {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid color-mix(in srgb, var(--eb-outline-variant) 10%, transparent);
+  font-family: var(--eb-font-display);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--eb-outline-variant);
+}
+@media (min-width: 640px) {
+  .eb-foot {
+    flex-direction: row;
+  }
+}
+
+.eb-foot__status {
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--eb-outline);
+  transition: color 0.2s ease;
+}
+.eb-foot__status:hover {
+  color: var(--eb-primary);
+}
+
+/* ------------------------------------------------------------
+   Keyframes (verbatim timings from the source design)
+   ------------------------------------------------------------ */
+@keyframes eb-ping {
+  75%,
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+@keyframes eb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes eb-glow {
+  0%,
+  100% {
+    text-shadow:
+      0 0 20px rgba(147, 204, 255, 0.2),
+      0 0 60px rgba(79, 219, 200, 0.15);
+    opacity: 0.95;
+  }
+  50% {
+    text-shadow:
+      0 0 35px rgba(147, 204, 255, 0.45),
+      0 0 90px rgba(79, 219, 200, 0.3);
+    opacity: 1;
+  }
+}
+
+@keyframes eb-word-fade {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes eb-drift {
+  0%,
+  100% {
+    letter-spacing: 0.35em;
+  }
+  50% {
+    letter-spacing: 0.42em;
+  }
+}
+
+/* ------------------------------------------------------------
+   Reduced motion
+   ------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .eb-root *,
+  .eb-root *::before,
+  .eb-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

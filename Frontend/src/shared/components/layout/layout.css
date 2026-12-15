@@ -1,0 +1,363 @@
+/* ============================================================
+   App shell: fixed header + in-flow sidebar + content main.
+   The sidebar is hidden on mobile (hamburger drawer instead).
+   ============================================================ */
+
+/* --- Layout wrapper --- */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--color-bg);
+}
+
+/* --- App body: the single page container -------------------------------
+   Every shell route renders its page directly inside this element. It owns
+   the real scroll surface, the shared header offset, the responsive inline
+   padding, the optional centered max-width column and the guaranteed bottom
+   breathing room. Pages must not repeat any of those outer constraints. */
+.app-body {
+  --app-container-max: 1400px;
+  --app-container-pad: var(--space-3);
+  --app-container-top: calc(var(--header-h, 68px) + var(--space-3));
+  --app-container-bottom: max(var(--space-12, 3rem), env(safe-area-inset-bottom, 0px));
+  --app-shell-offset: 0px;
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-top: var(--app-container-top);
+  /* Center the capped column inside the viewport area left by the fixed
+     sidebar. `100vw` minus the sidebar offset is the body's available width;
+     percentage padding would resolve against the shell instead, which would
+     add the sidebar offset twice. */
+  padding-inline: max(
+    var(--app-container-pad),
+    calc((100vw - var(--app-shell-offset) - var(--app-container-max)) / 2)
+  );
+  /* padding-bottom: var(--app-container-bottom); */
+}
+
+@media (min-width: 640px) {
+  .app-body {
+    --app-container-pad: var(--space-4);
+    --app-container-top: calc(var(--header-h, 68px) + var(--space-4));
+    --app-container-bottom: max(var(--space-14, 3.5rem), env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (min-width: 768px) {
+  .app-body {
+    --app-container-pad: var(--space-6);
+  }
+}
+@media (min-width: 1024px) {
+  .app-body {
+    --app-container-pad: var(--space-8);
+    --app-shell-offset: var(--sidebar-w, 220px);
+  }
+}
+
+/* Dark console routes: the body paints the edge-to-edge surface and the page
+   roots below no longer need their own padding/background/max-width. The
+   values reproduce the former page-root padding (24px below 768px, 32px
+   above) and shell max width (1600px), with the root's bottom run-out added
+   to the body's own 24px. */
+.app-body.app-body--console {
+  --app-container-max: 1600px;
+  --app-container-pad: 1.5rem;
+  --app-container-top: calc(var(--header-h, 64px) + 1.5rem);
+  /* --app-container-bottom: calc(
+    1.5rem + max(var(--space-6, 1.5rem), env(safe-area-inset-bottom, 0px))
+  ); */
+
+  background-color: #0b1326;
+}
+
+.app-body--console > * {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The converter's original inner column was capped at 80rem. */
+.app-body.app-body--narrow {
+  --app-container-max: 80rem;
+}
+
+@media (min-width: 768px) {
+  .app-body.app-body--console {
+    --app-container-pad: 2rem;
+    --app-container-top: calc(var(--header-h, 64px) + 2rem);
+    --app-container-bottom: calc(
+      2rem + max(var(--space-6, 1.5rem), env(safe-area-inset-bottom, 0px))
+    );
+  }
+}
+
+/* Settings console keeps its taller run-out below the sticky rail. */
+.app-body.app-body--settings {
+  --app-container-pad: 1.5rem;
+  --app-container-top: calc(var(--header-h, 64px) + 1.5rem);
+  /* --app-container-bottom: calc(
+    7rem + max(var(--space-6, 1.5rem), env(safe-area-inset-bottom, 0px))
+  ); */
+
+  background:
+    radial-gradient(1200px 460px at 15% -10%, rgba(49, 152, 220, 0.12), transparent 60%),
+    radial-gradient(900px 480px at 110% 10%, rgba(79, 219, 200, 0.08), transparent 55%),
+    #0b1326;
+}
+
+/* --- Hide scrollbars but keep scrolling --- */
+.app-body,
+.app-sidebar,
+.app-sidebar--mobile {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.app-body::-webkit-scrollbar,
+.app-sidebar::-webkit-scrollbar,
+.app-sidebar--mobile::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+/* --- Desktop sidebar (>=1024px) --- */
+.app-sidebar {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .app-sidebar {
+    position: fixed;
+    top: var(--header-h, 68px);
+    bottom: 0;
+    inset-inline-start: 0;
+    display: flex;
+    flex-direction: column;
+    width: var(--sidebar-w, 220px);
+    background-color: var(--home-card, #fff);
+    padding: var(--space-4) 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    z-index: 30;
+    transition: width 0.2s ease;
+  }
+  .app-shell--collapsed .app-sidebar {
+    width: 68px;
+  }
+  .app-body {
+    margin-inline-start: var(--sidebar-w, 220px);
+    transition: margin-inline-start 0.2s ease;
+  }
+  .app-shell--collapsed .app-body {
+    margin-inline-start: var(--sidebar-w, 68px);
+  }
+}
+
+/* Below the desktop seam the sidebar is hidden (opened as a drawer), so the
+   shared <main> gets no inline offset there. */
+
+/* Sidebar brand (desktop) */
+.app-sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2_5);
+  padding: 0 var(--space-4);
+  margin-bottom: var(--space-4);
+  overflow: hidden;
+}
+.app-sidebar__logo {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  padding: var(--space-1);
+  object-fit: contain;
+  box-shadow: 0 2px 8px rgba(26, 31, 54, 0.08);
+}
+.app-sidebar__logo--text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  color: var(--color-primary-ink);
+  padding: 0;
+  object-fit: unset;
+}
+.app-sidebar__name {
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+  color: var(--home-text, #1a1f36);
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 200px;
+  opacity: 1;
+  transition: max-width 0.2s ease, opacity 0.15s ease;
+}
+/* Collapsed brand: hide name (animated) */
+@media (min-width: 1024px) {
+  .app-shell--collapsed .app-sidebar__brand {
+    justify-content: center;
+    padding: 0;
+    margin-bottom: var(--space-4);
+    transition: padding 0.2s ease;
+  }
+  .app-shell--collapsed .app-sidebar__name {
+    max-width: 0;
+    opacity: 0;
+  }
+}
+
+/* Sidebar nav links */
+.app-sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0_5);
+  padding: 0 var(--space-2);
+}
+.app-sidebar__link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 42px;
+  padding-inline: var(--space-3);
+  border-radius: 10px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--home-text-muted, #6b7280);
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    gap 0.2s ease,
+    padding-inline 0.2s ease;
+}
+.app-sidebar__label {
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: 220px;
+  opacity: 1;
+  transition: max-width 0.2s ease, opacity 0.15s ease;
+}
+.app-sidebar__link:hover {
+  background-color: var(--home-card-soft, #f3f4f6);
+  color: var(--home-text, #1a1f36);
+}
+.app-sidebar__link--active {
+  background-color: var(--home-orange-soft, #fff7ed);
+  color: var(--home-orange, #f97316);
+  font-weight: var(--weight-bold);
+}
+/* Collapsed: icons only, centered (labels fade + clip out) */
+@media (min-width: 1024px) {
+  .app-shell--collapsed .app-sidebar__link {
+    justify-content: center;
+    padding-inline: 0;
+    gap: 0;
+  }
+  .app-shell--collapsed .app-sidebar__label {
+    max-width: 0;
+    opacity: 0;
+  }
+}
+
+/* Mobile drawer backdrop */
+.app-sidebar__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  background-color: rgba(16, 18, 27, 0.5);
+  animation: app-fade-in 0.2s ease both;
+}
+
+@keyframes app-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes app-drawer-in {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+[dir='rtl'] .app-sidebar--mobile {
+  animation-name: app-drawer-in-rtl;
+}
+@keyframes app-drawer-in-rtl {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+/* Mobile drawer (sidebar variant) */
+.app-sidebar--mobile {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 45;
+  width: 280px;
+  max-width: 85vw;
+  background-color: var(--home-card, #fff);
+  box-shadow: 0 12px 40px rgba(26, 31, 54, 0.2);
+  padding: var(--space-4);
+  overflow-y: auto;
+  border-start-end-radius: 0;
+  animation: app-drawer-in 0.25s ease both;
+}
+.app-sidebar__mobile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+
+/* --- Topbar area (fixed, full width) --- */
+.app-topbar-area {
+  position: fixed;
+  top: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  z-index: 40;
+}
+
+/* Page roots are the direct children of `.app-body`; their own outer
+   spacing/background/max-width is intentionally gone. */
+
+/* --- Sidebar toggle button --- */
+.app-sidebar__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: var(--space-2) auto 0;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--home-border, #e5e7eb);
+  background-color: var(--home-card, #fff);
+  color: var(--home-text-muted, #6b7280);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  flex-shrink: 0;
+}
+.app-sidebar__toggle:hover {
+  background-color: var(--home-card-soft, #f3f4f6);
+  color: var(--home-text, #1a1f36);
+}
+.app-sidebar__toggle .icon--sm {
+  transition: transform 0.2s ease;
+}
+
+/* --- Sidebar expand button (visible when collapsed) --- */
+.app-sidebar__expand {
+  display: none;
+}

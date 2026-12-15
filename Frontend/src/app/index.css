@@ -1,0 +1,23 @@
+@import '../shared/styles/tokens.css';
+@import '../shared/styles/base.css';
+@import '../shared/styles/layout.css';
+@import '../shared/styles/ui.css';
+
+/* ============================================================
+   Aviora invoice brand tokens (single source of truth for
+   the illustrated travel document theme). Kept intentionally
+   separate from the internal dashboard theme — the client-facing
+   invoice/voucher print documents use their own aesthetic.
+   ============================================================ */
+:root {
+  --invoice-sky: #a9cbe9;
+  --invoice-sky-light: #eef6fc;
+  --invoice-mountain-far: #d6e5f2;
+  --invoice-mountain-mid: #b4cde3;
+  --invoice-mountain-near: #8caac9;
+  --invoice-navy: #1f3449;
+  --invoice-ink: #33475c;
+  --invoice-blue-soft: #d7e7f5;
+  --invoice-panel: #ffffff;
+  --invoice-panel-tint: #f6fafd;
+}

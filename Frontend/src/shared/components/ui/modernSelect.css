@@ -1,0 +1,173 @@
+/* ============================================================
+   ModernSelect — custom dropdown replacing native <select>.
+   Sits in the shared token theme (light + dark aware).
+   ============================================================ */
+
+.msel {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  vertical-align: middle;
+}
+.msel--block {
+  display: block;
+  width: 100%;
+}
+
+.msel__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  text-align: start;
+  cursor: pointer;
+  color: var(--color-text);
+}
+.msel__trigger:disabled {
+  cursor: not-allowed;
+}
+
+.msel__value {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.msel__value--placeholder {
+  color: var(--color-text-faint);
+}
+
+.msel__chevron {
+  flex-shrink: 0;
+  display: inline-flex;
+  color: var(--color-text-faint);
+  transition: transform 0.15s ease;
+}
+.msel__chevron--open {
+  transform: rotate(180deg);
+}
+
+.msel__menu {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+  top: calc(100% + var(--space-1_5));
+  width: max-content;
+  min-width: 100%;
+  max-width: min(20rem, calc(100vw - var(--space-4)));
+  z-index: var(--z-dropdown);
+  margin: 0;
+  padding: var(--space-1);
+  list-style: none;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  max-height: 16rem;
+}
+.msel__menu::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.msel__menu--up {
+  top: auto;
+  bottom: calc(100% + var(--space-1_5));
+}
+
+.msel__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2_5) var(--space-3_5);
+  border-radius: var(--radius);
+  border: none;
+  text-align: start;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
+  background-color: transparent;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+.msel__option:disabled {
+  color: var(--color-text-faint);
+  cursor: not-allowed;
+}
+.msel__option--active {
+  background-color: var(--color-surface-muted);
+}
+.msel__option--active:hover {
+  background-color: var(--color-surface-muted);
+}
+.msel__option:hover:not(:disabled):not(.msel__option--selected) {
+  background-color: var(--color-surface-muted);
+}
+.msel__option--selected {
+  color: var(--color-primary-ink);
+  font-weight: var(--weight-semibold);
+}
+
+.msel__option-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.msel__option-check {
+  flex-shrink: 0;
+}
+
+/* ── Optional type-to-filter search + no-match row ── */
+.msel__search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1_5) var(--space-2) var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: var(--space-1);
+}
+.msel__search-icon {
+  flex-shrink: 0;
+  color: var(--color-text-faint);
+}
+.msel__search-input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: var(--space-1_5) 0;
+  border: 0;
+  background-color: transparent;
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--text-sm);
+}
+.msel__search-input:focus {
+  outline: none;
+}
+.msel__search-input::placeholder {
+  color: var(--color-text-faint);
+}
+.msel__no-match {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2_5) var(--space-3_5);
+  color: var(--color-text-faint);
+  font-size: var(--text-sm);
+}
+.msel__no-match-icon {
+  flex-shrink: 0;
+}

@@ -1,0 +1,556 @@
+/* ============================================================
+   Loading experience — radar / mission-control stage.
+
+   Converted from the source design (components/ui/LoadingScreen.html).
+   That mock was built on the Tailwind CDN; none of it is used here.
+   Every rule is scoped to `.ld-*` so nothing leaks into the app,
+   and the whole scene is TEXT-FREE by design.
+
+   Contents
+   - .ld-screen  full-viewport loader (atmosphere + stage)
+   - .ld-gate    inline loader (stage only, sits in the app shell)
+   - .ld-stage   the converted design: the radar canvas + its artwork
+
+   The radar palette is intentionally self-contained (it is its own
+   dark surface, exactly as in the source design) rather than reusing
+   the dashboard tokens, so the artwork looks identical in both themes.
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   Palette + geometry knobs
+   ------------------------------------------------------------ */
+.ld-screen,
+.ld-gate {
+  /* Source-design palette */
+  --ld-bg: #0b1326;
+  --ld-secondary: #4fdbc8;
+  --ld-secondary-fixed: #71f8e4;
+  --ld-primary: #93ccff;
+  --ld-cyan: #38bdf8;
+  /* Aircraft silhouette — white on the dark full-bleed stage. */
+  --ld-craft: #ffffff;
+
+    /* Responsive size cap. The radar follows its container width and, on
+      full-screen loaders, is also capped by viewport height so its square
+      stays in frame on short screens. Ring sizes remain percentages of the
+      radar box, keeping them concentric with the artwork at every size. */
+  --ld-radar-max: 560px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+html:has(.ld-screen) {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+body:has(.ld-screen) {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ld-screen {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  background-color: var(--ld-bg);
+  overflow: hidden;
+}
+
+/* Inline variant: transparent, no fixed atmosphere, compact. */
+.ld-gate {
+  --ld-radar-max: 300px;
+  min-height: var(
+    --ld-gate-min,
+    calc(100dvh - var(--header-h, 68px) - var(--space-8, 2rem))
+  );
+}
+
+/* The inline loader also renders inside the light dashboard, where a
+   white aircraft body would disappear. Swap it for the deep navy
+   silhouette; the bright teal outline and plume still read. */
+html[data-theme='light'] .ld-gate {
+  --ld-craft: #16233d;
+}
+
+/* ------------------------------------------------------------
+   Atmosphere (full-screen only): radar grid + two soft glows
+   ------------------------------------------------------------ */
+.ld-atmos {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ld-atmos__grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.4;
+  background-image: radial-gradient(
+    rgba(147, 204, 255, 0.12) 1px,
+    transparent 0
+  );
+  background-size: 28px 28px;
+}
+
+.ld-atmos__glow,
+.ld-atmos__halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: var(--radius-full, 9999px);
+  transform: translate(-50%, -50%);
+}
+
+.ld-atmos__glow {
+  width: min(100%, 720px);
+  height: min(100%, 720px);
+  background-image: linear-gradient(
+    to top right,
+    rgba(8, 47, 73, 0.4),
+    rgba(22, 78, 99, 0.15) 50%,
+    transparent
+  );
+  filter: blur(64px);
+}
+
+.ld-atmos__halo {
+  width: min(80%, 460px);
+  height: min(80%, 460px);
+  background-color: rgba(79, 219, 200, 0.1);
+  filter: blur(100px);
+}
+
+/* ------------------------------------------------------------
+   Stage
+   ------------------------------------------------------------ */
+.ld-stage {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  padding-inline: var(--space-4, 1rem);
+}
+
+/* ------------------------------------------------------------
+   Radar canvas
+   ------------------------------------------------------------ */
+.ld-radar {
+  position: relative;
+  width: 100%;
+  max-width: var(--ld-radar-max);
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ld-screen .ld-radar {
+  max-width: min(var(--ld-radar-max), calc(100dvh - 2rem));
+}
+
+/* --- Concentric range rings + crosshair coordinate lines --- */
+.ld-radar__rings {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+.ld-radar__ring,
+.ld-radar__cross {
+  position: absolute;
+  display: block;
+}
+
+.ld-radar__ring {
+  border-radius: var(--radius-full, 9999px);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translateZ(0);
+}
+/* 480 / 390 / 280 / 170 px against the 560px square */
+.ld-radar__ring--1 {
+  width: 85.714%;
+  height: 85.714%;
+  border: 1px solid rgba(147, 204, 255, 0.2);
+}
+.ld-radar__ring--2 {
+  width: 69.643%;
+  height: 69.643%;
+  border: 1px solid rgba(79, 219, 200, 0.3);
+}
+.ld-radar__ring--3 {
+  width: 50%;
+  height: 50%;
+  border: 1px dashed rgba(147, 204, 255, 0.3);
+}
+.ld-radar__ring--4 {
+  width: 30.357%;
+  height: 30.357%;
+  border: 1px dashed rgba(79, 219, 200, 0.4);
+}
+
+/* 480px axes and 440px diagonals */
+.ld-radar__cross--h {
+  width: 85.714%;
+  height: 1px;
+  background-image: linear-gradient(
+    to right,
+    transparent,
+    rgba(34, 211, 238, 0.4) 50%,
+    transparent
+  );
+}
+.ld-radar__cross--v {
+  width: 1px;
+  height: 85.714%;
+  background-image: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(34, 211, 238, 0.4) 50%,
+    transparent
+  );
+}
+.ld-radar__cross--d1 {
+  width: 78.571%;
+  height: 1px;
+  transform: rotate(45deg);
+  background-image: linear-gradient(
+    to right,
+    transparent,
+    rgba(56, 189, 248, 0.25) 50%,
+    transparent
+  );
+}
+.ld-radar__cross--d2 {
+  width: 78.571%;
+  height: 1px;
+  transform: rotate(-45deg);
+  background-image: linear-gradient(
+    to right,
+    transparent,
+    rgba(45, 212, 191, 0.25) 50%,
+    transparent
+  );
+}
+
+/* --- Radar sweep: conic beam, brightest at its leading edge --- */
+.ld-radar__sweep {
+  position: absolute;
+  z-index: 10;
+  width: 69.643%;
+  height: 69.643%;
+  border-radius: var(--radius-full, 9999px);
+  pointer-events: none;
+  /* border-radius clips the conic gradient to the sweep circle. */
+  background-image: conic-gradient(
+    from 0deg at 50% 50%,
+    rgba(113, 248, 228, 0.45) 0deg,
+    rgba(56, 189, 248, 0.28) 25deg,
+    rgba(0, 155, 209, 0.1) 60deg,
+    transparent 90deg,
+    transparent 360deg
+  );
+  animation: ld-spin 4s linear infinite;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+/* --- Centre sonar beacon waves (96px against the 560px square) --- */
+.ld-radar__sonar {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.ld-radar__wave {
+  position: absolute;
+  display: block;
+  width: 17.143%;
+  height: 17.143%;
+  border-radius: var(--radius-full, 9999px);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translateZ(0) scale(0.65);
+  animation: ld-sonar 3.6s cubic-bezier(0.1, 0.45, 0.25, 1) infinite;
+  will-change: transform, opacity;
+}
+.ld-radar__wave--1 {
+  border: 1px solid rgba(34, 211, 238, 0.5);
+  background-color: rgba(79, 219, 200, 0.1);
+}
+.ld-radar__wave--2 {
+  border: 1px solid rgba(113, 248, 228, 0.4);
+  background-color: rgba(147, 204, 255, 0.1);
+  animation-delay: 1.2s;
+}
+.ld-radar__wave--3 {
+  border: 1px solid rgba(125, 208, 255, 0.3);
+  animation-delay: 2.4s;
+}
+
+/* --- Ambient floating sparkle nodes --- */
+.ld-radar__sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ld-sparkle {
+  position: absolute;
+  display: block;
+  border-radius: var(--radius-full, 9999px);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translateZ(0);
+}
+.ld-sparkle--1 {
+  top: 20%;
+  left: 24%;
+  width: 6px;
+  height: 6px;
+  background-color: var(--ld-secondary-fixed);
+  box-shadow: 0 0 8px #71f8e4;
+  animation: ld-drift-a 4.5s ease-in-out infinite;
+}
+.ld-sparkle--2 {
+  top: 68%;
+  right: 22%;
+  width: 4px;
+  height: 4px;
+  background-color: #cce5ff;
+  box-shadow: 0 0 6px #93ccff;
+  animation: ld-drift-b 5.8s ease-in-out 1.2s infinite;
+}
+.ld-sparkle--3 {
+  bottom: 22%;
+  left: 28%;
+  width: 6px;
+  height: 6px;
+  background-color: var(--ld-secondary);
+  box-shadow: 0 0 8px #4fdbc8;
+  animation: ld-drift-a 5.1s ease-in-out 2.5s infinite;
+}
+.ld-sparkle--4 {
+  top: 35%;
+  right: 16%;
+  width: 4px;
+  height: 4px;
+  background-color: var(--ld-primary);
+  box-shadow: 0 0 6px #93ccff;
+  animation: ld-drift-b 5.8s ease-in-out 1.2s infinite;
+}
+
+/* ------------------------------------------------------------
+   Precision SVG: calibration, orbital shells, track, beacons, jet
+   ------------------------------------------------------------ */
+.ld-art {
+  position: relative;
+  z-index: 20;
+  display: block;
+  /* Fills the radar box and is only capped at 540px, exactly like the
+     source design (w-full h-full max-w-[540px]). Pinning it to a fixed
+     96.43% made the artwork ~3.6% smaller than the ring container below
+     560px, so the artwork's own circles drifted out of concentricity
+     with the CSS range rings. Filling keeps both circle systems
+     concentric at every breakpoint. */
+  width: 100%;
+  height: 100%;
+  max-width: 540px;
+  max-height: 540px;
+  overflow: visible;
+}
+
+/* Rotation and the centre-station pulse are expressed around the
+   270,270 origin of the viewBox. */
+.ld-art__spin,
+.ld-art__core {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+.ld-art__spin--slow {
+  animation: ld-spin 48s linear infinite;
+}
+.ld-art__spin--mid {
+  animation: ld-spin 32s linear infinite reverse;
+}
+.ld-art__spin--fast {
+  animation: ld-spin 12s linear infinite;
+}
+
+.ld-art__core {
+  animation: ld-core 2.4s ease-in-out infinite;
+}
+
+/* Beacon ping rings: growing, fading radar returns. `r` and
+   `stroke-width` are animatable geometry properties in every current
+   engine, which keeps the ring thin as it grows. */
+.ld-art__ping {
+  animation: ld-ping 2.8s cubic-bezier(0.1, 0.3, 0.7, 1) infinite;
+}
+
+/* Centre station heartbeat. */
+.ld-art__core-pulse {
+  animation: ld-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Dashed "contrail" flowing along the flight track. The dash offset
+   travels exactly one circumference (2 * PI * 195 ≈ 1225), so the
+   loop is seamless. */
+.ld-art__contrail {
+  stroke-dasharray: 24 16;
+  stroke-dashoffset: 0;
+  animation: ld-contrail 12s linear infinite;
+}
+
+/* Jet */
+.ld-art__craft {
+  fill: var(--ld-craft);
+}
+
+/* ------------------------------------------------------------
+   Keyframes (verbatim timings from the source design)
+   ------------------------------------------------------------ */
+@keyframes ld-sonar {
+  0% {
+    transform: scale(0.65);
+    opacity: 0.9;
+  }
+  70% {
+    opacity: 0.25;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@keyframes ld-contrail {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -1225;
+  }
+}
+
+@keyframes ld-drift-a {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateY(-7px) scale(1.3);
+    opacity: 0.9;
+  }
+}
+
+@keyframes ld-drift-b {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(0.9);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translate(5px, -5px) scale(1.4);
+    opacity: 0.85;
+  }
+}
+
+/* Generic spin; duration/direction set per element. */
+@keyframes ld-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ld-ping {
+  0% {
+    r: 5px;
+    opacity: 0.95;
+    stroke-width: 2px;
+  }
+  70% {
+    r: 18px;
+    opacity: 0.35;
+    stroke-width: 1px;
+  }
+  100% {
+    r: 26px;
+    opacity: 0;
+    stroke-width: 0.5px;
+  }
+}
+
+@keyframes ld-core {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+
+@keyframes ld-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* ------------------------------------------------------------
+   Responsive
+   ------------------------------------------------------------ */
+/* bp-keep: 480/481 1px-hole seam (merging shifts integer-480 output) */
+@media (max-width: 480px) {
+  .ld-screen {
+    --ld-radar-max: 420px;
+  }
+  .ld-gate {
+    --ld-radar-max: 240px;
+  }
+}
+
+/* ------------------------------------------------------------
+   Reduced motion
+
+   Mirrors the source design's override, but scoped to the loaders
+   instead of a global `*` reset — the application must keep its own
+   motion. Every animation lands on its final keyframe, which is a
+   sensible resting composition for each layer.
+   ------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .ld-screen *,
+  .ld-gate * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,16 @@
+[
+  { "id": "international-formatted", "phone": "+1 (202) 555-0123", "expected": "+12025550123" },
+  { "id": "national-eg-with-dial-prefix", "phone": "0100 123 4567", "countryCode": "+20", "expected": "+201001234567" },
+  { "id": "national-eg-without-trunk-zero", "phone": "1001234567", "countryCode": "20", "expected": "+201001234567" },
+  { "id": "already-international-with-context", "phone": "+44 (0)20-7946-0018", "countryCode": "20", "expected": "+4402079460018" },
+  { "id": "digits-already-include-country-code-no-context", "phone": "201001234567", "expected": "+201001234567" },
+  { "id": "formatting-only-removal", "phone": "(202) 555-0123", "expected": "+2025550123" },
+  { "id": "one-leading-zero-removed-with-context", "phone": "001234567", "countryCode": "20", "expected": "+2001234567" },
+  { "id": "empty-phone", "phone": "", "expected": "" },
+  { "id": "non-string-phone", "phone": null, "expected": "" },
+  { "id": "unknown-iso-code-does-not-resolve-country", "phone": "1234567890", "countryCode": "EG", "expected": "+1234567890" },
+  { "id": "unknown-numeric-dial-prefix-is-used-literally", "phone": "12345", "countryCode": "+999", "expected": "+99912345" },
+  { "id": "too-short-is-formatted-not-validated", "phone": "123", "expected": "+123" },
+  { "id": "too-long-is-formatted-not-validated", "phone": "12345678901234567890", "expected": "+12345678901234567890" },
+  { "id": "malformed-text-keeps-available-digits", "phone": "abc-12x3", "expected": "+123" }
+]

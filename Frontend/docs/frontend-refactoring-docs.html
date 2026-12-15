@@ -1,0 +1,2413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AVENTRA Frontend Refactoring Guide</title>
+<style>
+  :root{
+    --paper:#f7f3ea;
+    --paper-2:#fffdf7;
+    --ink:#1d1b18;
+    --muted:#6b6459;
+    --line:#e2dbcc;
+    --line-strong:#cfc5b2;
+    --accent:#4f46e5;
+    --accent-soft:#eceafd;
+    --accent-ink:#312e81;
+    --ok:#0f766e;
+    --ok-soft:#e3f4f0;
+    --warn:#b45309;
+    --warn-soft:#fdf1dc;
+    --bad:#b91c1c;
+    --bad-soft:#fbe7e7;
+    --code-bg:#211f1b;
+    --code-ink:#f5efe2;
+    --radius:14px;
+    --shadow:0 1px 0 rgba(29,27,24,.05), 0 18px 40px -28px rgba(29,27,24,.35);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #fff9ec 0%, transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, #f0edff 0%, transparent 55%),
+      var(--paper);
+    color:var(--ink);
+    font:16px/1.65 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code,kbd,pre,.mono{font-family:"Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono",monospace}
+  code{font-size:.88em;background:#efe9dc;border:1px solid var(--line);border-radius:5px;padding:.08em .35em}
+  pre code{background:none;border:0;padding:0;font-size:inherit}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px 96px}
+
+  /* ---------- hero ---------- */
+  .hero{padding:56px 0 28px;border-bottom:1px solid var(--line)}
+  .kicker{
+    display:inline-flex;align-items:center;gap:8px;
+    font:600 11px/1 "Cascadia Code",Consolas,monospace;
+    letter-spacing:.18em;text-transform:uppercase;color:var(--accent);
+    background:var(--accent-soft);border:1px solid #d9d5fb;
+    padding:8px 12px;border-radius:999px;
+  }
+  .kicker .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+  h1{
+    font-size:clamp(34px,5.2vw,58px);
+    line-height:1.04;letter-spacing:-.02em;margin:20px 0 14px;font-weight:700;
+  }
+  h1 em{font-style:normal;color:var(--accent)}
+  .lede{font-size:clamp(17px,2.1vw,20px);color:#3f3a32;max-width:74ch;margin:0 0 22px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .chip{
+    font:600 12px/1.4 "Cascadia Code",Consolas,monospace;
+    background:var(--paper-2);border:1px solid var(--line);
+    padding:7px 11px;border-radius:999px;color:#4b453b;
+  }
+  .chip b{color:var(--ink)}
+  .chip.bad{background:var(--bad-soft);border-color:#f3c7c7;color:var(--bad)}
+  .chip.ok{background:var(--ok-soft);border-color:#bfe4dc;color:var(--ok)}
+  .chip.warn{background:var(--warn-soft);border-color:#f1d6a8;color:var(--warn)}
+
+  /* ---------- toc ---------- */
+  .toc{
+    margin:32px 0 8px;background:var(--paper-2);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 24px;
+  }
+  .toc h2{margin:0 0 12px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-family:"Cascadia Code",Consolas,monospace}
+  .toc ol{margin:0;padding-left:20px;columns:2;column-gap:40px}
+  .toc li{margin:6px 0;break-inside:avoid}
+  .toc a{color:var(--ink)}
+  .toc a:hover{color:var(--accent)}
+
+  /* ---------- sections ---------- */
+  section{margin:56px 0 0;scroll-margin-top:20px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--line-strong);padding-bottom:10px;margin-bottom:22px}
+  .sec-num{
+    font:700 13px/1 "Cascadia Code",Consolas,monospace;color:var(--accent);
+    background:var(--accent-soft);border:1px solid #d9d5fb;border-radius:8px;padding:7px 9px;
+  }
+  h2{font-size:clamp(23px,3vw,31px);line-height:1.15;margin:0;letter-spacing:-.01em}
+  h3{font-size:20px;margin:30px 0 10px;letter-spacing:-.01em}
+  h4{font-size:16px;margin:22px 0 8px;font-family:"Cascadia Code",Consolas,monospace;letter-spacing:.02em}
+  p{margin:0 0 14px}
+  ul,ol{margin:0 0 16px;padding-left:24px}
+  li{margin:5px 0}
+  .muted{color:var(--muted)}
+  .small{font-size:14px}
+  .lead-in{font-size:17px;color:#3f3a32}
+
+  /* ---------- callouts ---------- */
+  .note,.warnbox,.okbox,.badbox{
+    border:1px solid var(--line);border-left:4px solid var(--accent);
+    background:var(--paper-2);border-radius:10px;padding:16px 18px;margin:18px 0;
+  }
+  .note{border-left-color:var(--accent);background:#f6f5ff}
+  .warnbox{border-left-color:var(--warn);background:var(--warn-soft)}
+  .okbox{border-left-color:var(--ok);background:var(--ok-soft)}
+  .badbox{border-left-color:var(--bad);background:var(--bad-soft)}
+  .note b,.warnbox b,.okbox b,.badbox b{display:block;font:700 11px/1.4 "Cascadia Code",Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+  .note b{color:var(--accent-ink)}
+  .warnbox b{color:var(--warn)}
+  .okbox b{color:var(--ok)}
+  .badbox b{color:var(--bad)}
+  .note p:last-child,.warnbox p:last-child,.okbox p:last-child,.badbox p:last-child{margin-bottom:0}
+
+  /* ---------- tables ---------- */
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--paper-2);box-shadow:var(--shadow);margin:18px 0}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{
+    font:700 11px/1.4 "Cascadia Code",Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);background:#f2ecdf;white-space:nowrap;
+  }
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:#fbf7ee}
+  td code{white-space:nowrap}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+
+  /* ---------- task cards ---------- */
+  .task{
+    position:relative;background:var(--paper-2);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);margin:22px 0;overflow:hidden;
+  }
+  .task::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--accent)}
+  .task.p1::before{background:var(--bad)}
+  .task.p2::before{background:var(--warn)}
+  .task.p3::before{background:var(--ok)}
+  .task-head{padding:18px 22px 14px 26px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fffdf7,#fbf7ee)}
+  .task-id{font:700 12px/1 "Cascadia Code",Consolas,monospace;letter-spacing:.1em;color:var(--accent)}
+  .task-title{font-size:21px;font-weight:700;margin:6px 0 10px;letter-spacing:-.01em}
+  .task-meta{display:flex;flex-wrap:wrap;gap:6px}
+  .badge{
+    font:600 11px/1.4 "Cascadia Code",Consolas,monospace;padding:4px 8px;border-radius:6px;
+    border:1px solid var(--line-strong);background:#f4eee1;color:#4b453b;
+  }
+  .badge.pri-1{background:var(--bad-soft);border-color:#f0c2c2;color:var(--bad)}
+  .badge.pri-2{background:var(--warn-soft);border-color:#eed3a2;color:var(--warn)}
+  .badge.pri-3{background:var(--ok-soft);border-color:#bde0d8;color:var(--ok)}
+  .badge.ms{background:var(--accent-soft);border-color:#d5d1fb;color:var(--accent-ink)}
+  .badge.done{background:var(--ok-soft);border-color:#bde0d8;color:var(--ok)}
+  .task-body{padding:18px 22px 22px 26px}
+  .task-body h5{
+    margin:18px 0 7px;font:700 11px/1.4 "Cascadia Code",Consolas,monospace;
+    letter-spacing:.13em;text-transform:uppercase;color:var(--muted);
+  }
+  .task-body h5:first-child{margin-top:0}
+  .task-body ul,.task-body ol{margin-bottom:6px}
+  .files{list-style:none;padding:0;margin:0 0 8px}
+  .files li{
+    font:13px/1.5 "Cascadia Code",Consolas,monospace;background:#f4eee1;
+    border:1px solid var(--line);border-radius:6px;padding:6px 9px;margin:4px 0;color:#3f3a32;
+    overflow-wrap:anywhere;
+  }
+  .prompt-wrap{position:relative;margin-top:8px}
+  pre{
+    margin:0;background:var(--code-bg);color:var(--code-ink);border-radius:10px;
+    padding:16px 18px;overflow-x:auto;font-size:13px;line-height:1.6;
+    border:1px solid #000;white-space:pre-wrap;word-break:break-word;
+  }
+  .copy{
+    position:absolute;top:8px;right:8px;z-index:2;
+    font:600 11px/1 "Cascadia Code",Consolas,monospace;letter-spacing:.05em;
+    background:#3a3730;color:#f5efe2;border:1px solid #555047;border-radius:6px;
+    padding:6px 9px;cursor:pointer;
+  }
+  .copy:hover{background:var(--accent);border-color:var(--accent)}
+  .copy.done{background:var(--ok);border-color:var(--ok)}
+
+  /* ---------- misc ---------- */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:760px){
+    .grid-2{grid-template-columns:1fr}
+    .toc ol{columns:1}
+    .wrap{padding:0 16px 72px}
+  }
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+  .stat{background:var(--paper-2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .stat .k{font:700 24px/1.1 "Cascadia Code",Consolas,monospace;color:var(--accent);display:block}
+  .stat .l{font-size:12.5px;color:var(--muted);display:block;margin-top:5px}
+  .flow{
+    display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;
+    font:12.5px/1.4 "Cascadia Code",Consolas,monospace;
+  }
+  .flow span{background:var(--paper-2);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+  .flow .arrow{background:none;border:0;color:var(--muted);padding:0 2px}
+  hr{border:0;border-top:1px solid var(--line);margin:34px 0}
+  footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--line-strong);color:var(--muted);font-size:14px}
+  .checklist{list-style:none;padding-left:0}
+  .checklist li{padding-left:28px;position:relative}
+  .checklist li::before{content:"\2713";position:absolute;left:0;top:0;color:var(--ok);font-weight:700}
+  .toplink{font:600 11px/1 "Cascadia Code",Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  @media print{
+    body{background:#fff}
+    .toc,.copy{display:none}
+    .task,.table-wrap{box-shadow:none;break-inside:avoid}
+    pre{background:#f4f4f4;color:#111;border-color:#ccc}
+    a{color:#111}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="kicker"><span class="dot"></span>Frontend Handbook &middot; Refactoring Program</span>
+    <h1>AVENTRA <em>Frontend</em><br>Refactoring Guide</h1>
+    <p class="lede">
+      A working map of the frontend as it actually is today, the target architecture it should reach,
+      and thirty copy-paste task briefs an agent can execute one at a time without breaking the app.
+      Every claim below was verified against the repository, not inferred from the README.
+    </p>
+    <div class="chips">
+      <span class="chip">React <b>19.3.1</b></span>
+      <span class="chip">Vite <b>8.3.6</b></span>
+      <span class="chip">Source files <b>591</b></span>
+      <span class="chip">Tasks <b>30</b></span>
+      <span class="chip bad">Build <b>failing</b></span>
+      <span class="chip bad">Lint <b>false pass</b></span>
+      <span class="chip warn">Types <b>unconfigured</b></span>
+      <span class="chip warn">Tests <b>no runner</b></span>
+      <span class="chip ok">i18n <b>en + ar</b></span>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="Table of contents">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#how-to-use">How to use this document</a></li>
+      <li><a href="#executive-summary">Executive summary</a></li>
+      <li><a href="#baseline">Verified baseline</a></li>
+      <li><a href="#target">Target architecture</a></li>
+      <li><a href="#task-index">Milestones &amp; task index</a></li>
+      <li><a href="#tasks">Task briefs (30)</a></li>
+      <li><a href="#guardrails">Guardrails &amp; definition of done</a></li>
+      <li><a href="#risks">Risks &amp; open decisions</a></li>
+      <li><a href="#commands">Verification cheat sheet</a></li>
+      <li><a href="#appendix">Appendix: hotspots &amp; inventory</a></li>
+    </ol>
+  </nav>
+
+  <!-- ============================================================ -->
+  <section id="how-to-use">
+    <div class="sec-head"><span class="sec-num">01</span><h2>How to use this document</h2></div>
+    <p class="lead-in">
+      This is an execution document, not a manifesto. Start at the top, finish a task completely,
+      then move to the next one. Do not batch unrelated tasks into a single change.
+    </p>
+    <ol>
+      <li><b>Read the baseline first.</b> Sections 2 and 3 explain why the order below is not negotiable: the repository cannot currently build, lint TypeScript, or run its own tests.</li>
+      <li><b>Work one task at a time.</b> Each task has a scope, a file list, acceptance criteria, and an agent prompt. Copy the prompt into your coding agent and let it work against the repository as it exists at that moment.</li>
+      <li><b>Prove every task with a command.</b> The verification column in the task index tells you which check must pass. A task is not done because the code “looks right”.</li>
+      <li><b>Keep changes reversible.</b> Prefer small commits with the task ID in the message, for example <code>CFG-01: add tsconfig and path aliases</code>. Never mix a dependency bump with a refactor.</li>
+      <li><b>Respect the completed work markers.</b> Some architecture work is already finished (CRUD factory, persistence middleware, delta sync, booking split). Do not rewrite it; build on it.</li>
+    </ol>
+    <div class="note">
+      <b>Agent etiquette</b>
+      <p>Every prompt begins with a mandate to read the relevant files before editing, to preserve existing behaviour, and to report the exact commands it ran. If a prompt conflicts with what you find in the repository, stop and update this document rather than forcing the change.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="executive-summary">
+    <div class="sec-head"><span class="sec-num">02</span><h2>Executive summary</h2></div>
+    <p class="lead-in">
+      The frontend is a large, feature-rich React application whose runtime architecture is ahead of its
+      tooling. The product code shows deliberate earlier refactors; the build, type, lint, and test
+      infrastructure never caught up.
+    </p>
+    <div class="grid-2">
+      <div class="okbox">
+        <b>What is already strong</b>
+        <ul>
+          <li>A shared CRUD slice factory (ARCH-002) with behavioural parity coverage.</li>
+          <li>Declarative persistence middleware (ARCH-003) and pure-slice boot hydration (ARCH-004).</li>
+          <li>Delta sync (ARCH-006) and multi-tab refresh with delta default (FRONTEND-005).</li>
+          <li>Booking feature split (FRONTEND-001) and validation split with golden parity (FRONTEND-004).</li>
+          <li>Bilingual i18n with lazy-loaded dictionaries and 4,192 English keys.</li>
+          <li>45 routed screens and 379 existing test cases waiting for a runner.</li>
+        </ul>
+      </div>
+      <div class="badbox">
+        <b>What blocks progress</b>
+        <ul>
+          <li><code>npm run build</code> now resolves the entrypoint (CFG-02) and all runtime imports (CFG-03) but fails on invalid UTF-8 in <code>src/shared/i18n/ar/dashboard.ts</code>.</li>
+          <li><code>npm run lint</code> passes by ignoring every <code>.ts</code> and <code>.tsx</code> file.</li>
+          <li><code>tsconfig.json</code> now exists (CFG-01), but Vite has no aliases for the 1,959 <code>@/</code> imports and 18 <code>@shared/</code> imports.</li>
+          <li>All 13 bare imports are now declared (CFG-03/CFG-04); only <code>@types/qrcode</code> remains a type-only gap.</li>
+          <li>The test runner now executes with aliases configured (CFG-05); 16 of 65 files still fail on code/test issues, not module resolution.</li>
+          <li>No CI and no environment contract for the six <code>VITE_*</code> variables in use.</li>
+        </ul>
+      </div>
+    </div>
+    <p>
+      The correct first move is not a refactor. It is <b>BASE-01</b>: make install, build, lint, typecheck,
+      and test honest. Only then does it make sense to split <code>cloudSync.ts</code>, decompose
+      <code>store.ts</code>, deduplicate components, or touch the three CSS monoliths.
+    </p>
+    <div class="warnbox">
+      <b>Do not start with UI work</b>
+      <p>Any UI change made before the toolchain is restored cannot be type-checked, linted, tested, or even bundled. You would be editing blind. Restore the feedback loop first.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="baseline">
+    <div class="sec-head"><span class="sec-num">03</span><h2>Verified baseline</h2></div>
+    <p class="lead-in">Measured from the repository on the date of this document. Counts are approximate where generated files change frequently, but the structural facts are stable.</p>
+    <div class="note">
+      <b>Latest verification &middot; 2026-11-08 (re-run)</b>
+      <p>Node <code>v24.18.0</code>, npm <code>11.16.0</code>. <code>npm run build</code> exits 1 on UTF-8, <code>npm run lint</code> exits 0 as a false pass, <code>npm run typecheck</code> exits 2 with 20 errors, and <code>npm test</code> exits 1 after running 65 files (16 failed, 49 passed) and 433 tests (28 failed, 405 passed). The re-run scanned 511 TypeScript/JavaScript files with 0 parse errors and confirmed the hotspot counts. CFG-01 is complete: <code>tsconfig.json</code> now exists; its initial TypeScript 5.9.3 check reported 288 errors before the dependency install. CFG-02 is complete: the entrypoint now targets <code>/src/app/main.tsx</code>. CFG-03 is complete: seven runtime packages are declared. CFG-04 is complete: dev tooling and all eight scripts are declared; TypeScript 5.9.3 is pinned because 7.0.2 rejects <code>baseUrl</code>. CFG-05 is complete: <code>vite.config.js</code> now provides absolute <code>@/</code> and <code>@shared/</code> aliases plus the jsdom/jest-dom Vitest block. The build advances to 910 modules before stopping on invalid UTF-8 in <code>src/shared/i18n/ar/dashboard.ts</code>; no alias-resolution failures remain. The pre-fix command snapshot and corrected CSS paths are in <code>docs/baseline-report.md</code>; the CFG-02..05 outcomes above supersede its build and test results.</p>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat"><span class="k">591</span><span class="l">source files</span></div>
+      <div class="stat"><span class="k">266</span><span class="l">TSX components &amp; pages</span></div>
+      <div class="stat"><span class="k">245</span><span class="l">TS modules</span></div>
+      <div class="stat"><span class="k">70</span><span class="l">CSS files</span></div>
+      <div class="stat"><span class="k">30</span><span class="l">feature directories</span></div>
+      <div class="stat"><span class="k">22</span><span class="l">Redux slices</span></div>
+      <div class="stat"><span class="k">45</span><span class="l">route entries</span></div>
+      <div class="stat"><span class="k">65</span><span class="l">test files</span></div>
+      <div class="stat"><span class="k">379</span><span class="l">test cases</span></div>
+      <div class="stat"><span class="k">4,192</span><span class="l">English i18n keys</span></div>
+    </div>
+
+    <h3>Toolchain truth table</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Command</th><th>Current result</th><th>Reason / evidence</th></tr></thead>
+        <tbody>
+          <tr><td><code>npm run build</code></td><td><span class="chip bad">FAIL &middot; exit 1</span></td><td>Entrypoint, runtime imports, and aliases are configured (CFG-02/03/05). Vite transforms 910 modules, then stops on <code>[UNLOADABLE_DEPENDENCY] Could not load src/shared/i18n/ar/dashboard.ts</code>: invalid UTF-8 at byte offset 14,163. No alias errors remain.</td></tr>
+          <tr><td><code>npm run lint</code></td><td><span class="chip warn">FALSE PASS &middot; exit 0</span></td><td>The flat config matches only <code>**/*.{js,jsx}</code>; there are zero <code>.js</code>/<code>.jsx</code> files under <code>src/</code>, so no application source is examined.</td></tr>
+          <tr><td><code>npm test</code></td><td><span class="chip bad">FAIL &middot; exit 1</span></td><td>CFG-04 added Vitest; CFG-05 added aliases, jsdom, and the jest-dom setup. It executes 65 files: 16 failed, 49 passed; 433 tests ran: 28 failed, 405 passed. Aliases resolve; remaining failures are code/test issues such as URL scheme handling and parity assertions.</td></tr>
+          <tr><td><code>npm run typecheck</code></td><td><span class="chip bad">FAIL &middot; exit 2</span></td><td>CFG-04 declared TypeScript 5.9.3 and the script. It executes and reports 20 errors. Version 7.0.2 is avoided because it rejects <code>baseUrl</code> (TS5102); CFG-07 owns the error baseline.</td></tr>
+          <tr><td><code>npm install</code></td><td><span class="chip ok">COMPLETE &middot; exit 0</span></td><td>CFG-03 added the seven runtime packages; CFG-04 added the test/type tooling. Final install audited 314 packages and reported 10 vulnerabilities (9 moderate, 1 high).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>The dependency gap</h3>
+    <p>
+      <code>package.json</code> declares 29 packages: nine runtime (React, ReactDOM, and the seven added by CFG-03)
+      plus twenty dev. All 13 bare imports under <code>src/</code> are now declared, and the build advances to 910
+      modules before stopping on invalid UTF-8. <code>@types/qrcode</code> remains the only identified type-only gap;
+      <code>@testing-library/dom</code> is installed transitively as a peer.
+    </p>
+    <div class="grid-2">
+      <div>
+        <h4>Declared by CFG-03 (runtime)</h4>
+        <ul class="files">
+          <li>@reduxjs/toolkit <span class="muted">^2.14.0</span></li>
+          <li>react-redux <span class="muted">^9.3.1</span></li>
+          <li>react-router-dom <span class="muted">^7.18.5</span></li>
+          <li>recharts <span class="muted">^3.10.1</span></li>
+          <li>qrcode <span class="muted">^1.5.4</span></li>
+          <li>xlsx <span class="muted">^0.18.5, dynamic import</span></li>
+          <li>lodash.debounce <span class="muted">^4.0.8</span></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Declared by CFG-04 (test/tooling)</h4>
+        <ul class="files">
+          <li>typescript <span class="muted">^5.9.3</span></li>
+          <li>vitest <span class="muted">^5.1.0</span>, jsdom <span class="muted">^31.0.0</span></li>
+          <li>happy-dom <span class="muted">^21.0.4</span> <span class="muted">(test environment)</span></li>
+          <li>@testing-library/react, /user-event, /jest-dom</li>
+          <li>@types/node, @types/lodash.debounce</li>
+          <li>@typescript-eslint/parser, /eslint-plugin</li>
+        </ul>
+      </div>
+    </div>
+    <p class="small muted"><b>Zod correction:</b> <code>zod</code> has zero imports under <code>src/</code>. It appears only as a transitive entry in <code>package-lock.json</code>, so it is not part of the current runtime gap. UI-02 treats adopting Zod as a deliberate decision.</p>
+
+    <h3>Module resolution</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Pattern</th><th class="num">Occurrences</th><th>Intended target</th><th>Configured today?</th></tr></thead>
+        <tbody>
+          <tr><td><code>@/…</code></td><td class="num">1,959</td><td><code>Frontend/src/…</code></td><td><span class="chip ok">TS + Vite/Vitest</span></td></tr>
+          <tr><td><code>@shared/…</code></td><td class="num">18</td><td><code>Backend/shared/…</code></td><td><span class="chip ok">TS + Vite/Vitest</span></td></tr>
+          <tr><td><code>@testing-library/jest-dom/vitest</code></td><td class="num">1</td><td>test setup</td><td><span class="chip ok">Declared + wired</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="badbox">
+      <b>Cross-package coupling</b>
+      <p>Exactly 18 imports reach into <code>Backend/shared</code>: finance profit logic and validation. This is a deliberate reuse of plain JS. CFG-01 and CFG-05 now resolve the alias in TypeScript, Vite, and Vitest using absolute paths derived from the config file. The remaining risk is governance: the read-only contract must stay documented and enforced.</p>
+    </div>
+
+    <h3>State and persistence architecture</h3>
+    <div class="flow">
+      <span>UI</span><span class="arrow">&rarr;</span>
+      <span>22 slices + 2 RTK Query APIs</span><span class="arrow">&rarr;</span>
+      <span>persistence middleware</span><span class="arrow">&rarr;</span>
+      <span>localStorage</span>
+      <span class="arrow">&rarr;</span>
+      <span>cloudSync</span><span class="arrow">&rarr;</span>
+      <span>17-key cloud payload</span>
+    </div>
+    <ul>
+      <li><b>Store surface:</b> bookings, transfers, cars, providers, excursions, airlines, flights, inquiries, clients, hotels, employees, cities, settings, exchangeRates, savedValues, messages, sync, auth, theme, notifications, emailTemplates, roles &mdash; plus <code>exchangeRatesApi</code> and <code>superAdminApi</code>.</li>
+      <li><b>Cloud payload order:</b> <code>bookings, transfers, cars, providers, excursions, airlines, flights, inquiries, clients, hotels, employees, settings, savedValues, messageTemplates, cities, emailTemplates, roles</code>.</li>
+      <li><b>Reset semantics:</b> <code>clearCloudState()</code> clears 14 slices, intentionally keeping <code>settings</code> and message templates. <code>roles</code> is currently retained; that is an open decision, not a documented invariant.</li>
+      <li><b>Persistence specs:</b> ARCH-003 removed ad-hoc <code>localStorage</code> writes from slices in favour of declarative per-slice persistence metadata.</li>
+      <li><b>Boot:</b> ARCH-004 hydrates pure slices at startup; multi-tab behaviour refreshes from storage and defaults to delta sync (FRONTEND-005).</li>
+    </ul>
+
+    <h3>Largest files (highest refactor value)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>File</th><th class="num">Lines</th><th>Smell</th></tr></thead>
+        <tbody>
+          <tr><td><code>src/shared/components/layout/home.css</code></td><td class="num">2,970</td><td>Single-feature stylesheet larger than most modules. (Earlier path <code>src/features/home/home.css</code> no longer exists.)</td></tr>
+          <tr><td><code>src/features/bookings/components/bookings.css</code></td><td class="num">2,574</td><td>Global-ish selectors, duplicated tokens. (Earlier path <code>src/features/bookings/bookings.css</code> no longer exists.)</td></tr>
+          <tr><td><code>src/features/bookings/pages/bookingsPage.css</code></td><td class="num">1,897</td><td>Overlaps with <code>bookings.css</code>; unclear ownership. (Earlier path <code>src/features/bookings/bookingsPage.css</code> no longer exists.)</td></tr>
+          <tr><td><code>src/features/superadmin/pages/SuperAdminAgenciesPage.tsx</code></td><td class="num">1,187</td><td>Page, table, dialogs, filters and data access in one file.</td></tr>
+          <tr><td><code>src/features/superadmin/pages/SuperAdminAnnouncementsPage.tsx</code></td><td class="num">1,075</td><td>Editor, list, and publishing flow coupled.</td></tr>
+          <tr><td><code>src/features/clients/pages/ClientProfilePage.tsx</code></td><td class="num">1,028</td><td>Profile, bookings, notes, and stats in one component.</td></tr>
+          <tr><td><code>src/shared/store/cloudSync.ts</code></td><td class="num">1,018</td><td>Monolithic sync: fetch, diff, merge, retry, and migration.</td></tr>
+          <tr><td><code>src/features/employees/pages/EmployeeProfilePage.tsx</code></td><td class="num">960</td><td>Parallel structure to the client profile; extraction candidate.</td></tr>
+          <tr><td><code>src/features/superadmin/pages/SuperAdminOverviewPage.tsx</code></td><td class="num">939</td><td>Charts, KPIs, and data shaping in one file.</td></tr>
+          <tr><td><code>src/features/superadmin/pages/SuperAdminCompaniesPage.tsx</code></td><td class="num">921</td><td>Heavy table logic; shares patterns with agencies.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Duplicate components</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Component</th><th>Copies</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td><code>MoreMenu.tsx</code></td><td>inquiries, transfers</td><td>Promote one implementation to shared UI.</td></tr>
+          <tr><td><code>Sparkline.tsx</code></td><td>inquiries, superadmin</td><td>Promote to shared charts with a typed API.</td></tr>
+          <tr><td><code>DateRangeButton.tsx</code></td><td>bookings, inquiries</td><td>Promote and make the range type shared.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Internationalisation</h3>
+    <p>
+      Twenty namespaces with 4,192 English key lines and a mirrored Arabic set. Dictionaries are lazy-loaded by
+      <code>src/shared/i18n/index.ts</code>; <code>main.tsx</code> preloads the active language before rendering.
+      There is no automated key-parity check, so a missing Arabic key silently falls back or renders the key.
+    </p>
+
+    <h3>Security and configuration notes</h3>
+    <ul>
+      <li><code>src/shared/config.ts</code> is the only environment reader: <code>VITE_API_URL</code>, <code>VITE_DELTA_SYNC</code>, <code>VITE_SUPPORT_EMAIL</code>, <code>VITE_SUPPORT_WHATSAPP</code>, <code>VITE_HANDBOOK_URL</code>, <code>VITE_API_DOCS_URL</code>.</li>
+      <li>No <code>.env.example</code> exists, so a new developer cannot know the contract without reading source.</li>
+      <li>Superadmin tenant guard (NET-01) and unavailable-control handling (UI-01) are already in place; preserve them.</li>
+      <li>The stock Vite <code>README.md</code> describes none of the above, which amplifies every onboarding risk.</li>
+    </ul>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="target">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Target architecture</h2></div>
+    <p class="lead-in">The target is not a rewrite. It is the same application with explicit boundaries, a working feedback loop, and size limits that prevent the next monolith.</p>
+
+    <h3>Directory intent</h3>
+    <pre><code>Frontend/
+├─ index.html                 # points at src/app/main.tsx
+├─ tsconfig.json              # strict, bundler resolution, @ and @shared paths
+├─ vite.config.ts             # React plugin, aliases, Vitest config
+├─ eslint.config.js           # TS-aware flat config
+├─ .env.example               # six VITE_* variables, documented
+├─ docs/                      # this guide + ADRs
+└─ src/
+   ├─ app/                    # bootstrap, routes, providers, error boundary
+   ├─ features/               # one folder per product domain
+   │  └─ &lt;feature&gt;/
+   │     ├─ pages/            # route-level screens
+   │     ├─ components/       # feature-local UI
+   │     ├─ model/            # slice, selectors, types, pure helpers
+   │     └─ styles/           # feature-owned CSS
+   ├─ shared/
+   │  ├─ api/                 # RTK Query base + endpoints
+   │  ├─ components/ui/       # primitives (no business logic)
+   │  ├─ components/charts/   # sparkline, shared chart wrappers
+   │  ├─ store/               # registration, persistence, hydration, sync/*
+   │  ├─ i18n/                # namespaces + lazy loaders
+   │  ├─ config/              # typed env contract
+   │  └─ test/                # setup + render helpers
+   └─ types/                  # cross-feature domain types only</code></pre>
+
+    <h3>Dependency direction</h3>
+    <div class="flow">
+      <span>app</span><span class="arrow">&rarr;</span>
+      <span>features</span><span class="arrow">&rarr;</span>
+      <span>shared</span><span class="arrow">&rarr;</span>
+      <span>@shared (Backend, read-only)</span>
+    </div>
+    <ul>
+      <li><b>No upward imports.</b> <code>shared</code> must never import from <code>features</code> or <code>app</code>.</li>
+      <li><b>No sibling feature imports.</b> Two features that need the same code promote it to <code>shared</code>.</li>
+      <li><b>No page-to-page imports.</b> Routing belongs in <code>app</code>; pages receive props or read from the store.</li>
+      <li><b><code>@shared</code> is a contract, not a workspace.</b> Treat <code>Backend/shared</code> as immutable from the frontend; if it must change, change it in the backend with its own tests.</li>
+    </ul>
+
+    <h3>Size budgets</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Artefact</th><th>Soft limit</th><th>Hard limit</th><th>Enforced by</th></tr></thead>
+        <tbody>
+          <tr><td>TSX page/component</td><td>300 lines</td><td>450 lines</td><td>Review + STA tasks</td></tr>
+          <tr><td>Slice module</td><td>250 lines</td><td>400 lines</td><td>Review</td></tr>
+          <tr><td>Sync module</td><td>200 lines</td><td>300 lines</td><td>STA-01/STA-02</td></tr>
+          <tr><td>CSS file</td><td>400 lines</td><td>700 lines</td><td>CSS-01/02</td></tr>
+          <tr><td>Single function</td><td>40 lines</td><td>80 lines</td><td>ESLint complexity rule</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Invariants to preserve</h3>
+    <ul class="checklist">
+      <li>CRUD slice behaviour and parity tests from ARCH-002.</li>
+      <li>Declarative persistence and boot hydration ordering from ARCH-003/004.</li>
+      <li>Redux serializable-state checks (ARCH-005) remain enabled.</li>
+      <li>Delta sync and multi-tab refresh semantics (ARCH-006, FRONTEND-005).</li>
+      <li>Cloud payload keys and order; any change requires a migration note and a sync test.</li>
+      <li>Booking conflict handling (BOOKING-001/002) and superadmin tenant guard (NET-01).</li>
+      <li>Both languages remain complete after every task.</li>
+    </ul>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="task-index">
+    <div class="sec-head"><span class="sec-num">05</span><h2>Milestones &amp; task index</h2></div>
+    <p class="lead-in">Milestones are sequential. A milestone is complete only when every task in it passes its verification column and the full guardrail suite in section 7 is green.</p>
+    <p class="small"><b>Progress:</b> 5 of 30 complete &mdash; <a href="#task-cfg-01">CFG-01</a>, <a href="#task-cfg-02">CFG-02</a>, <a href="#task-cfg-03">CFG-03</a>, <a href="#task-cfg-04">CFG-04</a>, and <a href="#task-cfg-05">CFG-05</a> on 2026-11-08. <a href="#task-base-01">BASE-01</a> has its report deliverable complete; its branch/clean-tree checkpoint is deferred. CFG-02 fixed the entrypoint, CFG-03 declared runtime imports, CFG-04 added tooling/scripts, and CFG-05 wired aliases and Vitest; build remains blocked by UTF-8.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Milestone</th><th>Goal</th><th>Exit criteria</th></tr></thead>
+        <tbody>
+          <tr><td><b>M0 &mdash; Restore</b></td><td>Make the app installable, buildable, and truthful.</td><td><code>npm run build</code> succeeds; TS files are linted.</td></tr>
+          <tr><td><b>M1 &mdash; Guardrails</b></td><td>Types, tests, env contract, CI, and boundary rules.</td><td><code>typecheck</code>, <code>test</code>, <code>lint</code> all green in CI.</td></tr>
+          <tr><td><b>M2 &mdash; Decompose</b></td><td>Split state, sync, and oversized pages without behaviour change.</td><td>Hotspot files under budget; parity tests unchanged.</td></tr>
+          <tr><td><b>M3 &mdash; Polish</b></td><td>Shared UI, CSS ownership, accessibility, documentation.</td><td>No duplicate primitives; CSS split; ADRs written.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Task</th><th>Pri</th><th>Effort</th><th>Milestone</th><th>Verification</th></tr></thead>
+        <tbody>
+          <tr><td>BASE-01</td><td>Establish baseline and rollback safety net <span class="chip warn">REPORT DONE</span></td><td>P1</td><td>S</td><td>M0</td><td>report reviewed; branch checkpoint deferred</td></tr>
+          <tr><td>CFG-01</td><td>Add tsconfig and path aliases <span class="chip ok">DONE</span></td><td>P1</td><td>M</td><td>M0</td><td><code>tsc --noEmit</code> runs</td></tr>
+          <tr><td>CFG-02</td><td>Fix the HTML entrypoint <span class="chip ok">DONE</span></td><td>P1</td><td>S</td><td>M0</td><td>entry resolved; next blocker UTF-8</td></tr>
+          <tr><td>CFG-03</td><td>Declare runtime dependencies <span class="chip ok">DONE</span></td><td>P1</td><td>S</td><td>M0</td><td>all runtime imports declared; next blocker UTF-8</td></tr>
+          <tr><td>CFG-04</td><td>Declare dev dependencies and scripts <span class="chip ok">DONE</span></td><td>P1</td><td>S</td><td>M0</td><td><code>typecheck</code> and <code>test</code> execute</td></tr>
+          <tr><td>CFG-05</td><td>Configure Vite aliases and Vitest <span class="chip ok">DONE</span></td><td>P1</td><td>M</td><td>M0</td><td>aliases resolve; build has no alias errors</td></tr>
+          <tr><td>CFG-06</td><td>Make ESLint TypeScript-aware</td><td>P1</td><td>M</td><td>M1</td><td><code>lint</code> sees TSX</td></tr>
+          <tr><td>CFG-07</td><td>Adopt strict typecheck baseline</td><td>P2</td><td>L</td><td>M1</td><td><code>typecheck</code></td></tr>
+          <tr><td>CFG-08</td><td>Environment contract and <code>.env.example</code></td><td>P2</td><td>S</td><td>M1</td><td>typed config</td></tr>
+          <tr><td>CFG-09</td><td>Add CI pipeline</td><td>P2</td><td>M</td><td>M1</td><td>CI green</td></tr>
+          <tr><td>CFG-10</td><td>Replace stock README</td><td>P3</td><td>S</td><td>M1</td><td>review</td></tr>
+          <tr><td>QUA-01</td><td>Establish test harness and smoke tests</td><td>P1</td><td>M</td><td>M1</td><td><code>test</code></td></tr>
+          <tr><td>QUA-02</td><td>Characterization tests for store and sync</td><td>P2</td><td>L</td><td>M1</td><td><code>test</code></td></tr>
+          <tr><td>QUA-03</td><td>i18n key-parity guard</td><td>P2</td><td>M</td><td>M1</td><td>parity check</td></tr>
+          <tr><td>QUA-04</td><td>Dependency boundary rules</td><td>P2</td><td>M</td><td>M1</td><td><code>lint</code></td></tr>
+          <tr><td>STA-01</td><td>Split <code>cloudSync.ts</code></td><td>P2</td><td>L</td><td>M2</td><td><code>test</code></td></tr>
+          <tr><td>STA-02</td><td>Extract sync registry from payload</td><td>P2</td><td>M</td><td>M2</td><td><code>test</code></td></tr>
+          <tr><td>STA-03</td><td>Decompose <code>store.ts</code></td><td>P2</td><td>M</td><td>M2</td><td><code>test</code></td></tr>
+          <tr><td>STA-04</td><td>Consolidate duplicate components</td><td>P3</td><td>M</td><td>M2</td><td><code>test</code></td></tr>
+          <tr><td>STA-05</td><td>Split oversized pages</td><td>P3</td><td>L</td><td>M2</td><td><code>build</code>, <code>test</code></td></tr>
+          <tr><td>STA-06</td><td>Normalize RTK Query APIs</td><td>P2</td><td>M</td><td>M2</td><td><code>test</code></td></tr>
+          <tr><td>STA-07</td><td>Clarify reset semantics and roles</td><td>P2</td><td>S</td><td>M2</td><td>documented</td></tr>
+          <tr><td>UI-01</td><td>Accessibility pass on primitives</td><td>P3</td><td>M</td><td>M3</td><td>review</td></tr>
+          <tr><td>UI-02</td><td>Standardize form validation</td><td>P2</td><td>L</td><td>M3</td><td><code>test</code></td></tr>
+          <tr><td>UI-03</td><td>Standardize loading/error/empty states</td><td>P3</td><td>M</td><td>M3</td><td>review</td></tr>
+          <tr><td>UI-04</td><td>Audit route splitting and Suspense</td><td>P2</td><td>M</td><td>M3</td><td><code>build</code></td></tr>
+          <tr><td>UI-05</td><td>Design tokens and barrel hygiene</td><td>P3</td><td>M</td><td>M3</td><td>review</td></tr>
+          <tr><td>CSS-01</td><td>Break up the three CSS monoliths</td><td>P2</td><td>L</td><td>M3</td><td><code>build</code></td></tr>
+          <tr><td>CSS-02</td><td>CSS ownership and dead-code cleanup</td><td>P3</td><td>M</td><td>M3</td><td>review</td></tr>
+          <tr><td>DOC-01</td><td>ADRs and final architecture notes</td><td>P3</td><td>M</td><td>M3</td><td>review</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="tasks">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Task briefs</h2></div>
+    <p class="lead-in">Each brief is self-contained: context, files, ordered steps, acceptance criteria, and a prompt you can paste into an agent. Do not merge tasks.</p>
+<article class="task p1" id="task-base-01">
+      <div class="task-head">
+        <div class="task-id">BASE-01</div>
+        <div class="task-title">Establish the baseline and a rollback safety net</div>
+        <div class="task-meta">
+          <span class="badge pri-1">P1 critical</span>
+          <span class="badge">Effort S</span>
+          <span class="badge ms">M0 Restore</span>
+          <span class="badge">No product code changes</span>
+          <span class="badge done">Report completed 2026-11-08</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <div class="okbox">
+          <b>Result</b>
+          <p>Baseline report re-verified and refreshed at <code>docs/baseline-report.md</code>. The report acceptance criteria are met: exact command output, verbatim build error, false-pass lint explanation, missing test runner, dependency gap, and hotspot inventory. The branch/clean-tree checkpoint (step 1 and acceptance item 3) was not satisfied: the checkout is on <code>main</code> with pre-existing uncommitted changes. Treat that as an outstanding repository-hygiene action, not as completed.</p>
+        </div>
+        <h5>Why</h5>
+        <p>The repository is about to undergo thirty changes. Before the first one, capture what “broken” actually looks like so every later task can prove it improved something. This task also prevents the most common failure mode: an agent “fixing” a build by deleting code it did not understand.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li>docs/baseline-report.md <span class="muted">(new)</span></li>
+          <li>package.json <span class="muted">(read only)</span></li>
+          <li>index.html <span class="muted">(read only)</span></li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>Create a branch named <code>refactor/frontend-baseline</code> and confirm the working tree is clean.</li>
+          <li>Run <code>node --version</code>, <code>npm --version</code>, <code>npm run build</code>, <code>npm run lint</code>, and <code>npm test</code>. Capture the exact output and exit codes.</li>
+          <li>Record the declared dependencies from <code>package.json</code> and compare them with the packages imported under <code>src/</code>.</li>
+          <li>Record the line counts of the hotspot files listed in the appendix.</li>
+          <li>Write <code>docs/baseline-report.md</code> with sections: environment, command results, dependency gap, hotspot inventory, and the recommended task order (M0 to M3).</li>
+          <li>Do not modify application source, configuration, or dependencies in this task.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li>The report exists and contains the literal error text for the failing build.</li>
+          <li>The report states that lint is a false pass and why, and that no test runner exists.</li>
+          <li>The working tree contains only the new report.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>You are working in the Frontend folder of the AVENTRA repository. This task is diagnostic only: do NOT change application source, configuration, or dependencies.
+
+1. Read package.json, index.html, vite.config.js, eslint.config.js, and docs/frontend-refactoring-docs.html (if present).
+2. Run these commands from the Frontend folder and capture exact stdout, stderr, and exit codes: node --version, npm --version, npm run build, npm run lint, npm test.
+3. List the declared dependencies and devDependencies. Then search src for bare imports that are neither relative nor declared, and list them with one example file each. Pay special attention to @reduxjs/toolkit, react-redux, react-router-dom, recharts, zod, qrcode, xlsx, and lodash.debounce. Note: zod had zero imports under src/ in the 2026-11-08 baseline; verify rather than assume.
+4. Count lines in: src/shared/components/layout/home.css, src/features/bookings/components/bookings.css, src/features/bookings/pages/bookingsPage.css, src/features/superadmin/pages/SuperAdminAgenciesPage.tsx, src/features/superadmin/pages/SuperAdminAnnouncementsPage.tsx, src/features/clients/pages/ClientProfilePage.tsx, src/features/employees/pages/EmployeeProfilePage.tsx, src/features/superadmin/pages/SuperAdminOverviewPage.tsx, src/features/superadmin/pages/SuperAdminCompaniesPage.tsx, and src/shared/store/cloudSync.ts.
+5. Write docs/baseline-report.md with sections: Environment, Command Results, Dependency Gap, Hotspot Inventory, and Recommended Order. Quote the build error verbatim.
+6. Report the commands you ran and the path of the report. Do not install, delete, or upgrade anything.</pre></div>
+      </div>
+    </article>
+
+    <article class="task p1" id="task-cfg-01">
+      <div class="task-head">
+        <div class="task-id">CFG-01</div>
+        <div class="task-title">Add TypeScript configuration and path aliases</div>
+        <div class="task-meta">
+          <span class="badge pri-1">P1 critical</span>
+          <span class="badge">Effort M</span>
+          <span class="badge ms">M0 Restore</span>
+          <span class="badge done">Completed 2026-11-08</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <div class="okbox">
+          <b>Result</b>
+          <p>Created <code>tsconfig.json</code>, <code>tsconfig.node.json</code>, and <code>src/vite-env.d.ts</code>. With TypeScript 5.9.3, <code>tsc --noEmit</code> reports <b>288 errors</b>: TS2307 (244), TS2347 (24), TS2305 (8), TS2322 (5), TS2339 (3). <code>tsconfig.node.json</code> passes. TypeScript 7.0.2 rejects <code>baseUrl</code> with TS5102; CFG-04 pinned 5.9.3, and CFG-07 owns the remaining error baseline.</p>
+        </div>
+        <h5>Why</h5>
+        <p>The source is TypeScript, but no <code>tsconfig.json</code> existed before this task. Editors guessed, the CLI could not check, and 1,959 <code>@/</code> imports plus 18 <code>@shared/</code> imports had no declared meaning. This task makes the module graph explicit before anything else touches it.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li>tsconfig.json <span class="muted">(created)</span></li>
+          <li>tsconfig.node.json <span class="muted">(created, for Vite config)</span></li>
+          <li>src/vite-env.d.ts <span class="muted">(created)</span></li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>Add a single root <code>tsconfig.json</code> for the app. Use <code>moduleResolution: "bundler"</code>, <code>target: "ES2022"</code>, <code>jsx: "react-jsx"</code>, <code>noEmit: true</code>, <code>allowJs: true</code>, <code>checkJs: false</code>, and <code>isolatedModules: true</code>.</li>
+          <li>Declare <code>paths</code>: <code>@/*</code> to <code>src/*</code> and <code>@shared/*</code> to <code>../Backend/shared/*</code>, with a <code>baseUrl</code> of <code>.</code>.</li>
+          <li>Include <code>src</code> in the app config and <code>vite.config.js</code> in <code>tsconfig.node.json</code>; exclude <code>node_modules</code> and <code>dist</code>.</li>
+          <li>Keep <code>strict</code> off for now. CFG-07 turns it on in controlled steps; enabling it here would bury the team in noise before the first build works.</li>
+          <li>Add <code>vite/client</code> types and a <code>src/vite-env.d.ts</code> if it is missing.</li>
+          <li>Run <code>npx --package typescript@5 tsc --noEmit</code> and record the error count. Plain <code>npx tsc</code> fetches the unrelated <code>tsc@2.0.4</code> package. Do not fix application errors in this task.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li><code>tsc --noEmit</code> starts and reports real type errors, not “cannot find module” for <code>@/</code> or <code>@shared/</code>.</li>
+          <li>An editor resolves <code>@/shared/config</code> and <code>@shared/validation/...</code>.</li>
+          <li>No source file is edited in this task.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>Add TypeScript configuration to the Frontend folder.
+
+Context: the project is React 19 with Vite, sources are .ts/.tsx, and there is currently no tsconfig.json. The code uses the alias @/ for src/ (1,959 imports) and @shared/ for ../Backend/shared/ (18 imports). Vite does not yet define these aliases; only the TypeScript side is in scope here.
+
+1. Create tsconfig.json with: target ES2022, lib DOM + DOM.Iterable + ES2022, module ESNext, moduleResolution bundler, jsx react-jsx, noEmit true, isolatedModules true, allowJs true, checkJs false, resolveJsonModule true, skipLibCheck true, esModuleInterop true, baseUrl ".", and paths mapping "@/*" to "src/*" and "@shared/*" to "../Backend/shared/*". Include src and the Vite config; exclude node_modules and dist. Do NOT enable strict yet.
+2. Add src/vite-env.d.ts with a reference to vite/client if it does not exist.
+3. If Vite config is JavaScript, add tsconfig.node.json for it; otherwise include it in the app config.
+4. Run npx tsc --noEmit and report the total error count plus the five most common error codes. Do not edit application source.
+5. Report: files created, the exact paths mapping, and the error counts.</pre></div>
+      </div>
+    </article>
+
+    <article class="task p1" id="task-cfg-02">
+      <div class="task-head">
+        <div class="task-id">CFG-02</div>
+        <div class="task-title">Fix the HTML entrypoint</div>
+        <div class="task-meta">
+          <span class="badge pri-1">P1 critical</span>
+          <span class="badge">Effort S</span>
+          <span class="badge ms">M0 Restore</span>
+          <span class="badge done">Completed 2026-11-08</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <div class="okbox">
+          <b>Result</b>
+          <p>Changed the single module script from <code>/src/main.jsx</code> to <code>/src/app/main.tsx</code>; title, meta tags, favicon, and <code>#root</code> were preserved. The dev server started and served <code>index.html</code> with HTTP 200, but <code>/src/app/main.tsx</code> returned HTTP 500 because <code>react-redux</code> was undeclared at that point (CFG-03 later added it), so the app did not mount. The build transformed 532 modules and stopped on invalid UTF-8 in <code>src/shared/i18n/ar/dashboard.ts</code> at byte offset 14,163. The entrypoint failure is gone; the remaining mount/build failures belong to later tasks.</p>
+        </div>
+        <h5>Why</h5>
+        <p>Before this task, <code>npm run build</code> failed before it read a single component: <code>index.html</code> requested <code>/src/main.jsx</code>, but the real bootstrap is <code>src/app/main.tsx</code>. This was the single highest-leverage fix in the repository.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li>index.html</li>
+          <li>src/app/main.tsx <span class="muted">(read only)</span></li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>Read <code>index.html</code> and <code>src/app/main.tsx</code>. Confirm <code>main.tsx</code> performs bootstrap: language preload, Redux <code>Provider</code>, theme provider, and error boundary.</li>
+          <li>Change the module script to <code>src="/src/app/main.tsx"</code> with <code>type="module"</code>.</li>
+          <li>Remove or correct any stale references to <code>main.jsx</code>, including comments, preload links, or duplicate scripts.</li>
+          <li>Verify the page title, favicon, and root element remain unchanged.</li>
+          <li>Run <code>npm run dev</code> and load the root route; then run <code>npm run build</code> and record the next failure, if any.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li>The entry error <code>Failed to resolve /src/main.jsx</code> is gone.</li>
+          <li>The dev server mounts the app without a blank root.</li>
+          <li><code>index.html</code> contains exactly one module script, pointing at <code>/src/app/main.tsx</code>.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>Fix the Vite HTML entrypoint in the Frontend folder.
+
+The build currently fails with: Failed to resolve /src/main.jsx from index.html. The real bootstrap is src/app/main.tsx.
+
+1. Read index.html and src/app/main.tsx first. Confirm what main.tsx does and do not change it.
+2. Change the module script in index.html to point at /src/app/main.tsx. Keep type="module".
+3. Remove stale references to main.jsx, duplicate scripts, or outdated preload hints. Preserve title, meta tags, favicon, and the root element id.
+4. Run npm run dev briefly and confirm the app mounts; then run npm run build and report the next error if the build still fails for other reasons.
+5. Report the exact diff and the commands you ran. Do not install packages or edit other files.</pre></div>
+      </div>
+    </article>
+
+    <article class="task p1" id="task-cfg-03">
+      <div class="task-head">
+        <div class="task-id">CFG-03</div>
+        <div class="task-title">Declare the runtime dependencies the source actually imports</div>
+        <div class="task-meta">
+          <span class="badge pri-1">P1 critical</span>
+          <span class="badge">Effort S</span>
+          <span class="badge ms">M0 Restore</span>
+          <span class="badge done">Completed 2026-11-08</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <div class="okbox">
+          <b>Result</b>
+          <p>Added seven runtime packages: <code>@reduxjs/toolkit@^2.14.0</code>, <code>react-redux@^9.3.1</code>, <code>react-router-dom@^7.18.5</code>, <code>recharts@^3.10.1</code>, <code>qrcode@^1.5.4</code>, <code>xlsx@^0.18.5</code>, and <code>lodash.debounce@^4.0.8</code>. <code>npm install</code> exited 0: 82 packages added, 226 audited, 5 vulnerabilities (4 moderate, 1 high). <code>npm run build</code> exited 1 after transforming 946 modules; the next error is still invalid UTF-8 in <code>src/shared/i18n/ar/dashboard.ts</code> at byte offset 14,163. Zod was not added. No devDependencies or source files changed.</p>
+        </div>
+        <h5>Why</h5>
+        <p>Once the entrypoint is fixed, the bundler will fail on undeclared packages. <code>package.json</code> is a stale scaffold: it does not mention Redux Toolkit, React Redux, React Router, Recharts, QRCode, XLSX, or lodash.debounce, all of which the product imports. Zod is not imported today and is deliberately excluded from this task.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li>package.json</li>
+          <li>package-lock.json <span class="muted">(regenerated)</span></li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>Search <code>src/</code> for bare imports and build the definitive list of runtime packages.</li>
+          <li>Add each missing package to <code>dependencies</code>. Choose versions compatible with React 19 and Vite 8; if a lockfile already pins a transitive version, prefer that version.</li>
+          <li>Keep <code>xlsx</code> as a normal dependency even though it is dynamically imported; it is still needed at runtime.</li>
+          <li>Do not add tooling here; CFG-04 owns devDependencies.</li>
+          <li>Run <code>npm install</code>, then <code>npm run build</code>. Report the next failure if one remains.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li>Every bare runtime import under <code>src/</code> has a matching entry in <code>dependencies</code>.</li>
+          <li><code>npm install</code> completes without peer-dependency errors that block the build.</li>
+          <li>The lockfile is committed alongside the manifest.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>Declare the missing runtime dependencies in the Frontend package.json.
+
+Context: package.json currently declares React, ReactDOM, Vite, the React plugin, ESLint, and its plugins. The source imports @reduxjs/toolkit, react-redux, react-router-dom, recharts, qrcode, xlsx (dynamic import), and lodash.debounce without declaring them. zod has zero imports under src/ and must not be added here.
+
+1. Search src for bare package imports and build a definitive list. Ignore relative imports and the @/ and @shared/ aliases.
+2. Add every missing runtime package to dependencies with versions compatible with React 19 and Vite 8. If a package-lock.json already contains a compatible transitive version, prefer that exact version; otherwise use a current stable minor with a caret.
+3. Do not add devDependencies here. Do not remove existing dependencies. Do not change source code.
+4. Run npm install, then npm run build. If the build fails, report the exact next error rather than working around it.
+5. Report: packages added with versions, install result, build result, and files changed.</pre></div>
+      </div>
+    </article>
+
+    <article class="task p1" id="task-cfg-04">
+      <div class="task-head">
+        <div class="task-id">CFG-04</div>
+        <div class="task-title">Declare dev dependencies and real npm scripts</div>
+        <div class="task-meta">
+          <span class="badge pri-1">P1 critical</span>
+          <span class="badge">Effort S</span>
+          <span class="badge ms">M0 Restore</span>
+          <span class="badge done">Completed 2026-11-08</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <div class="okbox">
+          <b>Result</b>
+          <p>Added <code>typescript@^5.9.3</code>, <code>vitest@^5.1.0</code>, <code>jsdom@^31.0.0</code>, <code>happy-dom@^21.0.4</code> (required by the tests' <code>@vitest-environment happy-dom</code> annotations), <code>@testing-library/react@^16.3.3</code>, <code>/user-event@^14.6.8</code>, <code>/jest-dom@^7.0.1</code>, <code>@types/node@^26.6.6</code>, <code>@types/lodash.debounce@^4.0.9</code>, and <code>@typescript-eslint/parser|eslint-plugin@^8.72.1</code>; react-hooks and react-refresh were already declared. Added <code>typecheck</code>, <code>test</code>, <code>test:watch</code>, and <code>verify</code>; kept <code>dev</code>, <code>build</code>, <code>preview</code>, and <code>lint</code>.</p>
+          <p>Final <code>npm install</code> exit 0 (314 audited, 10 vulnerabilities). <code>typecheck</code> exit 2 (20 errors); <code>lint</code> exit 0 false pass; <code>test</code> exit 1 (65 files: 57 failed/8 passed; 58 tests: 2 failed/56 passed, mostly unresolved aliases); <code>build</code> exit 1 (946 modules, UTF-8); <code>verify</code> exit 2, stopped at typecheck; <code>dev</code> served HTTP 200 but dependency scan hit UTF-8; <code>test:watch</code> entered watch mode; <code>preview</code> exit 1 because <code>dist</code> does not exist. No source files changed.</p>
+        </div>
+        <h5>Why</h5>
+        <p>There are 65 test files and a jest-dom setup, but no test script and no runner. There is TypeScript source but no <code>typescript</code> package. The scripts block must describe the real workflows, not the Vite template defaults.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li>package.json</li>
+          <li>package-lock.json <span class="muted">(regenerated)</span></li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>Add devDependencies: <code>typescript</code>, <code>vitest</code>, <code>jsdom</code>, <code>@testing-library/react</code>, <code>@testing-library/user-event</code>, <code>@testing-library/jest-dom</code>, <code>@types/node</code>, <code>@types/lodash.debounce</code>, <code>@typescript-eslint/parser</code>, <code>@typescript-eslint/eslint-plugin</code>, <code>eslint-plugin-react-hooks</code>, and <code>eslint-plugin-react-refresh</code>.</li>
+          <li>Add scripts: <code>dev</code>, <code>build</code>, <code>preview</code>, <code>lint</code>, <code>typecheck</code> (<code>tsc --noEmit</code>), <code>test</code> (<code>vitest run</code>), <code>test:watch</code> (<code>vitest</code>), and <code>verify</code> (typecheck, lint, test, build in sequence).</li>
+          <li>Keep the existing <code>build</code> behaviour from Vite unless a task explicitly changes it.</li>
+          <li>Run each new script once and record the result. It is acceptable for <code>typecheck</code> and <code>test</code> to fail at this stage; they must exist and execute.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li><code>npm run typecheck</code> invokes the TypeScript compiler from local devDependencies.</li>
+          <li><code>npm test</code> starts Vitest rather than failing with “missing script”.</li>
+          <li><code>npm run verify</code> exists and runs the four checks in order.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>Add the missing development tooling and scripts to the Frontend package.json.
+
+Context: there are 65 test files and src/shared/test/setup.ts imports @testing-library/jest-dom/vitest, but there is no test script, no vitest, no typescript, and no tsconfig. CFG-01 may already have added tsconfig.json; if it has not, still add the tooling here.
+
+1. Add devDependencies: typescript, vitest, jsdom, @testing-library/react, @testing-library/user-event, @testing-library/jest-dom, @types/node, @types/lodash.debounce, @typescript-eslint/parser, @typescript-eslint/eslint-plugin, eslint-plugin-react-hooks, eslint-plugin-react-refresh.
+2. Add scripts: dev, build, preview, lint, typecheck (tsc --noEmit), test (vitest run), test:watch (vitest), and verify (typecheck then lint then test then build).
+3. Run npm install and then each new script once. Typecheck and test may fail because of pre-existing code, but they must actually execute.
+4. Do not change application source in this task.
+5. Report: packages added, scripts added, and the result of each script run.</pre></div>
+      </div>
+    </article>
+
+    <article class="task p1" id="task-cfg-05">
+      <div class="task-head">
+        <div class="task-id">CFG-05</div>
+        <div class="task-title">Configure Vite aliases and Vitest</div>
+        <div class="task-meta">
+          <span class="badge pri-1">P1 critical</span>
+          <span class="badge">Effort M</span>
+          <span class="badge ms">M0 Restore</span>
+          <span class="badge done">Completed 2026-11-08</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <div class="okbox">
+          <b>Result</b>
+          <p>Changed <code>vite.config.js</code> to import <code>defineConfig</code> from <code>vitest/config</code>. Added absolute aliases <code>@shared</code> &rarr; <code>../Backend/shared</code> and <code>@</code> &rarr; <code>./src</code> via <code>fileURLToPath(new URL(..., import.meta.url))</code>, plus a test block with jsdom, <code>src/shared/test/setup.ts</code>, <code>globals: true</code>, <code>css: false</code>, and <code>src/**/*.{test,spec}.{ts,tsx}</code>.</p>
+          <p><code>npx vitest run src/shared/utils/validation/__tests__/booking.test.ts</code> (uses <code>@/</code>) passed 17/17. <code>npx vitest run src/shared/utils/finance/__tests__/profitParity.test.ts</code> (uses <code>@shared/finance/profit.js</code> and <code>@/</code>) resolved both aliases; 4/5 tests passed, with one pre-existing parity assertion failure. Full <code>npm test</code>: 65 files, 16 failed/49 passed; 433 tests, 28 failed/405 passed. No alias-resolution failures remain.</p>
+          <p><code>npm run build</code> exited 1 after 910 modules with no alias errors; the remaining error is invalid UTF-8 in <code>src/shared/i18n/ar/dashboard.ts</code>. No application source changed.</p>
+        </div>
+        <h5>Why</h5>
+        <p>The TypeScript config from CFG-01 only satisfies the editor. Vite and Vitest each need their own aliases, and the test environment must use jsdom with the existing setup file. Without this, <code>@/</code> imports fail at bundle time and every test fails at import time.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li>vite.config.js or vite.config.ts</li>
+          <li>src/shared/test/setup.ts <span class="muted">(read only)</span></li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>Import <code>defineConfig</code> from <code>vitest/config</code> so the same file carries test configuration.</li>
+          <li>Add <code>resolve.alias</code>: <code>@</code> to <code>/src</code> and <code>@shared</code> to <code>/../Backend/shared</code>. Use an absolute path, not a string that depends on the current working directory.</li>
+          <li>Add a <code>test</code> block: <code>environment: "jsdom"</code>, <code>setupFiles: ["src/shared/test/setup.ts"]</code>, <code>globals: true</code>, <code>css: false</code>, and an include pattern for <code>src/**/*.{test,spec}.{ts,tsx}</code>.</li>
+          <li>If the config is renamed to TypeScript, update the tsconfig include from CFG-01.</li>
+          <li>Run one existing test file and one import that uses <code>@shared</code>; confirm both resolve.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li>A test file resolves <code>@/</code> and <code>@shared/</code> aliases.</li>
+          <li>Vitest runs in jsdom and loads the jest-dom setup.</li>
+          <li><code>npm run build</code> no longer fails with alias resolution errors.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>Configure Vite aliases and Vitest in the Frontend folder.
+
+Context: TypeScript may already map @/ to src/ and @shared/ to ../Backend/shared/, but Vite and Vitest do not. The test setup already exists at src/shared/test/setup.ts and imports @testing-library/jest-dom/vitest.
+
+1. Read the current vite config and src/shared/test/setup.ts first.
+2. Switch the config to import defineConfig from vitest/config. Add resolve.alias using absolute paths: @ to the src directory, @shared to the sibling Backend/shared directory. Do not rely on process.cwd() strings that break from other working directories.
+3. Add a test block with environment jsdom, setupFiles src/shared/test/setup.ts, globals true, css false, and include src/**/*.{test,spec}.{ts,tsx}.
+4. Pick two existing tests or imports: one that uses @/ and one that uses @shared/. Run them with npx vitest run and report whether resolution succeeds.
+5. Run npm run build and report any remaining alias-related errors.
+6. Do not change application source. Report files changed and commands run.</pre></div>
+      </div>
+    </article>
+
+    <article class="task p1" id="task-cfg-06">
+      <div class="task-head">
+        <div class="task-id">CFG-06</div>
+        <div class="task-title">Make ESLint actually examine TypeScript</div>
+        <div class="task-meta">
+          <span class="badge pri-1">P1 critical</span>
+          <span class="badge">Effort M</span>
+          <span class="badge ms">M1 Guardrails</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <h5>Why</h5>
+        <p>The current flat config matches only <code>**/*.{js,jsx}</code>, so <code>npm run lint</code> exits 0 while never looking at the 511 TypeScript files. A passing lint that inspects nothing is worse than a failing one: it creates false confidence.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li>eslint.config.js</li>
+          <li>package.json <span class="muted">(only if plugin versions need alignment)</span></li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>Add <code>typescript-eslint</code> (parser and plugin) and configure a TypeScript block for <code>**/*.{ts,tsx}</code>.</li>
+          <li>Start from the recommended non-type-checked rules. Do not enable type-aware rules yet; that requires a stable tsconfig and a much slower run.</li>
+          <li>Enable <code>react-hooks</code> rules and keep <code>react-refresh/only-export-components</code> for components.</li>
+          <li>Ignore <code>dist</code>, <code>node_modules</code>, generated dictionaries, and the backend folder.</li>
+          <li>Prove it works: add a temporary unused variable in a TSX file, confirm lint fails, then revert the temporary change.</li>
+          <li>Record the first-run error count. Do not attempt to fix every finding in this task; QUA-04 and the milestone work consume them.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li><code>npx eslint src --max-warnings=0</code> evaluates <code>.ts</code> and <code>.tsx</code> files.</li>
+          <li>A deliberately unused TSX variable is reported.</li>
+          <li>The config does not lint <code>node_modules</code>, <code>dist</code>, or <code>Backend</code>.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>Make the Frontend ESLint configuration examine TypeScript files.
+
+Context: eslint.config.js currently matches only **/*.{js,jsx}. npm run lint exits 0 because it never inspects the roughly 511 .ts/.tsx files. The repo has no type-aware linting yet and tsconfig stability is still in progress.
+
+1. Read eslint.config.js and package.json.
+2. Add the TypeScript parser and plugin configuration for **/*.{ts,tsx}, using the recommended non-type-checked rule set. Do not enable project-based type-aware rules in this task.
+3. Enable react-hooks rules. Keep react-refresh/only-export-components where components live. Ignore dist, node_modules, generated dictionaries, and anything outside Frontend.
+4. Prove the config works: introduce a temporary unused variable in one TSX file, run npx eslint src --max-warnings=0, confirm it is reported, then revert the temporary change.
+5. Run the real lint and report the total error and warning counts, grouped by rule. Do not fix all findings in this task.
+6. Report files changed, plugin packages added if any, and the verification output.</pre></div>
+      </div>
+    </article>
+
+    <article class="task p2" id="task-cfg-07">
+      <div class="task-head">
+        <div class="task-id">CFG-07</div>
+        <div class="task-title">Adopt a strict typecheck baseline in controlled steps</div>
+        <div class="task-meta">
+          <span class="badge pri-2">P2 high</span>
+          <span class="badge">Effort L</span>
+          <span class="badge ms">M1 Guardrails</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <h5>Why</h5>
+        <p>A TypeScript codebase without <code>strict</code> is only half typed. But flipping <code>strict</code> on a 511-file app in one commit produces thousands of errors and invites suppression. Turn it on in an order that keeps each step reviewable.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li>tsconfig.json</li>
+          <li>Source files with real type errors <span class="muted">(targeted fixes)</span></li>
+          <li>docs/typecheck-baseline.md <span class="muted">(new)</span></li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>Record the current error count with strict off.</li>
+          <li>Enable <code>noImplicitAny</code> first; fix or narrowly annotate. Do not blanket-cast to <code>any</code>.</li>
+          <li>Enable <code>strictNullChecks</code> next; fix null handling at the boundary (API payloads, optional props, store reads).</li>
+          <li>Enable <code>noUnusedLocals</code> and <code>noUnusedParameters</code> after lint has surfaced the obvious cases.</li>
+          <li>Finally enable <code>strict: true</code>, then <code>noUncheckedIndexedAccess</code> only if the remaining count is manageable.</li>
+          <li>For genuinely unsafe third-party gaps, use a single documented <code>@ts-expect-error</code> with a reason, not a file-wide disable.</li>
+          <li>Write <code>docs/typecheck-baseline.md</code> with the error count per stage and the rule for suppressions.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li><code>npm run typecheck</code> passes with <code>strict: true</code>.</li>
+          <li>No new <code>// @ts-nocheck</code> and no file-level <code>eslint-disable</code> added.</li>
+          <li>Every remaining <code>@ts-expect-error</code> has a one-line reason and a linked issue or task ID.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>Raise TypeScript strictness in the Frontend folder in controlled stages.
+
+Context: tsconfig.json exists from CFG-01 but strict is off. There are about 511 .ts/.tsx files. A single strict flip would create an unreviewable diff.
+
+1. Record the current npx tsc --noEmit error count.
+2. Enable noImplicitAny, run typecheck, and fix the resulting errors with real annotations. Do not use blanket any casts.
+3. Enable strictNullChecks, run typecheck, and fix null handling at API, prop, and store boundaries.
+4. Enable noUnusedLocals and noUnusedParameters and remove or prefix intentionally unused values.
+5. Enable strict: true and run typecheck. Optionally enable noUncheckedIndexedAccess only if the remaining count is small.
+6. Do not add @ts-nocheck or file-level disables. Any @ts-expect-error must carry a one-line reason and a task or issue reference.
+7. Write docs/typecheck-baseline.md with the error count at each stage and the suppression policy.
+8. Report the final typecheck result and the exact count of suppressions added.</pre></div>
+      </div>
+    </article>
+
+    <article class="task p2" id="task-cfg-08">
+      <div class="task-head">
+        <div class="task-id">CFG-08</div>
+        <div class="task-title">Make the environment contract explicit</div>
+        <div class="task-meta">
+          <span class="badge pri-2">P2 high</span>
+          <span class="badge">Effort S</span>
+          <span class="badge ms">M1 Guardrails</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <h5>Why</h5>
+        <p><code>src/shared/config.ts</code> reads six <code>VITE_*</code> variables, but there is no <code>.env.example</code> and no validation. A missing API URL becomes an empty string at runtime, and the delta-sync flag is parsed as a string rather than a boolean. New developers learn the contract by reading source.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li>src/shared/config.ts</li>
+          <li>src/shared/config/env.ts <span class="muted">(new, optional split)</span></li>
+          <li>.env.example <span class="muted">(new)</span></li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>Inventory every <code>import.meta.env</code> read. The known six are <code>VITE_API_URL</code>, <code>VITE_DELTA_SYNC</code>, <code>VITE_SUPPORT_EMAIL</code>, <code>VITE_SUPPORT_WHATSAPP</code>, <code>VITE_HANDBOOK_URL</code>, and <code>VITE_API_DOCS_URL</code>.</li>
+          <li>Define a typed configuration object with sensible defaults. Parse <code>VITE_DELTA_SYNC</code> as a real boolean and document the accepted values.</li>
+          <li>Validate URLs where a URL is expected. Fail fast in production with a clear message; fall back to documented defaults in development.</li>
+          <li>Keep the existing exported names working by re-exporting from the current module, so no feature import breaks.</li>
+          <li>Add <code>.env.example</code> with all six variables, placeholder values, and a comment for each.</li>
+          <li>Add a unit test for the parser: missing values, boolean parsing, and invalid URLs.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li>No direct <code>import.meta.env</code> access remains outside the config module.</li>
+          <li><code>.env.example</code> documents all six variables and matches the code.</li>
+          <li>Boolean and URL parsing are covered by tests.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>Make the Frontend environment contract explicit and typed.
+
+Context: src/shared/config.ts is the only environment reader. It reads VITE_API_URL, VITE_DELTA_SYNC, VITE_SUPPORT_EMAIL, VITE_SUPPORT_WHATSAPP, VITE_HANDBOOK_URL, and VITE_API_DOCS_URL. There is no .env.example and no validation.
+
+1. Inventory every import.meta.env access in src and confirm the list of variables.
+2. Create a typed config module (you may split src/shared/config/env.ts) that validates the values. Parse VITE_DELTA_SYNC as a boolean. Validate URLs. Fail fast in production with a clear error; use documented development defaults otherwise.
+3. Preserve every existing export name so current imports keep working; re-export where necessary.
+4. Add .env.example with all six variables, placeholder values, and a comment per variable.
+5. Add unit tests for: missing values, boolean parsing, and invalid URL handling.
+6. Run typecheck and the new tests. Report files changed and the exact defaults chosen.</pre></div>
+      </div>
+    </article>
+
+    <article class="task p2" id="task-cfg-09">
+      <div class="task-head">
+        <div class="task-id">CFG-09</div>
+        <div class="task-title">Add a CI pipeline that runs the real checks</div>
+        <div class="task-meta">
+          <span class="badge pri-2">P2 high</span>
+          <span class="badge">Effort M</span>
+          <span class="badge ms">M1 Guardrails</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <h5>Why</h5>
+        <p>Every failure in this document survived because nothing checked the frontend automatically. A pipeline turns the new scripts into a permanent contract and prevents regressions while the refactor is in progress.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li>.github/workflows/frontend-ci.yml <span class="muted">(new)</span></li>
+          <li>package.json <span class="muted">(verify script only)</span></li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>Trigger on pull requests and on pushes to the main branch, limited to changes under <code>Frontend/</code> and <code>Backend/shared/</code>.</li>
+          <li>Use a supported Node version, <code>npm ci</code>, and a dependency cache keyed on the lockfile.</li>
+          <li>Run, in order: typecheck, lint, test, build. Use the named scripts rather than ad hoc commands.</li>
+          <li>Set a working directory of <code>Frontend</code> for the frontend steps.</li>
+          <li>If <code>@shared</code> resolution requires the backend folder, ensure the checkout includes it; do not duplicate backend code into the frontend.</li>
+          <li>Run the same sequence locally through <code>npm run verify</code> and confirm parity.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li>A pull request that breaks typecheck, lint, test, or build fails CI.</li>
+          <li>The workflow uses the lockfile and does not run <code>npm install</code> in place of <code>npm ci</code>.</li>
+          <li>Local <code>npm run verify</code> matches the CI steps.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>Add a CI workflow for the Frontend.
+
+Context: the frontend now has (or is getting) scripts for typecheck, lint, test, and build. The app depends on sources in ../Backend/shared through the @shared alias, so the checkout must contain the whole repository.
+
+1. Create .github/workflows/frontend-ci.yml. Trigger on pull_request and on push to the main branch, with path filters for Frontend/** and Backend/shared/**.
+2. Use a supported Node LTS version, actions/setup-node with npm cache keyed on Frontend/package-lock.json, and run npm ci in the Frontend working directory.
+3. Run typecheck, lint, test, and build in that order using the package scripts. Set working-directory: Frontend for the steps.
+4. Do not copy backend shared code into the frontend. Do not use npm install instead of npm ci.
+5. Validate the YAML locally (for example with a parser or actionlint if available) and run npm run verify to confirm local parity.
+6. Report the workflow path, the trigger rules, and the local verification result.</pre></div>
+      </div>
+    </article>
+
+    <article class="task p3" id="task-cfg-10">
+      <div class="task-head">
+        <div class="task-id">CFG-10</div>
+        <div class="task-title">Replace the stock Vite README with real onboarding</div>
+        <div class="task-meta">
+          <span class="badge pri-3">P3 normal</span>
+          <span class="badge">Effort S</span>
+          <span class="badge ms">M1 Guardrails</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <h5>Why</h5>
+        <p>The README is the untouched Vite template. It does not mention the app, the environment variables, the <code>@shared</code> coupling, the task list, or the fact that the backend serves this frontend. Every new contributor pays that cost again.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li>README.md</li>
+          <li>docs/frontend-refactoring-docs.html <span class="muted">(link only)</span></li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>Write a short product description and the toolchain versions actually used.</li>
+          <li>Document prerequisites, install, <code>.env.example</code> copy, development, test, typecheck, lint, and build commands.</li>
+          <li>Add a concise architecture map: <code>app</code>, <code>features</code>, <code>shared</code>, and the read-only <code>@shared</code> contract with the backend.</li>
+          <li>Document the state and sync model in a short paragraph: 22 slices, 2 RTK Query APIs, persistence middleware, 17-key cloud payload.</li>
+          <li>Link this guide and the baseline report. Add a troubleshooting section for the historical entrypoint and lint failures so old branches can be diagnosed.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li>A new developer can go from clone to running app using only the README.</li>
+          <li>Every command in the README exists in <code>package.json</code>.</li>
+          <li>The <code>@shared</code> dependency and the backend relationship are explicitly documented.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>Replace the stock Vite README in the Frontend folder with real onboarding documentation.
+
+1. Read package.json, .env.example (if it exists), src/app/main.tsx, src/app/App.tsx, src/shared/store/store.ts, and docs/frontend-refactoring-docs.html.
+2. Write README.md with: product summary, toolchain versions, prerequisites, install, environment setup, development, test, typecheck, lint, build, and verify commands.
+3. Add an architecture map covering app, features, shared, and the read-only @shared alias to ../Backend/shared. Mention the 22 slices, 2 RTK Query APIs, persistence middleware, and the 17-key cloud payload.
+4. Link docs/frontend-refactoring-docs.html and docs/baseline-report.md if present.
+5. Add a troubleshooting section covering the historical /src/main.jsx entrypoint failure and the JS-only ESLint config, so old branches can be diagnosed.
+6. Do not invent commands. Every command you list must exist in package.json or be a standard npm/npx invocation.
+7. Report the sections written and any facts you could not verify.</pre></div>
+      </div>
+    </article>
+
+<article class="task p1" id="task-qua-01">
+      <div class="task-head">
+        <div class="task-id">QUA-01</div>
+        <div class="task-title">Establish the test harness and a smoke suite</div>
+        <div class="task-meta">
+          <span class="badge pri-1">P1 critical</span>
+          <span class="badge">Effort M</span>
+          <span class="badge ms">M1 Guardrails</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <h5>Why</h5>
+        <p>Vitest will exist after CFG-04/05, but 65 files and 379 cases were written against an unknown runner. Many will fail for environmental reasons, not logic reasons. A small, deterministic smoke suite gives every later refactor a trustworthy pass/fail signal.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li>src/shared/test/setup.ts <span class="muted">(verify)</span></li>
+          <li>src/shared/test/render.tsx <span class="muted">(new, provider-aware render helper)</span></li>
+          <li>src/app/App.smoke.test.tsx <span class="muted">(new)</span></li>
+          <li>docs/test-triage.md <span class="muted">(new)</span></li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>Run the full suite and capture the failure count. Do not attempt to fix all failures here.</li>
+          <li>Create a <code>renderWithProviders</code> helper that wraps components in the Redux <code>Provider</code>, theme provider, and any router or i18n provider the app requires. Accept a preloaded store state.</li>
+          <li>Add smoke tests for: app shell renders, an unauthenticated route redirects, a known authenticated route renders, and the language switcher changes a visible label.</li>
+          <li>Ensure tests perform no real network calls; stub or inject the API where needed.</li>
+          <li>Triage the existing failures into <code>docs/test-triage.md</code>: environment, obsolete expectation, real bug. Link each category to the task that will address it.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li>The four smoke tests pass consistently in a clean run.</li>
+          <li>The helper is the documented way to render a component in tests.</li>
+          <li>The triage report accounts for every currently failing test file.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>Establish a reliable test harness for the Frontend.
+
+Context: Vitest, jsdom, and testing-library are being added. There are 65 test files and 379 cases, but the runner is new, so expect environmental failures.
+
+1. Read src/shared/test/setup.ts, src/app/main.tsx, src/app/App.tsx, and src/shared/store/store.ts.
+2. Run the full suite with npx vitest run and capture the failure count.
+3. Create src/shared/test/render.tsx exporting a renderWithProviders helper. Wrap in the Redux Provider, the theme provider, and any router or i18n provider the app needs. Accept a preloaded store state and options.
+4. Add a smoke suite covering: app shell renders, unauthenticated route redirects, a known authenticated route renders, and switching language changes a visible label. Use fake or injected API calls; no real network.
+5. Write docs/test-triage.md grouping every failing test file into environment, obsolete expectation, or real bug, and name the task that will address it.
+6. Do not rewrite existing tests in this task. Report the smoke result, the total failure count, and the triage summary.</pre></div>
+      </div>
+    </article>
+
+    <article class="task p2" id="task-qua-02">
+      <div class="task-head">
+        <div class="task-id">QUA-02</div>
+        <div class="task-title">Characterize store, persistence, and sync behaviour</div>
+        <div class="task-meta">
+          <span class="badge pri-2">P2 high</span>
+          <span class="badge">Effort L</span>
+          <span class="badge ms">M1 Guardrails</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <h5>Why</h5>
+        <p>STA-01, STA-02, and STA-03 will move code that currently has no behavioural contract. Characterization tests lock in the observable behaviour: reducer keys, persistence specs, hydration order, payload key order, reset scope, and delta semantics. Without them, a refactor that changes sync behaviour can look green.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li>src/shared/store/__tests__/store.characterization.test.ts <span class="muted">(new)</span></li>
+          <li>src/shared/store/__tests__/persistence.characterization.test.ts <span class="muted">(new)</span></li>
+          <li>src/shared/store/__tests__/cloudSync.characterization.test.ts <span class="muted">(new)</span></li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>Assert the root reducer keys and that the two RTK Query reducers are present.</li>
+          <li>Assert the persistence metadata per slice matches ARCH-003: which slices persist, under which storage keys, and in what order they rehydrate.</li>
+          <li>Assert boot hydration (ARCH-004) restores state before the first render dependency reads it.</li>
+          <li>Assert the cloud payload has exactly 17 keys in the documented order: bookings, transfers, cars, providers, excursions, airlines, flights, inquiries, clients, hotels, employees, settings, savedValues, messageTemplates, cities, emailTemplates, roles.</li>
+          <li>Assert <code>clearCloudState()</code> clears 14 slices and retains <code>settings</code> and message templates. Record current <code>roles</code> behaviour explicitly as retained.</li>
+          <li>Assert delta sync selection (ARCH-006) and the multi-tab refresh default (FRONTEND-005) with mocked transport.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li>Every assertion passes against the current implementation before any STA task begins.</li>
+          <li>A deliberate change to payload order or reset scope fails at least one test.</li>
+          <li>Tests use mocked transport and never touch the network or real localStorage.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>Write characterization tests for the Frontend state and sync layer before it is refactored.
+
+Context: completed work includes ARCH-002 (CRUD factory), ARCH-003 (declarative persistence), ARCH-004 (boot hydration), ARCH-005 (serializable check), ARCH-006 (delta sync), and FRONTEND-005 (multi-tab refresh, delta default). These must not change.
+
+1. Read src/shared/store/store.ts, persistence.ts, hydrate.ts, cloudSync.ts, createCrudSlice.ts, and the sync-related config.
+2. Assert root reducer keys and the presence of exchangeRatesApi and superAdminApi reducers.
+3. Assert per-slice persistence metadata: which slices persist, their storage keys, and rehydration order.
+4. Assert boot hydration timing relative to the first render dependency.
+5. Assert the cloud payload has exactly 17 keys in this order: bookings, transfers, cars, providers, excursions, airlines, flights, inquiries, clients, hotels, employees, settings, savedValues, messageTemplates, cities, emailTemplates, roles.
+6. Assert clearCloudState clears 14 slices and retains settings and message templates. Record that roles is currently retained.
+7. Assert delta sync selection and the multi-tab refresh default with mocked transport.
+8. Use mocks only: no network, no real localStorage. Run the tests and report the counts. Do not modify production code.</pre></div>
+      </div>
+    </article>
+
+    <article class="task p2" id="task-qua-03">
+      <div class="task-head">
+        <div class="task-id">QUA-03</div>
+        <div class="task-title">Guard i18n key parity between English and Arabic</div>
+        <div class="task-meta">
+          <span class="badge pri-2">P2 high</span>
+          <span class="badge">Effort M</span>
+          <span class="badge ms">M1 Guardrails</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <h5>Why</h5>
+        <p>There are 4,192 English key lines across 20 namespaces with a mirrored Arabic set, but nothing verifies the mirror. A missing Arabic key silently renders the key or falls back, which is a production-visible defect in an Arabic-first product.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li>scripts/check-i18n.mjs <span class="muted">(new)</span></li>
+          <li>package.json <span class="muted">(add check:i18n)</span></li>
+          <li>docs/i18n-exceptions.md <span class="muted">(new, only if intentional gaps exist)</span></li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>Locate the English and Arabic dictionaries and confirm their namespace split.</li>
+          <li>Write a Node script that parses both sets and reports, per namespace: keys only in English, keys only in Arabic, and keys whose value is empty.</li>
+          <li>Exit non-zero when any mismatch exists, unless the key is listed in a small, reviewed exception file with a reason.</li>
+          <li>Add <code>check:i18n</code> to <code>package.json</code> and to <code>npm run verify</code>.</li>
+          <li>Prove the guard: temporarily remove one Arabic key, confirm failure, restore it.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li><code>npm run check:i18n</code> passes on the current tree or fails only on documented exceptions.</li>
+          <li>Removing or adding an unpaired key fails the check.</li>
+          <li>No runtime i18n code changes are required for the guard to work.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>Add an i18n key-parity guard to the Frontend.
+
+Context: the English dictionaries contain about 4,192 key lines across 20 namespaces, with an Arabic mirror. Nothing currently checks parity.
+
+1. Locate the English and Arabic dictionary files and confirm how namespaces are split.
+2. Create scripts/check-i18n.mjs. Parse both languages and report, per namespace: keys only in English, keys only in Arabic, and keys with empty values.
+3. Exit with a non-zero code on any mismatch. If genuine intentional gaps exist, require them to be listed in docs/i18n-exceptions.md with a reason; do not silently ignore them.
+4. Add a check:i18n script to package.json and include it in the verify script.
+5. Prove the guard by temporarily removing one Arabic key, running the check, confirming failure, then restoring the key.
+6. Report the current parity result, the exact command, and any exceptions documented.</pre></div>
+      </div>
+    </article>
+
+    <article class="task p2" id="task-qua-04">
+      <div class="task-head">
+        <div class="task-id">QUA-04</div>
+        <div class="task-title">Enforce dependency boundaries with lint rules</div>
+        <div class="task-meta">
+          <span class="badge pri-2">P2 high</span>
+          <span class="badge">Effort M</span>
+          <span class="badge ms">M1 Guardrails</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <h5>Why</h5>
+        <p>The target architecture says <code>shared</code> never imports <code>features</code>, features never import each other, and pages do not import pages. Today those are conventions. Lint makes them enforceable and stops the next cycle of duplication.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li>eslint.config.js</li>
+          <li>docs/import-boundaries.md <span class="muted">(new)</span></li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>Define three zones: <code>src/app/**</code>, <code>src/features/**</code>, and <code>src/shared/**</code>.</li>
+          <li>Forbid <code>shared</code> from importing <code>app</code> or <code>features</code>.</li>
+          <li>Forbid a feature from importing another feature through a sibling path such as <code>../other-feature</code>; allow promotion to <code>shared</code> instead.</li>
+          <li>Forbid <code>src/features/*/pages/**</code> from importing sibling pages.</li>
+          <li>Run lint, list every existing violation, and either fix it or add a minimal allowlist with a task ID and expiry.</li>
+          <li>Document the rules and the promotion path in <code>docs/import-boundaries.md</code>.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li>A deliberate violation from <code>shared</code> to <code>features</code> fails lint.</li>
+          <li>A deliberate cross-feature import fails lint.</li>
+          <li>Existing violations are either fixed or recorded in a short, reviewed allowlist.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>Enforce Frontend import boundaries with ESLint.
+
+Context: target rules are: app may import features and shared; features may import shared; shared may import neither app nor features; a feature must not import a sibling feature; a page must not import a sibling page.
+
+1. Read eslint.config.js and map the current folder structure.
+2. Add no-restricted-imports zones so shared cannot import app or features, features cannot import other features via sibling paths, and feature pages cannot import sibling pages.
+3. Run lint and enumerate every existing violation. Fix the cheap ones; for the rest, add a minimal allowlist entry with a task ID and an expiry note.
+4. Write docs/import-boundaries.md describing the rules and the promotion path to shared.
+5. Prove the rules with two temporary violations (shared to features, and feature to sibling feature), confirm each fails, then revert them.
+6. Report the rule configuration, violations found, fixes made, and allowlist entries.</pre></div>
+      </div>
+    </article>
+
+    <article class="task p2" id="task-sta-01">
+      <div class="task-head">
+        <div class="task-id">STA-01</div>
+        <div class="task-title">Split the cloud sync monolith</div>
+        <div class="task-meta">
+          <span class="badge pri-2">P2 high</span>
+          <span class="badge">Effort L</span>
+          <span class="badge ms">M2 Decompose</span>
+          <span class="badge">Requires QUA-02</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <h5>Why</h5>
+        <p><code>src/shared/store/cloudSync.ts</code> is 1,018 lines that mix transport, payload shaping, diffing, merging, retries, migration, and UI-facing status. It is the highest-risk file in the frontend and the hardest to test in isolation.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li>src/shared/store/cloudSync.ts</li>
+          <li>src/shared/store/sync/types.ts <span class="muted">(new)</span></li>
+          <li>src/shared/store/sync/payload.ts <span class="muted">(new)</span></li>
+          <li>src/shared/store/sync/transport.ts <span class="muted">(new)</span></li>
+          <li>src/shared/store/sync/diff.ts <span class="muted">(new)</span></li>
+          <li>src/shared/store/sync/merge.ts <span class="muted">(new)</span></li>
+          <li>src/shared/store/sync/retry.ts <span class="muted">(new)</span></li>
+          <li>src/shared/store/sync/migrations.ts <span class="muted">(new)</span></li>
+          <li>src/shared/store/sync/index.ts <span class="muted">(new facade)</span></li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>Inventory every export of <code>cloudSync.ts</code> and every importer. Freeze the public API.</li>
+          <li>Create the module skeleton with a barrel that re-exports exactly the current API.</li>
+          <li>Move pure functions first: payload shaping, diff, merge, migrations. Then transport and retry. Leave orchestration in the facade until the end.</li>
+          <li>Make one move per commit. After each move, run the characterization tests and the full suite.</li>
+          <li>Do not change behaviour, payload order, retry counts, or merge precedence. If you find a bug, record it and fix it in a separate task.</li>
+          <li>Update imports to the facade or the narrow module, but never to internal files from outside <code>sync/</code>.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li>No file under <code>sync/</code> exceeds 300 lines.</li>
+          <li>The public API and the 17-key payload order are unchanged.</li>
+          <li>All characterization tests pass before and after, with no snapshot updates.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>Split src/shared/store/cloudSync.ts into focused modules without changing behaviour.
+
+Context: the file is 1,018 lines and mixes transport, payload shaping, diffing, merging, retries, migrations, and status. Characterization tests from QUA-02 must exist and pass before you start.
+
+1. Inventory every export and every importer of cloudSync.ts. Freeze the public API.
+2. Create src/shared/store/sync/ with types.ts, payload.ts, transport.ts, diff.ts, merge.ts, retry.ts, migrations.ts, and index.ts. The index must re-export exactly the current public API.
+3. Move pure functions first (payload, diff, merge, migrations), then transport and retry, then orchestration. One coherent move per commit.
+4. After each move, run the characterization tests and the full suite. Do not update snapshots. Do not change the 17-key payload order, retry counts, or merge precedence.
+5. If you discover a pre-existing bug, record it in the task report and leave it for a separate fix.
+6. Keep every new file under 300 lines. Update imports to use the facade or narrow modules, never internal files from outside sync/.
+7. Report the module map, line counts, test results, and any bugs found.</pre></div>
+      </div>
+    </article>
+
+    <article class="task p2" id="task-sta-02">
+      <div class="task-head">
+        <div class="task-id">STA-02</div>
+        <div class="task-title">Replace the hard-coded payload with a sync registry</div>
+        <div class="task-meta">
+          <span class="badge pri-2">P2 high</span>
+          <span class="badge">Effort M</span>
+          <span class="badge ms">M2 Decompose</span>
+          <span class="badge">Requires STA-01</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <h5>Why</h5>
+        <p>The 17-key cloud payload, the reset set, and the persistence metadata repeat the same slice knowledge in several places. Adding a slice means editing multiple lists, and forgetting one produces silent data loss. A registry makes the slice the single source of truth.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li>src/shared/store/sync/registry.ts <span class="muted">(new)</span></li>
+          <li>src/shared/store/sync/payload.ts</li>
+          <li>src/shared/store/sync/index.ts</li>
+          <li>Persistence spec location established by ARCH-003</li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>Define a registry entry: slice key, cloud key, selector, serialize, deserialize, persistence spec, reset behaviour, and conflict strategy.</li>
+          <li>Populate entries for all 22 slices and 2 API caches, preserving the exact 17-key payload order as an explicit ordered array.</li>
+          <li>Derive the payload builder, the reset set, and the persistence specs from the registry. Remove duplicated lists.</li>
+          <li>Keep current behaviour for every edge case, including the retained <code>roles</code> slice and the retained <code>settings</code> and message templates.</li>
+          <li>Add a test that asserts the derived payload order and the derived reset set, and that fails when a slice is registered without a cloud entry if that is required.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li>Adding a slice requires one registry entry plus its reducer registration, nothing else.</li>
+          <li>The 17-key payload order is byte-for-byte unchanged.</li>
+          <li>No duplicated slice-key lists remain in sync or reset code.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>Introduce a sync registry for the Frontend cloud payload.
+
+Context: the 17-key payload, the 14-slice reset set, and persistence metadata duplicate knowledge about the same slices. Completed ARCH-003 already made persistence declarative; build on it rather than replacing it.
+
+1. Read src/shared/store/sync/*, the persistence specs, store.ts, and clearCloudState.
+2. Define a registry entry with: slice key, cloud key, selector, serialize, deserialize, persistence spec, reset behaviour, and conflict strategy.
+3. Register all 22 slices and 2 RTK Query caches. Preserve the exact cloud payload order: bookings, transfers, cars, providers, excursions, airlines, flights, inquiries, clients, hotels, employees, settings, savedValues, messageTemplates, cities, emailTemplates, roles.
+4. Derive the payload builder, the reset set, and persistence specs from the registry. Delete duplicate key lists. Preserve current behaviour for settings, message templates, and roles.
+5. Add tests asserting the derived payload order and reset set, and a guard for slices that require a cloud entry.
+6. Run the characterization tests without updating snapshots. Report the registry shape, lines removed, and test results.</pre></div>
+      </div>
+    </article>
+
+    <article class="task p2" id="task-sta-03">
+      <div class="task-head">
+        <div class="task-id">STA-03</div>
+        <div class="task-title">Decompose the store registration module</div>
+        <div class="task-meta">
+          <span class="badge pri-2">P2 high</span>
+          <span class="badge">Effort M</span>
+          <span class="badge ms">M2 Decompose</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <h5>Why</h5>
+        <p><code>store.ts</code> is the junction of every slice, the two API caches, middleware, persistence, and devtools. It is not as large as <code>cloudSync.ts</code>, but it changes for unrelated reasons on almost every feature. Splitting registration from configuration reduces merge conflicts and makes the store understandable.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li>src/shared/store/store.ts</li>
+          <li>src/shared/store/rootReducer.ts <span class="muted">(new)</span></li>
+          <li>src/shared/store/middleware.ts <span class="muted">(new)</span></li>
+          <li>src/shared/store/store.types.ts <span class="muted">(new)</span></li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>Move slice and API reducer registration into <code>rootReducer.ts</code>, preserving keys, order, and types.</li>
+          <li>Move middleware assembly into <code>middleware.ts</code>, keeping persistence ordering and the serializable check exactly as they are.</li>
+          <li>Export <code>RootState</code> and <code>AppDispatch</code> from a small types module and re-export them from the store entry to avoid churn.</li>
+          <li>Keep <code>store.ts</code> as the configured store factory and public entry, or replace it with <code>index.ts</code> plus a compatibility re-export.</li>
+          <li>Run typecheck and the full suite; compare reducer keys and middleware order before and after.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li>The registration module contains no middleware logic and the middleware module contains no slice imports.</li>
+          <li>Reducer keys, order, and middleware order are unchanged.</li>
+          <li>Existing imports of <code>RootState</code>, <code>AppDispatch</code>, and the store continue to work.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>Decompose src/shared/store/store.ts without changing the store contract.
+
+Context: the store combines 22 slice reducers, 2 RTK Query reducers, middleware, persistence, boot hydration, and devtools. ARCH-003/004/005 behaviours must be preserved.
+
+1. Read store.ts, persistence.ts, hydrate.ts, and the sync facade.
+2. Move reducer registration into rootReducer.ts, preserving keys and order. Move middleware assembly into middleware.ts, preserving persistence and serializable-check ordering. Put RootState and AppDispatch in store.types.ts and re-export them from the public entry.
+3. Keep a public entry that existing imports can use; if you rename store.ts, add a compatibility re-export rather than changing every importer.
+4. Capture reducer keys, reducer order, and middleware order before and after. They must be identical.
+5. Run typecheck and the full test suite. Do not modify slice logic.
+6. Report the new module map, before/after keys and middleware order, and test results.</pre></div>
+      </div>
+    </article>
+
+    <article class="task p3" id="task-sta-04">
+      <div class="task-head">
+        <div class="task-id">STA-04</div>
+        <div class="task-title">Consolidate duplicated UI components</div>
+        <div class="task-meta">
+          <span class="badge pri-3">P3 normal</span>
+          <span class="badge">Effort M</span>
+          <span class="badge ms">M2 Decompose</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <h5>Why</h5>
+        <p>Three components exist twice: <code>MoreMenu</code> in inquiries and transfers, <code>Sparkline</code> in inquiries and superadmin, and <code>DateRangeButton</code> in bookings and inquiries. The copies have already started to drift, which guarantees inconsistent behaviour and double maintenance.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li>src/shared/components/ui/MoreMenu.tsx <span class="muted">(promoted)</span></li>
+          <li>src/shared/components/charts/Sparkline.tsx <span class="muted">(promoted)</span></li>
+          <li>src/shared/components/ui/DateRangeButton.tsx <span class="muted">(promoted)</span></li>
+          <li>Feature-local copies <span class="muted">(deleted after migration)</span></li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>Compare each pair line by line and write down behavioural differences.</li>
+          <li>Design one typed API per component that covers the union of real use cases; do not add speculative props.</li>
+          <li>Promote the implementation to <code>shared</code>, including styles and tests.</li>
+          <li>Migrate each call site in a separate commit and delete its local copy only after the build passes.</li>
+          <li>Confirm keyboard behaviour, focus handling, and RTL layout for <code>MoreMenu</code> and <code>DateRangeButton</code>.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li>Each component has exactly one implementation.</li>
+          <li>All call sites use the shared import; no local duplicates remain.</li>
+          <li>Build, typecheck, and tests pass; menu and date-range behaviour is unchanged.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>Consolidate duplicated components in the Frontend.
+
+Known duplicates: MoreMenu (inquiries and transfers), Sparkline (inquiries and superadmin), DateRangeButton (bookings and inquiries).
+
+1. Locate every copy and diff them. List the behavioural differences before editing.
+2. Define one typed API per component covering the real union of use cases. Do not add speculative props.
+3. Promote each component to shared (ui for MoreMenu and DateRangeButton, charts for Sparkline), including its styles and tests.
+4. Migrate call sites one component at a time. Delete a local copy only after typecheck and build pass for that component.
+5. Check keyboard interaction, focus handling, and right-to-left layout for the menu and the date-range button.
+6. Run build, typecheck, and tests. Report call sites migrated, lines removed, and any visual difference you could not verify automatically.</pre></div>
+      </div>
+    </article>
+
+    <article class="task p3" id="task-sta-05">
+      <div class="task-head">
+        <div class="task-id">STA-05</div>
+        <div class="task-title">Split the six oversized pages</div>
+        <div class="task-meta">
+          <span class="badge pri-3">P3 normal</span>
+          <span class="badge">Effort L</span>
+          <span class="badge ms">M2 Decompose</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <h5>Why</h5>
+        <p>Six pages exceed 850 lines and combine data access, filters, tables, dialogs, and layout. They are hard to test, slow to review, and the most likely place for the next regression. The client and employee profiles are near-parallel and should converge on shared primitives.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li>src/features/superadmin/pages/SuperAdminAgenciesPage.tsx <span class="muted">1,187</span></li>
+          <li>src/features/superadmin/pages/SuperAdminAnnouncementsPage.tsx <span class="muted">1,075</span></li>
+          <li>src/features/clients/pages/ClientProfilePage.tsx <span class="muted">1,028</span></li>
+          <li>src/features/employees/pages/EmployeeProfilePage.tsx <span class="muted">960</span></li>
+          <li>src/features/superadmin/pages/SuperAdminOverviewPage.tsx <span class="muted">939</span></li>
+          <li>src/features/superadmin/pages/SuperAdminCompaniesPage.tsx <span class="muted">921</span></li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>For each page, identify three seams: data and derived state (hook), repeated UI sections (components), and transient dialogs or drawers.</li>
+          <li>Extract a feature-local hook for data access and memoized selectors; keep the page as composition only.</li>
+          <li>Extract table, filter bar, and dialog components into the feature’s <code>components/</code> folder.</li>
+          <li>Do one page per commit, in this order: Overview, Announcements, Agencies, Companies, ClientProfile, EmployeeProfile.</li>
+          <li>After the two profile pages are split, compare their extracted sections and promote genuinely shared profile primitives to <code>shared</code>.</li>
+          <li>Preserve routes, URL parameters, permissions, and all user-visible behaviour.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li>Each page is under 450 lines and contains no business-logic branch longer than the page’s composition role requires.</li>
+          <li>No new cross-feature imports; any shared code is promoted deliberately.</li>
+          <li>Routes and permissions are unchanged; build and tests pass after each page.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>Split the six largest Frontend pages, one page per commit.
+
+Targets and current sizes: SuperAdminOverviewPage.tsx 939, SuperAdminAnnouncementsPage.tsx 1,075, SuperAdminAgenciesPage.tsx 1,187, SuperAdminCompaniesPage.tsx 921, ClientProfilePage.tsx 1,028, EmployeeProfilePage.tsx 960.
+
+1. For the page you are working on, read the whole file and its feature folder. Identify data access, repeated UI sections, and dialogs.
+2. Extract a feature-local hook for data and derived state. Extract table, filter bar, and dialog components into the feature components folder. The page should become composition plus layout.
+3. Preserve routes, URL parameters, permissions, loading and error states, and all user-visible behaviour.
+4. Do one page per commit in this order: Overview, Announcements, Agencies, Companies, ClientProfile, EmployeeProfile.
+5. After both profile pages are split, compare their sections and promote genuinely shared profile primitives to shared. Do not import one feature from another.
+6. After each page: run typecheck, tests, and build; report the new line count. Stop and report if a page cannot get under 450 lines without a behaviour change.</pre></div>
+      </div>
+    </article>
+
+    <article class="task p2" id="task-sta-06">
+      <div class="task-head">
+        <div class="task-id">STA-06</div>
+        <div class="task-title">Normalize the two RTK Query APIs</div>
+        <div class="task-meta">
+          <span class="badge pri-2">P2 high</span>
+          <span class="badge">Effort M</span>
+          <span class="badge ms">M2 Decompose</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <h5>Why</h5>
+        <p><code>exchangeRatesApi</code> and <code>superAdminApi</code> were added at different times. They likely differ in base query handling, auth and tenant headers, error shape, tag invalidation, and cache lifetime. That inconsistency leaks into components and duplicates error handling.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li><code>exchangeRatesApi</code> definition and endpoints</li>
+          <li><code>superAdminApi</code> definition and endpoints</li>
+          <li>src/shared/api/baseQuery.ts <span class="muted">(new, if absent)</span></li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>Document both APIs: base URL source, headers, auth, tenant scoping, error shape, tags, and cache settings.</li>
+          <li>Extract a shared base query that centralizes base URL, credentials, auth, tenant header, and error normalization.</li>
+          <li>Define a typed normalized error and a small helper for components to read it.</li>
+          <li>Preserve the superadmin tenant guard (NET-01): no endpoint may bypass tenant scoping.</li>
+          <li>Set explicit tag types and invalidation for every mutation that changes list data.</li>
+          <li>Add tests for header composition, tenant scoping, and error normalization.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li>Both APIs use the same base query and the same error shape.</li>
+          <li>Tenant scoping is covered by a test and cannot be bypassed by an endpoint.</li>
+          <li>Cache tags are documented and mutations invalidate the correct lists.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>Normalize the two RTK Query APIs in the Frontend: exchangeRatesApi and superAdminApi.
+
+Context: superadmin requests are tenant-scoped and protected by the NET-01 guard. That guard must remain in force.
+
+1. Read both API definitions and every endpoint. Document base URL source, headers, auth, tenant scoping, error shape, tag types, and cache settings.
+2. Extract a shared base query that centralizes base URL, credentials, auth, tenant header, and error normalization. Define a typed normalized error.
+3. Migrate both APIs to the shared base query without changing request or response shapes.
+4. Ensure every mutation that changes list data invalidates the correct tags. Preserve the tenant guard; add a test that an endpoint cannot bypass it.
+5. Add tests for header composition, tenant scoping, and error normalization.
+6. Run typecheck, tests, and build. Report the differences found, the unified contract, and anything intentionally left different.</pre></div>
+      </div>
+    </article>
+
+    <article class="task p2" id="task-sta-07">
+      <div class="task-head">
+        <div class="task-id">STA-07</div>
+        <div class="task-title">Make reset semantics explicit and decide the roles question</div>
+        <div class="task-meta">
+          <span class="badge pri-2">P2 high</span>
+          <span class="badge">Effort S</span>
+          <span class="badge ms">M2 Decompose</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <h5>Why</h5>
+        <p><code>clearCloudState()</code> clears 14 slices and intentionally keeps <code>settings</code> and message templates. It also currently keeps <code>roles</code>, but nothing explains whether that is deliberate. Ambiguous reset behaviour is how stale permissions survive a logout or tenant switch.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li>Reset implementation in the sync or store layer</li>
+          <li>src/shared/store/sync/registry.ts <span class="muted">(from STA-02)</span></li>
+          <li>docs/state-reset.md <span class="muted">(new)</span></li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>Enumerate every slice and classify it as cleared, retained, or conditionally retained. Include <code>settings</code>, message templates, and <code>roles</code>.</li>
+          <li>Determine the intended <code>roles</code> behaviour by reading the auth and tenant flows. Ask the product owner if it remains ambiguous; do not guess silently.</li>
+          <li>Encode the classification in the registry with named constants; remove magic lists and counts.</li>
+          <li>If <code>roles</code> should clear, update the implementation, the logout and tenant-switch paths, and the characterization tests. If it should remain, document why in code and in <code>docs/state-reset.md</code>.</li>
+          <li>Add a test asserting the exact cleared and retained sets by name, not by count.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li>The reset sets are declared once and derived everywhere else.</li>
+          <li><code>docs/state-reset.md</code> lists every slice with its behaviour and rationale.</li>
+          <li>A test fails if a slice is added without an explicit reset decision.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>Make Frontend reset semantics explicit.
+
+Context: clearCloudState currently clears 14 slices and intentionally retains settings and message templates. It also retains roles, but this is undocumented and may be accidental. Settings and message templates are intentional.
+
+1. Read the reset implementation, the auth and tenant-switch flows, and the sync registry.
+2. Enumerate every slice and classify it as cleared, retained, or conditionally retained. Include settings, message templates, and roles.
+3. Decide roles behaviour from the auth and tenant flows. If it is genuinely ambiguous, stop and report the ambiguity instead of guessing.
+4. Encode the classification once in the registry with named constants. Remove magic lists and counts.
+5. If roles should clear, update implementation, logout, tenant switch, and tests. If it should remain, document why in code and docs/state-reset.md.
+6. Add a test asserting the exact cleared and retained slice names; it must fail when a new slice lacks a decision.
+7. Report the decision, files changed, and test result.</pre></div>
+      </div>
+    </article>
+
+<article class="task p3" id="task-ui-01">
+      <div class="task-head">
+        <div class="task-id">UI-01</div>
+        <div class="task-title">Accessibility pass on shared primitives</div>
+        <div class="task-meta">
+          <span class="badge pri-3">P3 normal</span>
+          <span class="badge">Effort M</span>
+          <span class="badge ms">M3 Polish</span>
+          <span class="badge">Preserve existing UI-01 fixes</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <h5>Why</h5>
+        <p>Accessibility defects in shared primitives propagate to every screen. A missing label on an icon button or a modal without a focus trap is not a page bug; it is a design-system bug. Fix it once, at the source.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li>src/shared/components/ui/**</li>
+          <li>src/shared/components/ui/index.ts</li>
+          <li>Accessibility tests alongside each primitive</li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>Inventory the primitives: buttons, icon buttons, inputs, selects, checkboxes, modal, menu, tabs, tooltip, and toast.</li>
+          <li>Check and fix: accessible names, visible focus, keyboard activation, Escape handling, focus trap and focus return for modals, <code>aria-expanded</code> and <code>aria-controls</code> for menus and disclosures, and error association for inputs.</li>
+          <li>Verify right-to-left behaviour for directional icons and the menu.</li>
+          <li>Add keyboard-only tests for the menu and modal; add a label test for every icon-only control.</li>
+          <li>Do not regress the existing unavailable-control handling from the earlier UI-01 work.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li>Every icon-only control in shared UI has an accessible name from i18n.</li>
+          <li>Modal focus is trapped and returned; Escape closes it.</li>
+          <li>Keyboard tests pass for menu, modal, and tabs.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>Do an accessibility pass on the Frontend shared UI primitives.
+
+Context: an earlier UI-01 change already handled unavailable controls; do not regress it.
+
+1. Inventory src/shared/components/ui: buttons, icon buttons, inputs, selects, checkboxes, modal, menu, tabs, tooltip, and toast.
+2. Audit and fix accessible names, visible focus, keyboard activation, Escape handling, modal focus trap and focus return, aria-expanded and aria-controls for menus, and input error association.
+3. Check right-to-left behaviour for directional icons and the menu.
+4. Add keyboard-only tests for the menu, modal, and tabs, and a label test for every icon-only control. Use i18n keys, not hard-coded English.
+5. Run typecheck and tests. Report each primitive changed, the defects found, and anything deferred with a reason.</pre></div>
+      </div>
+    </article>
+
+    <article class="task p2" id="task-ui-02">
+      <div class="task-head">
+        <div class="task-id">UI-02</div>
+        <div class="task-title">Standardize form validation on one schema layer</div>
+        <div class="task-meta">
+          <span class="badge pri-2">P2 high</span>
+          <span class="badge">Effort L</span>
+          <span class="badge ms">M3 Polish</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <h5>Why</h5>
+        <p>Validation is split between backend-shared helpers under <code>@shared</code>, ad hoc checks in forms, and HTML attributes. Each form reports errors differently, and the same rule can disagree between creation and editing. Zod is <b>not</b> currently imported or declared (verified 2026-11-08); adopting it is a deliberate dependency decision. The alternative is to consolidate the existing helpers. Choose one approach and apply it consistently.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li>src/shared/validation/** <span class="muted">(new or consolidated)</span></li>
+          <li>Feature form components and submit handlers</li>
+          <li>i18n validation namespace</li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>Decide whether to adopt Zod or consolidate the existing validation helpers. Record the decision; if adopting Zod, add it as a runtime dependency in the same commit.</li>
+          <li>Inventory every form and list its rules, error messages, and submit-time normalization.</li>
+          <li>Create schemas per domain, with inferred input and output types. Reuse <code>@shared/validation</code> rules where they are the source of truth, but do not fork them.</li>
+          <li>Map schema issues to i18n keys and to field-level display, including RTL layout.</li>
+          <li>Migrate the highest-traffic forms first: bookings, clients, providers, and employees. One form per commit.</li>
+          <li>Add tests for the schema edge cases and for one submit path per migrated form.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li>The chosen validation approach is recorded; if Zod is chosen, it is declared as a runtime dependency.</li>
+          <li>Each migrated form has one schema as its single source of validation truth.</li>
+          <li>Submit values are typed from the schema, not hand-written duplicates.</li>
+          <li>Error messages are translatable and appear next to the correct field.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>Standardize Frontend form validation on a single schema layer.
+
+Context: zod has zero imports under src/ and is undeclared; it appears only as a transitive package-lock entry. Some validation lives in Backend/shared through the @shared alias; treat that as read-only and do not fork its rules.
+
+1. Decide whether to adopt Zod or consolidate the existing helpers. Record the decision. If adopting Zod, add it as a runtime dependency in the same commit.
+2. Inventory every form, its validation rules, error messages, and any submit-time normalization.
+3. Create schemas per domain with inferred input and output types. Reuse @shared validation helpers where they are authoritative.
+4. Map schema issues to i18n keys and field-level display that works in both LTR and RTL.
+5. Migrate one form per commit, starting with bookings, clients, providers, and employees. Preserve existing validation behaviour; if a rule changes, add a test that documents the intended change.
+6. Add schema edge-case tests and one submit-path test per migrated form.
+6. Run typecheck, tests, and build. Report forms migrated, rules that differed between create and edit, and anything left unmigrated.</pre></div>
+      </div>
+    </article>
+
+    <article class="task p3" id="task-ui-03">
+      <div class="task-head">
+        <div class="task-id">UI-03</div>
+        <div class="task-title">Standardize loading, error, and empty states</div>
+        <div class="task-meta">
+          <span class="badge pri-3">P3 normal</span>
+          <span class="badge">Effort M</span>
+          <span class="badge ms">M3 Polish</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <h5>Why</h5>
+        <p>Every list page improvises its spinner, its error banner, and its empty message. The result is inconsistent copy, inconsistent retry behaviour, and inaccessible live regions. Shared async-state primitives remove that variation.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li>src/shared/components/ui/AsyncState.tsx <span class="muted">(new)</span></li>
+          <li>src/shared/components/ui/EmptyState.tsx <span class="muted">(new)</span></li>
+          <li>src/shared/components/ui/ErrorState.tsx <span class="muted">(new)</span></li>
+          <li>src/shared/components/ui/Skeleton.tsx <span class="muted">(new)</span></li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>Inventory the existing loading, error, and empty patterns in the top ten list pages and the dashboard.</li>
+          <li>Create primitives with slots for icon, title, description, and action. Use <code>aria-live</code> for async errors and a polite busy state for loading.</li>
+          <li>Add retry support where the underlying query exposes <code>refetch</code>.</li>
+          <li>Adopt the primitives page by page, preserving existing copy through i18n keys.</li>
+          <li>Add a small test per primitive covering the accessible roles and the action callback.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li>No bespoke full-page spinner remains in the migrated pages.</li>
+          <li>Errors announce to assistive technology and expose a retry action when possible.</li>
+          <li>All copy is translatable; no hard-coded English is introduced.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>Standardize loading, error, and empty states in the Frontend.
+
+1. Inventory the patterns used by the top ten list pages and the dashboard.
+2. Create shared primitives: AsyncState, EmptyState, ErrorState, and Skeleton. Include icon, title, description, and action slots. Use aria-live for async errors and a polite busy state for loading. Support a retry callback where refetch exists.
+3. Adopt the primitives page by page, preserving existing copy through i18n keys.
+4. Add a small test per primitive for accessible roles and the action callback.
+5. Run typecheck and tests. Report pages migrated, patterns removed, and any page intentionally left alone.</pre></div>
+      </div>
+    </article>
+
+    <article class="task p2" id="task-ui-04">
+      <div class="task-head">
+        <div class="task-id">UI-04</div>
+        <div class="task-title">Audit route-level splitting and Suspense boundaries</div>
+        <div class="task-meta">
+          <span class="badge pri-2">P2 high</span>
+          <span class="badge">Effort M</span>
+          <span class="badge ms">M3 Polish</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <h5>Why</h5>
+        <p><code>App.tsx</code> declares 45 route entries. Most pages appear lazy, but the boundary placement, fallback, and error handling are inconsistent. A single top-level Suspense means one slow page blanks the shell; no fallback means a white screen.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li>src/app/App.tsx</li>
+          <li>src/app/routes.tsx <span class="muted">(optional split)</span></li>
+          <li>src/app/RouteFallback.tsx <span class="muted">(new)</span></li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>List every route, whether it is lazy, its guard, and its error boundary.</li>
+          <li>Ensure every page-level component is loaded with <code>lazy</code> plus a route-level <code>Suspense</code>, so the layout and navigation remain visible while content loads.</li>
+          <li>Use one shared fallback that matches the layout and is accessible.</li>
+          <li>Ensure each route segment has an error boundary with a recoverable action.</li>
+          <li>Optionally prefetch a route chunk on hover or focus for high-traffic destinations; keep it cancellable and non-blocking.</li>
+          <li>Compare build output chunk sizes before and after; document the largest chunks.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li>No route renders a blank screen while loading.</li>
+          <li>A thrown page error is caught by a route boundary, not the whole app.</li>
+          <li>Every page is a separate chunk unless it is tiny and intentionally grouped.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>Audit and fix route-level code splitting and Suspense in the Frontend.
+
+Context: src/app/App.tsx declares about 45 route entries. Guards include auth, roles, and the superadmin tenant guard.
+
+1. List every route with: component, lazy or eager, guard, and error handling.
+2. Ensure every page uses lazy plus a route-level Suspense so the layout and navigation stay visible during loading. Use one accessible shared fallback.
+3. Add or fix an error boundary per route segment with a recoverable action. Preserve all guards.
+4. Optionally prefetch high-traffic route chunks on hover or focus, in a cancellable and non-blocking way.
+5. Run the build and compare chunk sizes before and after. Report the largest chunks.
+6. Report routes changed, blank-screen risks removed, and any route intentionally left eager with a reason.</pre></div>
+      </div>
+    </article>
+
+    <article class="task p3" id="task-ui-05">
+      <div class="task-head">
+        <div class="task-id">UI-05</div>
+        <div class="task-title">Introduce design tokens and clean up barrels</div>
+        <div class="task-meta">
+          <span class="badge pri-3">P3 normal</span>
+          <span class="badge">Effort M</span>
+          <span class="badge ms">M3 Polish</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <h5>Why</h5>
+        <p>Seventy CSS files repeat colours, radii, shadows, and spacing as literal values, which is why the three monoliths grew. Meanwhile, shared barrels are inconsistent: charts are deliberately excluded from the UI barrel, but there is no charts barrel, so consumers reach into files directly.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li>src/shared/styles/tokens.css <span class="muted">(new)</span></li>
+          <li>src/shared/styles/index.css <span class="muted">(new or consolidated)</span></li>
+          <li>src/shared/components/charts/index.ts <span class="muted">(new)</span></li>
+          <li>src/shared/components/ui/index.ts</li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>Extract the existing palette, typography, spacing, radii, shadows, and z-index layers into CSS custom properties. Use the values already in the app; do not redesign.</li>
+          <li>Replace literal values in the highest-traffic styles with tokens, one feature at a time.</li>
+          <li>Define explicit barrels: <code>ui</code> for primitives, <code>charts</code> for chart components, and no business logic in either.</li>
+          <li>Document which imports are allowed from a barrel and which require a direct path; avoid circular re-exports.</li>
+          <li>Add a short lint rule or review checklist entry for raw colour literals in new feature CSS.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li>Tokens are documented and used by the migrated styles.</li>
+          <li>Charts have a barrel and consumers no longer deep-import chart files.</li>
+          <li>No circular barrel re-export exists.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>Introduce design tokens and fix shared barrels in the Frontend.
+
+Context: 70 CSS files repeat literal colours, spacing, radii, and shadows. The UI barrel deliberately excludes charts, and no charts barrel exists.
+
+1. Extract the existing palette, typography, spacing, radii, shadows, and z-index layers into src/shared/styles/tokens.css as CSS custom properties. Use current values; do not redesign.
+2. Replace literals with tokens in the highest-traffic styles, one feature at a time, preserving visual output.
+3. Create src/shared/components/charts/index.ts and keep ui/index.ts for primitives only. No business logic in either barrel.
+4. Document allowed barrel imports versus direct-path imports. Eliminate circular re-exports.
+5. Add a review checklist item or lightweight lint rule for raw colour literals in new feature CSS.
+6. Run build and report tokens introduced, files migrated, and any visual risk.</pre></div>
+      </div>
+    </article>
+
+    <article class="task p2" id="task-css-01">
+      <div class="task-head">
+        <div class="task-id">CSS-01</div>
+        <div class="task-title">Break up the three CSS monoliths</div>
+        <div class="task-meta">
+          <span class="badge pri-2">P2 high</span>
+          <span class="badge">Effort L</span>
+          <span class="badge ms">M3 Polish</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <h5>Why</h5>
+        <p><code>home.css</code> (2,970), <code>bookings.css</code> (2,574), and <code>bookingsPage.css</code> (1,897) are larger than most feature modules. They are slow to review, prone to specificity accidents, and impossible to attribute to a component. Splitting them is mechanical if done with the cascade in mind.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li>src/shared/components/layout/home.css <span class="muted">(2,970)</span></li>
+          <li>src/features/bookings/components/bookings.css <span class="muted">(2,574)</span></li>
+          <li>src/features/bookings/pages/bookingsPage.css <span class="muted">(1,897)</span></li>
+          <li>Feature-local <code>styles/</code> modules <span class="muted">(new)</span></li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>Map each file to the components and page regions it styles. Mark shared tokens and genuinely global selectors separately.</li>
+          <li>Split by region or component into files under 400 lines. Keep import order identical to the original cascade, because specificity and source order matter.</li>
+          <li>Extract only true tokens or resets to shared styles; do not move feature-specific selectors into global CSS.</li>
+          <li>Do one feature per commit, and verify the affected routes after each split.</li>
+          <li>Remove duplicate selectors and conflicting declarations found during the split, but record any visual change explicitly.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li>No CSS file exceeds 700 lines, and new files target 400.</li>
+          <li>Import order preserves the original cascade; affected screens look unchanged.</li>
+          <li>No feature-specific selector is moved into shared/global CSS.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>Split the three largest Frontend CSS files.
+
+Targets: src/shared/components/layout/home.css (2,970 lines), src/features/bookings/components/bookings.css (2,574), src/features/bookings/pages/bookingsPage.css (1,897). These are the actual paths verified on 2026-11-08; earlier guide versions listed src/features/home/home.css and sibling paths that no longer exist.
+
+1. Map each file to the components and page regions it styles. Identify true global selectors and tokens separately.
+2. Split by component or region into files under 400 lines. Keep import order identical to the original cascade; specificity and source order matter.
+3. Move only true tokens or resets to shared styles. Do not move feature-specific selectors into global CSS.
+4. Do one feature per commit. After each split, run the build and inspect the affected routes.
+5. Remove duplicate selectors and conflicting declarations you encounter, and report every visual change explicitly. If you cannot verify a visual change, leave the declaration in place.
+6. Report the file map, line counts, import order, and duplicate selectors removed.</pre></div>
+      </div>
+    </article>
+
+    <article class="task p3" id="task-css-02">
+      <div class="task-head">
+        <div class="task-id">CSS-02</div>
+        <div class="task-title">Establish CSS ownership and remove dead rules</div>
+        <div class="task-meta">
+          <span class="badge pri-3">P3 normal</span>
+          <span class="badge">Effort M</span>
+          <span class="badge ms">M3 Polish</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <h5>Why</h5>
+        <p>After the split, the remaining risk is ownership: two files style the same element, or a rule survives long after its component was deleted. Without an ownership map, the monoliths regrow under new names.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li>docs/css-ownership.md <span class="muted">(new)</span></li>
+          <li>Feature CSS entry points</li>
+          <li>Shared styles</li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>Define the convention: feature prefix or scoped class names, one entry stylesheet per feature, and no cross-feature selectors.</li>
+          <li>Build a rough usage report by comparing class selectors against <code>className</code> usage and dynamic class construction.</li>
+          <li>Delete rules that are provably unused, one feature at a time; keep anything referenced dynamically or by a third party.</li>
+          <li>Merge overlapping selectors between <code>src/features/bookings/components/bookings.css</code> and <code>src/features/bookings/pages/bookingsPage.css</code> into a single owner.</li>
+          <li>Document the ownership map and the review rule for adding new CSS.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li>Each feature has one documented CSS entry point.</li>
+          <li>No two feature stylesheets intentionally style the same component.</li>
+          <li>Dead-rule removal is justified by a usage check, not by guesswork.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>Establish CSS ownership and remove dead rules in the Frontend.
+
+Context: CSS-01 splits the three monoliths. This task prevents them from returning under new names.
+
+1. Define a convention: feature-prefixed or scoped class names, one entry stylesheet per feature, no cross-feature selectors.
+2. Compare class selectors against className usage and dynamic class construction. Treat dynamically constructed classes as used unless proven otherwise.
+3. Delete provably unused rules one feature at a time. Merge overlapping selectors between src/features/bookings/components/bookings.css and src/features/bookings/pages/bookingsPage.css so each component has one owner.
+4. Write docs/css-ownership.md with the entry point per feature and the rule for adding new CSS.
+5. Run the build and inspect affected screens. Report rules deleted, overlaps merged, and anything kept despite looking unused.</pre></div>
+      </div>
+    </article>
+
+    <article class="task p3" id="task-doc-01">
+      <div class="task-head">
+        <div class="task-id">DOC-01</div>
+        <div class="task-title">Record architecture decisions and close the program</div>
+        <div class="task-meta">
+          <span class="badge pri-3">P3 normal</span>
+          <span class="badge">Effort M</span>
+          <span class="badge ms">M3 Polish</span>
+        </div>
+      </div>
+      <div class="task-body">
+        <h5>Why</h5>
+        <p>Every decision in this guide will be questioned six months from now. The choices that matter most are the ones that are easy to reverse accidentally: the <code>@shared</code> contract, the sync registry, reset semantics, CSS ownership, and the toolchain floor.</p>
+        <h5>Files</h5>
+        <ul class="files">
+          <li>docs/adr/README.md <span class="muted">(new index)</span></li>
+          <li>docs/adr/ADR-001-toolchain.md</li>
+          <li>docs/adr/ADR-002-shared-contract.md</li>
+          <li>docs/adr/ADR-003-sync-registry.md</li>
+          <li>docs/adr/ADR-004-reset-semantics.md</li>
+          <li>docs/adr/ADR-005-css-ownership.md</li>
+          <li>docs/frontend-refactoring-docs.html <span class="muted">(status update)</span></li>
+        </ul>
+        <h5>Steps</h5>
+        <ol>
+          <li>For each ADR, record context, decision, consequences, and the alternatives that were rejected.</li>
+          <li>Document the supported Node and npm versions, the required scripts, and the meaning of a green <code>npm run verify</code>.</li>
+          <li>Document the <code>@shared</code> contract: which backend modules are consumed, who may change them, and how a change is coordinated.</li>
+          <li>Record the final state of every task in this guide: done, deferred, or dropped, with a one-line reason.</li>
+          <li>Update the baseline report with the final error counts and command results.</li>
+        </ol>
+        <h5>Acceptance</h5>
+        <ul>
+          <li>Five ADRs exist with context, decision, consequences, and rejected alternatives.</li>
+          <li>This guide reflects the true final status of all 30 tasks.</li>
+          <li>A new contributor can find the toolchain, shared contract, sync design, reset rules, and CSS ownership from the docs index.</li>
+        </ul>
+        <h5>Agent prompt</h5>
+        <div class="prompt-wrap"><button class="copy" type="button">Copy prompt</button><pre>Record the Frontend architecture decisions and close out the refactoring program.
+
+1. Create docs/adr/README.md as an index and write ADR-001-toolchain, ADR-002-shared-contract, ADR-003-sync-registry, ADR-004-reset-semantics, and ADR-005-css-ownership. Each ADR must include context, decision, consequences, and rejected alternatives.
+2. ADR-001: supported Node and npm versions, required scripts, and the meaning of a green npm run verify.
+3. ADR-002: which Backend/shared modules are consumed through @shared, who may change them, and how a change is coordinated and tested.
+4. Update docs/frontend-refactoring-docs.html so every task shows done, deferred, or dropped with a one-line reason.
+5. Update docs/baseline-report.md with final command results and error counts.
+6. Run npm run verify and report the final result. Do not invent completion; mark anything unfinished as deferred with a reason.</pre></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="guardrails">
+    <div class="sec-head"><span class="sec-num">07</span><h2>Guardrails &amp; definition of done</h2></div>
+    <p class="lead-in">These rules apply to every task. They exist because the repository’s core problem is not missing features; it is missing feedback.</p>
+
+    <h3>The per-task loop</h3>
+    <ol>
+      <li><b>Read before writing.</b> The agent must open every file it will touch, plus the nearest tests and the store registry.</li>
+      <li><b>State the invariant.</b> Name what must not change: payload order, reset scope, persistence order, route guards, or user-visible copy.</li>
+      <li><b>Change one axis.</b> Structure, behaviour, or formatting. Never all three in one commit.</li>
+      <li><b>Prove it.</b> Run the verification command for the task and the full guardrail suite.</li>
+      <li><b>Record it.</b> Update the task status in this document and note any deferred finding.</li>
+    </ol>
+
+    <h3>Definition of done</h3>
+    <ul class="checklist">
+      <li><code>npm run typecheck</code> passes, or the task explicitly predates strict mode and the error count is unchanged.</li>
+      <li><code>npm run lint</code> passes with zero new warnings.</li>
+      <li><code>npm test</code> passes, or the task is a harness task whose documented failures are triaged.</li>
+      <li><code>npm run build</code> succeeds.</li>
+      <li>Both English and Arabic keys remain complete for any user-visible change.</li>
+      <li>No new <code>any</code>, <code>@ts-nocheck</code>, file-level disable, or untranslated string.</li>
+      <li>The task’s own acceptance criteria are met, not merely “the code compiles”.</li>
+      <li>This document’s status table reflects reality.</li>
+    </ul>
+
+    <h3>Behaviour-change policy</h3>
+    <div class="warnbox">
+      <b>Refactors do not change behaviour</b>
+      <p>If a task reveals a bug, fix it in a separate commit with its own task ID and a test. Do not smuggle a fix into a structural change, because then a regression cannot be attributed and a rollback cannot be selective.</p>
+    </div>
+
+    <h3>Test policy</h3>
+    <ul>
+      <li>Characterization first for the state and sync layer (QUA-02); no structural change to those files before it exists.</li>
+      <li>Every moved component keeps or gains a test; every moved pure function gets a table-driven test.</li>
+      <li>Tests never call the real network or depend on real <code>localStorage</code>. Mock transport and storage.</li>
+      <li>No snapshot updates during a refactor. If a snapshot must change, the change is behavioural and needs its own justification.</li>
+      <li>Prefer a small number of meaningful assertions over broad rendering snapshots.</li>
+    </ul>
+
+    <h3>Dependency policy</h3>
+    <ul>
+      <li>Every bare import must be declared; every declared package must be imported somewhere or be a required peer.</li>
+      <li>Runtime and tooling dependencies are separated; do not hide a runtime package in devDependencies.</li>
+      <li>Pin or caret exactly one policy and apply it consistently. The lockfile is committed.</li>
+      <li>New dependencies require a one-line justification in the PR: what it replaces, and why the platform or existing code cannot do it.</li>
+    </ul>
+
+    <h3>Commit convention</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Prefix</th><th>Use</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td><code>BASE-</code>, <code>CFG-</code></td><td>Tooling and configuration</td><td><code>CFG-05: configure vite aliases and vitest</code></td></tr>
+          <tr><td><code>QUA-</code></td><td>Tests, lint rules, parity guards</td><td><code>QUA-03: add i18n key parity check</code></td></tr>
+          <tr><td><code>STA-</code></td><td>State, sync, and structure</td><td><code>STA-01: extract sync transport module</code></td></tr>
+          <tr><td><code>UI-</code>, <code>CSS-</code></td><td>User interface and styles</td><td><code>CSS-01: split bookings stylesheet</code></td></tr>
+          <tr><td><code>DOC-</code></td><td>Documentation and ADRs</td><td><code>DOC-01: add ADR index</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Rollback rules</h3>
+    <ul>
+      <li>One task per commit series, so a revert removes exactly one change.</li>
+      <li>Never combine a dependency upgrade with a source refactor.</li>
+      <li>For store and sync changes, the characterization tests are the rollback oracle: reverting must restore a green suite.</li>
+      <li>For CSS splits, keep the original file until the split is verified, then delete it in a dedicated commit.</li>
+    </ul>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="risks">
+    <div class="sec-head"><span class="sec-num">08</span><h2>Risks &amp; open decisions</h2></div>
+    <p class="lead-in">These items cannot be resolved by code alone. Each has an owner task and a default recommendation so the program does not stall.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Risk / decision</th><th>Impact</th><th>Default recommendation</th><th>Task</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Should <code>roles</code> be cleared on reset?</td>
+            <td>Stale permissions may survive logout or a tenant switch.</td>
+            <td>Clear it unless the auth flow proves roles must persist; document either choice.</td>
+            <td>STA-07</td>
+          </tr>
+          <tr>
+            <td><code>@shared</code> contract drift</td>
+            <td>Frontend builds can break on an unrelated backend change.</td>
+            <td>Treat backend modules as read-only; coordinate changes with backend tests.</td>
+            <td>CFG-01, DOC-01</td>
+          </tr>
+          <tr>
+            <td>React 19 peer compatibility</td>
+            <td>Recharts or router versions may warn or misbehave.</td>
+            <td>CFG-03 pinned current React 19 compatible majors; verify once the UTF-8 build blocker clears.</td>
+            <td>CFG-03</td>
+          </tr>
+          <tr>
+            <td>Strict-mode scope</td>
+            <td>A full strict flip creates noise and suppression pressure.</td>
+            <td>Stage the flags as written; stop at <code>strict: true</code> before considering <code>noUncheckedIndexedAccess</code>.</td>
+            <td>CFG-07</td>
+          </tr>
+          <tr>
+            <td>Pre-existing test failures</td>
+            <td>The suite may be red for reasons unrelated to new work.</td>
+            <td>Triage by category, quarantine only with an issue, never delete failing tests silently.</td>
+            <td>QUA-01</td>
+          </tr>
+          <tr>
+            <td>Cloud payload schema change</td>
+            <td>Silent data loss or stale clients.</td>
+            <td>Do not change the 17 keys during refactoring; any change needs a migration and a sync test.</td>
+            <td>STA-02</td>
+          </tr>
+          <tr>
+            <td>CSS visual regressions</td>
+            <td>Automated tests cannot see layout breakage.</td>
+            <td>Split without reordering the cascade; verify affected routes manually.</td>
+            <td>CSS-01, CSS-02</td>
+          </tr>
+          <tr>
+            <td>CI cannot see <code>Backend/shared</code></td>
+            <td>Alias resolution fails in the pipeline.</td>
+            <td>Check out the full repository and run the frontend job with <code>working-directory: Frontend</code>.</td>
+            <td>CFG-09</td>
+          </tr>
+          <tr>
+            <td>Node and npm version drift</td>
+            <td>Lockfile and build behave differently across machines.</td>
+            <td>Declare the supported versions in <code>package.json</code> engines and in ADR-001.</td>
+            <td>CFG-09, DOC-01</td>
+          </tr>
+          <tr>
+            <td>i18n intentional gaps</td>
+            <td>A strict parity check may fail on legitimate exceptions.</td>
+            <td>Keep the exception list tiny, reviewed, and reasoned; never a wildcard.</td>
+            <td>QUA-03</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <b>Escalation rule</b>
+      <p>If a task cannot meet its acceptance criteria without a product decision, stop and ask. Do not silently weaken the criteria, disable a check, or leave a half-migrated form. A documented deferral is acceptable; a hidden one is not.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="commands">
+    <div class="sec-head"><span class="sec-num">09</span><h2>Verification cheat sheet</h2></div>
+    <p class="lead-in">Run these from <code>E:\Web\AVENTRA\Frontend</code>. The commands assume the tasks above have been completed; the “expected” column describes the target state, not today’s.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Command</th><th>Purpose</th><th>Expected after M1</th></tr></thead>
+        <tbody>
+          <tr><td><code>npm ci</code></td><td>Clean, lockfile-exact install.</td><td>Succeeds; no missing peers that block build.</td></tr>
+          <tr><td><code>npm run dev</code></td><td>Start Vite.</td><td>App mounts at the root route.</td></tr>
+          <tr><td><code>npm run build</code></td><td>Production bundle.</td><td>Exits 0; entry resolves.</td></tr>
+          <tr><td><code>npm run typecheck</code></td><td><code>tsc --noEmit</code>.</td><td>Exits 0 after CFG-07.</td></tr>
+          <tr><td><code>npm run lint</code></td><td>ESLint over JS and TS.</td><td>Exits 0 with zero warnings.</td></tr>
+          <tr><td><code>npm test</code></td><td>Vitest single run.</td><td>Smoke and characterization suites green.</td></tr>
+          <tr><td><code>npm run test:watch</code></td><td>Vitest watch mode.</td><td>Used during a task.</td></tr>
+          <tr><td><code>npm run check:i18n</code></td><td>English/Arabic parity.</td><td>No unpaired keys.</td></tr>
+          <tr><td><code>npm run verify</code></td><td>Typecheck, lint, test, build.</td><td>All four green before a PR.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>One-off proofs</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Invariant</th><th>How to prove it</th></tr></thead>
+        <tbody>
+          <tr><td>Entrypoint is correct</td><td>Search <code>index.html</code> for <code>main.jsx</code>; expect zero matches, one script pointing at <code>/src/app/main.tsx</code>.</td></tr>
+          <tr><td>Aliases are declared</td><td>Search <code>tsconfig.json</code> and the Vite config for <code>@/</code> and <code>@shared/</code>; both must appear in both places.</td></tr>
+          <tr><td>Lint sees TypeScript</td><td>Run ESLint with a temporary unused variable in a <code>.tsx</code> file; it must fail, then revert.</td></tr>
+          <tr><td>Payload order is stable</td><td>Run the QUA-02 payload test; it asserts all 17 keys in order.</td></tr>
+          <tr><td>Reset scope is explicit</td><td>Run the STA-07 test; it asserts slice names, not counts.</td></tr>
+          <tr><td>No undeclared imports</td><td>Search <code>src</code> for bare imports and compare against <code>package.json</code>; the gap list must be empty.</td></tr>
+          <tr><td>i18n parity</td><td>Run <code>npm run check:i18n</code>; a temporary removed Arabic key must fail it.</td></tr>
+          <tr><td>No duplicate primitives</td><td>Search for more than one file named <code>MoreMenu</code>, <code>Sparkline</code>, or <code>DateRangeButton</code>; expect one each.</td></tr>
+          <tr><td>Dependency direction</td><td>Run lint; a temporary <code>shared</code> to <code>features</code> import must fail.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Troubleshooting</h3>
+    <h4>Build says it cannot resolve <code>/src/main.jsx</code></h4>
+    <p>On branches before CFG-02, the HTML entrypoint is stale. Do not create a <code>main.jsx</code> just to silence the error; that would fork the bootstrap.</p>
+    <h4>Build fails on invalid UTF-8 in <code>src/shared/i18n/ar/dashboard.ts</code></h4>
+    <p>After CFG-02, this is the next blocker. The file contains invalid UTF-8 at byte offset 14,163 (byte <code>0xB7</code>). Re-encode the file as UTF-8 without changing its text; do not exclude the namespace or bypass the check.</p>
+    <h4>Lint passes but the code is obviously wrong</h4>
+    <p>The flat config is still JS-only. See CFG-06. Confirm that a deliberate TSX violation is reported before trusting a green run.</p>
+    <h4>Cannot find module <code>@/…</code> or <code>@shared/…</code></h4>
+    <p>Check both the TypeScript paths and the Vite alias (CFG-01, CFG-05). Both aliases are resolved from <code>import.meta.url</code>, so they do not depend on the current working directory; confirm <code>Backend/shared</code> exists in the checkout.</p>
+    <h4>Tests fail on <code>@testing-library/jest-dom/vitest</code></h4>
+    <p>The package is declared and <code>vitest/config</code> wires <code>src/shared/test/setup.ts</code>. If it still fails, confirm the setup file path and the Vitest test block in <code>vite.config.js</code>.</p>
+    <h4>Peer-dependency warnings after install</h4>
+    <p>Record the exact package and version. Prefer a version verified against React 19 over <code>--force</code> or <code>--legacy-peer-deps</code>; document the matrix in the PR.</p>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="appendix">
+    <div class="sec-head"><span class="sec-num">10</span><h2>Appendix</h2></div>
+
+    <h3>Completed-work markers</h3>
+    <p>These labels appear in code comments and history. They are finished; do not redo them. Build on them.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Marker</th><th>What it established</th></tr></thead>
+        <tbody>
+          <tr><td>CFG-01</td><td>TypeScript config added: <code>tsconfig.json</code> (<code>@/</code>, <code>@shared/</code>), <code>tsconfig.node.json</code>, and <code>src/vite-env.d.ts</code>.</td></tr>
+          <tr><td>CFG-02</td><td>HTML entrypoint fixed to <code>/src/app/main.tsx</code>; title, meta tags, favicon, and <code>#root</code> preserved.</td></tr>
+          <tr><td>CFG-03</td><td>Seven runtime packages declared: Redux Toolkit, React Redux, React Router, Recharts, QRCode, XLSX, and lodash.debounce; lockfile regenerated.</td></tr>
+          <tr><td>CFG-04</td><td>Dev tooling and scripts added: TypeScript, Vitest, jsdom, happy-dom, Testing Library, types, and TypeScript ESLint; <code>typecheck</code>, <code>test</code>, <code>test:watch</code>, and <code>verify</code> scripts.</td></tr>
+          <tr><td>CFG-05</td><td>Vite/Vitest aliases configured with absolute paths; jsdom, jest-dom setup, globals, and test include wired in <code>vite.config.js</code>.</td></tr>
+          <tr><td>ARCH-002</td><td>Shared CRUD reducer factory with behavioural parity coverage.</td></tr>
+          <tr><td>ARCH-003</td><td>Declarative per-slice persistence metadata; removed ad-hoc storage writes.</td></tr>
+          <tr><td>ARCH-004</td><td>Pure slices and boot hydration ordering.</td></tr>
+          <tr><td>ARCH-005</td><td>Redux serializable-state checks.</td></tr>
+          <tr><td>ARCH-006</td><td>Delta sync.</td></tr>
+          <tr><td>FRONTEND-001</td><td>Booking feature split.</td></tr>
+          <tr><td>FRONTEND-004</td><td>Validation split with golden parity.</td></tr>
+          <tr><td>FRONTEND-005</td><td>Multi-tab refresh and delta-by-default behaviour.</td></tr>
+          <tr><td>BOOKING-001/002</td><td>Booking conflict handling.</td></tr>
+          <tr><td>NET-01</td><td>Superadmin tenant guard.</td></tr>
+          <tr><td>UI-01</td><td>Unavailable-control handling.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Known domain folders</h3>
+    <p>The store and cloud payload cover these domains; the feature tree mirrors them. Use this list when adding a registry entry or auditing coverage.</p>
+    <div class="grid-2">
+      <div>
+        <ul class="files">
+          <li>bookings</li>
+          <li>transfers</li>
+          <li>cars</li>
+          <li>providers</li>
+          <li>excursions</li>
+          <li>airlines</li>
+          <li>flights</li>
+          <li>inquiries</li>
+          <li>clients</li>
+          <li>hotels</li>
+          <li>employees</li>
+        </ul>
+      </div>
+      <div>
+        <ul class="files">
+          <li>cities</li>
+          <li>settings</li>
+          <li>exchangeRates</li>
+          <li>savedValues</li>
+          <li>messages</li>
+          <li>sync</li>
+          <li>auth</li>
+          <li>theme</li>
+          <li>notifications</li>
+          <li>emailTemplates</li>
+          <li>roles</li>
+        </ul>
+      </div>
+    </div>
+    <p class="small muted">Additional product folders exist beyond the slice-backed domains (for example home and superadmin). They are UI domains, not cloud-payload domains.</p>
+
+    <h3>Task dependency graph</h3>
+    <pre><code>BASE-01
+  └─ CFG-01 ─ CFG-02 ─ CFG-03 ─ CFG-04 ─ CFG-05
+       └─ CFG-06 ─ CFG-07 ─ CFG-08 ─ CFG-09 ─ CFG-10
+            └─ QUA-01 ─ QUA-02 ─ QUA-03 ─ QUA-04
+                 └─ STA-01 ─ STA-02 ─ STA-03
+                      ├─ STA-04 ─ STA-05
+                      ├─ STA-06
+                      └─ STA-07
+                           └─ UI-01..UI-05 ─ CSS-01 ─ CSS-02 ─ DOC-01</code></pre>
+    <p class="small muted">The graph shows the safe order, not a hard blocker list. STA-04 and STA-06 may run in parallel with STA-01 once QUA-02 is green; UI and CSS work should wait until M1 is complete.</p>
+
+    <h3>Glossary</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Term</th><th>Meaning in this repository</th></tr></thead>
+        <tbody>
+          <tr><td>Slice</td><td>A Redux Toolkit reducer module registered in the root store.</td></tr>
+          <tr><td>Cloud payload</td><td>The 17-key object synchronized with the backend; order is significant to the tests.</td></tr>
+          <tr><td>Reset scope</td><td>The set of slices cleared by <code>clearCloudState()</code>; currently 14, with documented retainers.</td></tr>
+          <tr><td>Persistence spec</td><td>Declarative metadata describing whether and how a slice is written to storage (ARCH-003).</td></tr>
+          <tr><td>Hydration</td><td>Restoring persisted state at boot before dependent UI reads it (ARCH-004).</td></tr>
+          <tr><td>Delta sync</td><td>Sending only changed keys instead of the full payload (ARCH-006).</td></tr>
+          <tr><td>Characterization test</td><td>A test that pins current behaviour so a refactor can prove it changed nothing.</td></tr>
+          <tr><td>False pass</td><td>A green check that examined nothing, specifically the JS-only ESLint configuration.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Document control</h3>
+    <ul class="small">
+      <li><b>Scope:</b> <code>E:\Web\AVENTRA\Frontend</code>, with read-only awareness of <code>E:\Web\AVENTRA\Backend\shared</code>.</li>
+      <li><b>Method:</b> direct repository audit; counts from source files; failures reproduced with the commands listed in section 9.</li>
+      <li><b>Baseline evidence:</b> <code>docs/baseline-report.md</code> (latest re-run 2026-11-08: Node <code>v24.18.0</code>, npm <code>11.16.0</code>, 511 TypeScript/JavaScript files with 0 parse errors, build exit 1, lint false pass at exit 0, test missing at exit 1).</li>
+      <li><b>Style reference:</b> <code>Backend/docs/backend-refactoring-docs.html</code>.</li>
+      <li><b>Maintenance:</b> update task status, the baseline report, and the ADR index whenever a task lands or is deferred.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p><b>AVENTRA Frontend Refactoring Guide</b> &middot; generated from a verified repository audit.</p>
+    <p class="small">Paths are relative to <code>Frontend/</code> unless stated otherwise. Completed-work markers (ARCH-*, FRONTEND-*, BOOKING-*, NET-01, UI-01, CFG-01, CFG-02, CFG-03, CFG-04, CFG-05) are historical and must not be redone.</p>
+  </footer>
+</div>
+
+<script>
+  document.querySelectorAll('.copy').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var pre = btn.parentElement.querySelector('pre');
+      if(!pre) return;
+      var text = pre.innerText;
+      var done = function(){
+        btn.textContent = 'Copied';
+        btn.classList.add('done');
+        setTimeout(function(){ btn.textContent = 'Copy prompt'; btn.classList.remove('done'); }, 1400);
+      };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done, function(){ fallback(text, done); });
+      } else {
+        fallback(text, done);
+      }
+    });
+  });
+  function fallback(text, done){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch(e) {}
+    document.body.removeChild(ta);
+  }
+</script>
+</body>
+</html>

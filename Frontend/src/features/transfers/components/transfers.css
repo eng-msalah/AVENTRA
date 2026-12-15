@@ -1,0 +1,873 @@
+/* ============================================================
+   Transfers module: page, filters bar, table/card list,
+   transfer form, car select. All classes prefixed xf-.
+   ============================================================ */
+
+/* --- Stats section --- */
+.xf-stats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.xf-stats__row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+@media (min-width: 640px) {
+  .xf-stats__row--3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* bp-keep: 1100px stat-card 3-up seam */
+@media (min-width: 1100px) {
+  .xf-stats__row--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 640px) {
+  .xf-stats__row--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.xf-stat {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+.xf-stat__icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-ink);
+}
+.xf-stat__icon--profit {
+  background-color: var(--color-success-soft);
+  color: var(--color-success-ink);
+}
+.xf-stat__icon--count {
+  background-color: var(--color-violet-soft);
+  color: var(--color-violet);
+}
+.xf-stat__body {
+  flex: 1;
+  min-width: 0;
+}
+.xf-stat__label {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-faint);
+}
+.xf-stat__value {
+  margin-top: var(--space-1);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+.xf-stat__sub {
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
+}
+
+/* --- Filters bar --- */
+.xf-filters {
+  padding: var(--space-4);
+}
+.xf-filters > * + * {
+  margin-top: var(--space-3);
+}
+.xf-filters__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.xf-filters__search {
+  width: 100%;
+}
+@media (min-width: 640px) {
+  .xf-filters__search {
+    width: auto;
+    min-width: 230px;
+    flex: 1 1 230px;
+  }
+}
+.xf-filters__select {
+  width: 100%;
+}
+@media (min-width: 640px) {
+  .xf-filters__select {
+    width: auto;
+    flex: 1 1 0%;
+  }
+  .xf-filters__select--service {
+    min-width: 140px;
+  }
+  .xf-filters__select--currency {
+    min-width: 130px;
+  }
+  .xf-filters__select--car {
+    min-width: 190px;
+  }
+  .xf-filters__select--driver {
+    min-width: 150px;
+  }
+}
+.xf-filters__dates {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+}
+@media (min-width: 640px) {
+  .xf-filters__dates {
+    width: auto;
+    min-width: 280px;
+    flex: 1 1 0%;
+  }
+}
+.xf-filters__date-input {
+  min-width: 0;
+}
+.xf-filters__sort {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+}
+@media (min-width: 640px) {
+  .xf-filters__sort {
+    width: auto;
+    min-width: 240px;
+    flex: 1 1 0%;
+  }
+}
+.xf-filters__sort-select {
+  flex: 1;
+  min-width: 0;
+}
+.xf-filters__dir {
+  flex-shrink: 0;
+  padding-inline: var(--space-3);
+}
+.xf-filters__dir-arrow {
+  font-size: var(--text-sm);
+  line-height: 1;
+}
+.xf-filters__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+@media (min-width: 640px) {
+  .xf-filters__footer {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+.xf-filters__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.xf-filters__count {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.xf-filters__clear {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-primary-strong);
+  background-color: transparent;
+  border: none;
+  padding: 0;
+}
+.xf-filters__clear:hover {
+  color: var(--color-primary-ink);
+}
+.xf-filters__export {
+  width: 100%;
+}
+@media (min-width: 640px) {
+  .xf-filters__export {
+    width: auto;
+  }
+}
+
+/* --- Card grid --- */
+.xf-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+@media (min-width: 640px) {
+  .xf-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1280px) {
+  .xf-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* --- Card: client identity (head) --- */
+.xf-card__client {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2_5);
+  flex: 1;
+  min-width: 0;
+}
+.xf-avatar {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-full);
+  background-image: linear-gradient(135deg, var(--color-primary), var(--color-violet));
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-on-dark);
+  box-shadow: var(--shadow-sm);
+}
+.xf-card__client-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.xf-card__client-name {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xf-card__client-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-0_5) var(--space-2_5);
+  font-size: var(--text-2xs);
+  color: var(--color-text-muted);
+}
+.xf-card__client-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.xf-card__client-meta-icon {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex: none;
+  color: var(--color-text-faint);
+}
+.xf-card__ref {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface-muted);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+/* Price: total + dual-currency only (status lives in the badge) */
+.xf-card .data-card__price .dual-money__main {
+  font-size: var(--text-lg); /* 18px */
+}
+
+/* Keep the dashed ticket separator but drop the notch circles
+   that previously poked past the card's rounded edge */
+.xf-card .data-card__perf::before,
+.xf-card .data-card__perf::after {
+  content: none;
+}
+
+/* --- Card route strip: from — time pill — to --- */
+.xf-card__route {
+  box-sizing: border-box;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-muted);
+}
+.xf-card__route-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+}
+.xf-card__route-city {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.xf-card__route-city--end {
+  flex-direction: row;
+  justify-content: flex-end;
+  text-align: end;
+}
+.xf-card__route-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex: none;
+  color: var(--color-primary);
+}
+.xf-card__route-city--end .xf-card__route-icon {
+  order: 1;
+}
+.xf-card__route-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.xf-card__route-city--end .xf-card__route-text {
+  align-items: flex-end;
+}
+.xf-card__route-label {
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
+}
+.xf-card__route-value {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.xf-card__route-mid {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1_5);
+}
+.xf-card__route-line {
+  flex: none;
+  width: 0.625rem;
+  height: 1px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--color-border-strong) 0 5px,
+    transparent 5px 9px
+  );
+}
+.xf-card__route-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary);
+  color: #ffffff;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* --- Card meta: car / driver / date / class --- */
+.xf-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-0_5);
+}
+.xf-card__meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1_5);
+  min-width: 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.xf-card__meta-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex: none;
+  color: var(--color-text-faint);
+}
+.xf-card__class {
+  margin-inline-start: auto;
+}
+
+/* --- Card chips: free / linked booking / converted inquiry --- */
+.xf-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.xf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1_5);
+  padding: var(--space-1) var(--space-2_5);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+.xf-chip__icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex: none;
+}
+.xf-chip--success {
+  border-color: var(--color-success-soft);
+  background-color: var(--color-success-soft);
+  color: var(--color-success-ink);
+}
+.xf-chip--info {
+  border-color: var(--color-primary-soft);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-ink);
+}
+a.xf-chip--info:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+.xf-chip--accent {
+  border-color: var(--accent-secondary-soft);
+  background-color: var(--accent-secondary-soft);
+  color: var(--accent-secondary-ink);
+}
+a.xf-chip--accent:hover {
+  border-color: var(--accent-secondary);
+  color: var(--accent-secondary);
+}
+
+/* --- Card foot: car line --- */
+.xf-card__car-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2_5);
+  min-width: 0;
+}
+.xf-card__car-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, #2a5079 0%, #162c49 100%);
+  color: #ffffff;
+  box-shadow: var(--shadow-sm);
+}
+.xf-card__car-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.xf-card__car-name {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xf-card__car-sub {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Actions row: primary / secondary groups + overflow menu --- */
+.xf-card .data-card__actions {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  margin-top: var(--space-1);
+  border-top: 1px solid var(--color-border);
+}
+.xf-card__actions-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1_5);
+}
+.xf-card__actions-group--primary .ex-icon-btn {
+  background-color: var(--color-surface-muted);
+  border-color: var(--color-border-strong);
+}
+.xf-card__actions-group--primary .ex-icon-btn--whatsapp {
+  color: var(--color-success-ink);
+}
+.xf-card__actions-group--primary .ex-icon-btn--invoice {
+  color: var(--color-primary-ink);
+}
+.xf-card__actions-group--primary .ex-icon-btn--whatsapp:hover {
+  background-color: var(--color-success-soft);
+  border-color: var(--color-success);
+  color: var(--color-success-ink);
+}
+.xf-card__actions-group--primary .ex-icon-btn--invoice:hover {
+  background-color: var(--color-primary-soft);
+  border-color: var(--color-primary);
+  color: var(--color-primary-ink);
+}
+.xf-card__actions-group--secondary {
+  margin-inline-start: auto;
+}
+
+/* --- Overflow menu (archive / restore / delete) --- */
+.xf-card__menu {
+  position: relative;
+  flex-shrink: 0;
+}
+.xf-card__menu-btn:hover {
+  background-color: var(--color-surface-muted);
+  color: var(--color-text);
+}
+.xf-card__menu-list {
+  position: absolute;
+  inset-block-end: calc(100% + var(--space-2));
+  inset-inline-end: 0;
+  z-index: var(--z-dropdown);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0_5);
+  min-width: 11rem;
+  padding: var(--space-1_5);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+  animation: xf-card-menu-in 0.14s ease-out;
+}
+@keyframes xf-card-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.xf-card__menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--space-2_5);
+  border: none;
+  border-radius: var(--radius);
+  background-color: transparent;
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color 0.14s ease,
+    color 0.14s ease;
+}
+.xf-card__menu-item:hover {
+  background-color: var(--color-surface-muted);
+}
+.xf-card__menu-item--danger {
+  color: var(--color-danger-ink);
+}
+.xf-card__menu-item--danger:hover {
+  background-color: var(--color-danger-soft);
+}
+
+/* --- Compact route strip on narrow cards (mirrors the stay strip) --- */
+/* bp-keep: 480/481 1px-hole seam (merging shifts integer-480 output) */
+@media (max-width: 480px) {
+  .xf-card__route-main {
+    gap: var(--space-1_5);
+  }
+  .xf-card__route-city {
+    gap: var(--space-1);
+  }
+  .xf-card__route-label {
+    font-size: var(--text-2xs);
+  }
+  .xf-card__route-value {
+    font-size: var(--text-xs);
+  }
+  .xf-card__route-icon {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+  .xf-card__route-pill {
+    padding: var(--space-0_5) var(--space-1_5);
+    font-size: var(--text-2xs);
+  }
+}
+/* Two-column cards (481 – 1199): keep compact so dates/cities fit */
+/* bp-keep: 481/1199 seam pair */
+@media (min-width: 481px) and (max-width: 1199px) {
+  .xf-card__route-main {
+    gap: var(--space-1_5);
+  }
+  .xf-card__route-city {
+    gap: var(--space-1_5);
+  }
+}
+/* Narrow boxes: line up cities on one row, pill drops centered below */
+/* bp-keep: 430px phone-portrait seam */
+@media (max-width: 430px) {
+  .xf-card__route-main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'start end'
+      'mid mid';
+    align-items: center;
+    column-gap: var(--space-3);
+    row-gap: var(--space-2_5);
+  }
+  .xf-card__route-city {
+    grid-area: start;
+  }
+  .xf-card__route-city--end {
+    grid-area: end;
+  }
+  .xf-card__route-mid {
+    grid-area: mid;
+    justify-self: center;
+  }
+}
+/* bp-keep: 641/820 tablet seam */
+@media (min-width: 641px) and (max-width: 820px) {
+  .xf-card__route-main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'start end'
+      'mid mid';
+    align-items: center;
+    column-gap: var(--space-3);
+    row-gap: var(--space-2_5);
+  }
+  .xf-card__route-city {
+    grid-area: start;
+  }
+  .xf-card__route-city--end {
+    grid-area: end;
+  }
+  .xf-card__route-mid {
+    grid-area: mid;
+    justify-self: center;
+  }
+}
+
+.xf-icon--xs {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+}
+
+/* --- Form ---
+   The transfer form uses the shared ex-form chrome (sections,
+   grids, split panels, preview, footer) from the excursions and
+   flights styles; transfer-specific bits live below. */
+
+/* --- Car select --- */
+.xf-car-select {
+  position: relative;
+}
+.xf-car-select__required {
+  color: var(--color-danger);
+  margin-inline-start: var(--space-1);
+}
+.xf-car-select__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  text-align: start;
+  cursor: pointer;
+}
+.xf-car-select__trigger--empty {
+  color: var(--color-text-faint);
+}
+.xf-car-select__trigger--filled {
+  color: var(--color-text);
+}
+.xf-car-select__trigger-value {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.xf-car-select__trigger-icon {
+  flex-shrink: 0;
+  color: var(--color-text-faint);
+}
+.xf-car-select__trigger-text {
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.xf-car-select__trigger-placeholder {
+  color: var(--color-text-faint);
+}
+.xf-car-select__chevron {
+  flex-shrink: 0;
+  color: var(--color-text-faint);
+  transition: transform 0.15s ease;
+}
+.xf-car-select__chevron--open {
+  transform: rotate(180deg);
+}
+.xf-car-select__menu {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + var(--space-1_5));
+  z-index: 40;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+}
+.xf-car-select__menu--up {
+  top: auto;
+  bottom: calc(100% + var(--space-1_5));
+}
+.xf-car-select__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  text-align: center;
+}
+.xf-car-select__empty-icon {
+  color: var(--color-border-strong);
+}
+.xf-car-select__empty-text {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.xf-car-select__empty-action {
+  min-height: 0;
+  padding-inline: var(--space-3);
+  padding-block: var(--space-1_5);
+  font-size: var(--text-xs);
+}
+.xf-car-select__search {
+  position: relative;
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-2);
+}
+.xf-car-select__search-icon {
+  position: absolute;
+  inset-inline-start: var(--space-5);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1rem;
+  height: 1rem;
+  color: var(--color-text-faint);
+  pointer-events: none;
+}
+.xf-car-select__search-input {
+  padding-inline-start: var(--space-9);
+  font-size: var(--text-sm);
+}
+.xf-car-select__list {
+  max-height: 16rem;
+  overflow-y: auto;
+  padding-block: var(--space-1);
+}
+.xf-car-select__no-result {
+  padding-inline: var(--space-4);
+  padding-block: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text-faint);
+}
+.xf-car-select__option {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-inline: var(--space-3_5);
+  padding-block: var(--space-2_5);
+  text-align: start;
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  background-color: transparent;
+  border: none;
+  transition: background-color 0.15s ease;
+}
+.xf-car-select__option:hover {
+  background-color: var(--color-surface-muted);
+}
+.xf-car-select__option--active {
+  background-color: var(--color-primary-soft);
+}
+.xf-car-select__option-body {
+  min-width: 0;
+}
+.xf-car-select__option-title {
+  display: block;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.xf-car-select__option-sub {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.xf-car-select__option-check {
+  flex-shrink: 0;
+  color: var(--color-primary-strong);
+}

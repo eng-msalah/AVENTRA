@@ -1,0 +1,45 @@
+import type { Dictionary } from '../types';
+
+/** Notifications namespace — in-app notification centre. */
+export const enNotifications = {
+  'notifications.loading': 'Loading…',
+  'notifications.loadError': 'Notifications could not be loaded. Check your connection and try again.',
+  'notifications.empty': 'No notifications yet',
+  'notifications.new': 'New',
+  'notifications.filter.all': 'All',
+  'notifications.filter.bookings': 'Bookings',
+  'notifications.filter.settlements': 'Settlements',
+  'notifications.filter.flights': 'Flights',
+  'notifications.filter.system': 'System',
+  'notifications.filterEmpty': 'No activity in this category',
+  'notifications.live': 'Live Gateway Sync',
+  'notifications.viewAllActivity': 'View All Activity',
+  'notifications.reminder': 'Check-in Reminder',
+  'notifications.created.bookings': 'New Booking',
+  'notifications.created.transfers': 'New Transfer',
+  'notifications.created.excursions': 'New Trip',
+  'notifications.created.flights': 'New Flight',
+  'notifications.scheduledFor': 'Scheduled for',
+  'notifications.bookingRef': 'Ref',
+  'notifications.netYield': 'Booking Total',
+  'notifications.markAllReadShort': 'Mark read',
+  'notifications.clearPast': 'Clear past',
+  'notifications.clearPastConfirm': 'Delete all past-dated reminders? This cannot be undone.',
+  'notifications.markAllRead': 'Mark all read',
+  'notifications.markRead': 'Mark as read',
+  'notifications.delete': 'Delete',
+  'notifications.sendReminder': 'Send WhatsApp reminder',
+  'notifications.checkIn': 'Check-in',
+  'notifications.bookedBy': 'Booked by',
+  'notifications.checkInToday': 'Check-in Today',
+  'notifications.checkInTomorrow': 'Check-in Tomorrow',
+  'notifications.checkInInDays': 'Check-in in {count} days',
+  'notifications.checkInDaysAgo': 'Check-in was {count} days ago',
+  'notifications.sendReminderToEmployee': 'Send WhatsApp reminder to booked-by employee',
+  'notifications.connecting': 'Connecting...',
+  'notifications.reconnecting': 'Reconnecting...',
+  'notifications.sendReminderToAgency': 'Send WhatsApp reminder to agency',
+} satisfies Dictionary;
+
+/** Every translation key owned by the `notifications` namespace. */
+export type EnNotificationsKey = keyof typeof enNotifications;

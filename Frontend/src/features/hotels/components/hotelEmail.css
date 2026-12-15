@@ -1,0 +1,86 @@
+/* ============================================================
+   Hotel Email module (plain CSS) — he- prefix.
+   ============================================================ */
+
+.he-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.he-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+}
+.he-banner__icon {
+  flex-shrink: 0;
+  margin-top: var(--space-0_5);
+}
+.he-banner--success {
+  background-color: var(--color-success-soft);
+  color: var(--color-success-ink);
+  border: 1px solid var(--color-success-soft);
+}
+.he-banner--warning {
+  background-color: color-mix(in srgb, var(--color-warn-soft) 40%, var(--color-surface));
+  color: var(--color-text);
+  border: 1px solid color-mix(in srgb, var(--color-warn) 30%, var(--color-border));
+}
+.he-banner--danger {
+  background-color: var(--color-danger-soft);
+  color: var(--color-danger-ink);
+  border: 1px solid var(--color-danger-soft);
+}
+
+.he-recipient {
+  padding: var(--space-2) 0;
+}
+.he-recipient__name {
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-sm);
+}
+.he-recipient__ref {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.he-single-email {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  padding: var(--space-2) 0;
+}
+
+.he-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+}
+
+/* Email log list (shown in BookingDetailPanel) */
+.he-log {
+  margin-top: var(--space-2);
+}
+.he-log__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0_5);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--text-xs);
+}
+.he-log__item:last-child {
+  border-bottom: none;
+}
+.he-log__meta {
+  color: var(--color-text-muted);
+}
+.he-log__subject {
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}

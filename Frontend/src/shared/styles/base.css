@@ -1,0 +1,328 @@
+/* ============================================================
+   Aviora base styles — reset, normalization, typography.
+   Standalone reset + normalization layer (plain CSS, no preflight).
+   ============================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb, color-mix(in srgb, var(--color-primary) 65%, var(--color-border-strong))) var(--scrollbar-track, var(--color-surface-muted));
+}
+
+html:has(.login-page),
+.login-page,
+html:has(.tp),
+.tp {
+  --scrollbar-track: #131b2e;
+  --scrollbar-thumb: #4fdbc8;
+  --scrollbar-thumb-hover: #93ccff;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track, var(--color-surface-muted));
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--scrollbar-thumb, var(--color-primary)), var(--scrollbar-thumb-hover, var(--color-primary-strong)));
+  border: 2px solid var(--scrollbar-track, var(--color-surface-muted));
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover, var(--color-primary));
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+html[data-theme-pending] body {
+  visibility: hidden;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  /* Overflow guardrail: long unbroken tokens wrap instead of pushing the page
+     sideways. `break-word` (not `anywhere`) leaves intrinsic sizes untouched. */
+  overflow-wrap: break-word;
+  overflow-x: hidden;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Use the centralized Arabic face across RTL surfaces. Icons are inline SVGs,
+   so they don't need a dedicated glyph font. */
+[dir='rtl'],
+[dir='rtl'] * {
+  font-family: var(--font-el-messiri);
+}
+
+/* Overflow guardrail: raster media can never exceed its container and keeps its
+   aspect ratio (svg keeps its explicit dimensions so inline icons are unaffected). */
+img,
+picture,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* Icons rendered by the shared Msi component are inline SVGs sized at 1em,
+   so they follow the surrounding font-size just like the old glyph font. */
+.app-icon {
+  display: inline-block;
+  vertical-align: middle;
+  width: 1em;
+  height: 1em;
+  line-height: 1;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+  outline: none;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* ------------------------------------------------------------
+   Modern native selects — drop the OS arrow, add our own chevron
+   and theme the popup. Custom dropdown components (SelectField)
+   render above this, which is fine.
+   ------------------------------------------------------------ */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+}
+select::-ms-expand {
+  display: none;
+}
+select:not([multiple]) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a8fa0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem;
+  padding-inline-end: var(--space-8);
+}
+html[dir='rtl'] select:not([multiple]) {
+  background-position: left 0.75rem center;
+}
+/* Themed popup rows (Chrome/Safari/Edge respect hover/checked here) */
+select option {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+  padding-block: var(--space-1);
+}
+select option:disabled {
+  color: var(--color-text-faint);
+}
+select option:checked {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-ink);
+}
+select option:hover {
+  background-color: var(--color-surface-muted);
+}
+/* Compact pill/filter selects keep room for the custom chevron
+   (type-qualified so they win over the component's own padding). */
+select.bk-filter__pill-select,
+select.bk-filter__sortdir,
+select.xf-filters__select,
+select.xf-filters__sort-select,
+select.ex-filters__select,
+select.ex-filters__sort-select,
+select.ht-select,
+select.rp-select {
+  padding-inline-end: var(--space-8);
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+a {
+  color: var(--color-primary-ink);
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: var(--weight-bold);
+  line-height: 1.25;
+  color: var(--color-text);
+}
+
+::selection {
+  background-color: var(--color-primary-soft);
+  color: var(--color-text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus-visible);
+  outline-offset: 2px;
+}
+
+/* Thin, subtle scrollbar for the dark bookings master list panel */
+.dashboard-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+.dashboard-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.dashboard-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.dashboard-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: var(--radius-full);
+}
+
+/* Recharts polish */
+.recharts-tooltip-wrapper {
+  outline: none;
+}
+.recharts-default-tooltip {
+  border-radius: var(--radius-lg) !important;
+}
+
+/* Subtle slide-in for expandable table detail rows */
+@keyframes row-detail-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.row-detail {
+  animation: row-detail-in 0.18s ease-out;
+}
+
+/* Brief green flash when a field is auto-filled from a linked booking */
+@keyframes field-autofill-flash {
+  0% {
+    border-color: var(--color-success);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.35);
+    background-color: rgba(16, 185, 129, 0.08);
+  }
+  100% {
+    border-color: inherit;
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+    background-color: transparent;
+  }
+}
+.field-flash {
+  animation: field-autofill-flash 1.6s ease-out;
+}
+
+/* Spinner ring rotation is a native SVG <animateTransform> (see
+   Spinner in components/ui/Misc.tsx) so no CSS keyframes are needed —
+   it runs reliably regardless of CSS animation/compositor quirks. */
+
+/* Entrance fade for route content (login, app shell, superadmin panel).
+   The loading containers have their own scoped keyframes in
+   components/ui/loading.css. */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The previous full-page loading states (.loading-screen /
+   .loading-gate + the `loading-in` keyframe) were replaced by
+   LoadingScreen / LoadingGate — see components/ui/loading.css. */
+
+@media print {
+  html,
+  body {
+    background-color: #ffffff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  img,
+  svg {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+
+/* ============================================================
+   RTL (Arabic) - mirror directional icons.
+
+   `Msi`-rendered icons carry their original symbol name in a
+   `data-icon` attribute, so the whole app's directional
+   arrows/chevrons/paper-planes flip here in one place.
+   Non-directional glyphs (expand_more, swap_horiz, sort
+   arrows, media controls) are deliberately absent, and components
+   that already mirror their own icon collapse to a single
+   `scaleX(-1)` because only one `transform` declaration can win.
+   ============================================================ */
+[dir='rtl'] [data-icon='arrow_forward'],
+[dir='rtl'] [data-icon='arrow_back'],
+[dir='rtl'] [data-icon='chevron_right'],
+[dir='rtl'] [data-icon='chevron_left'],
+[dir='rtl'] [data-icon='arrow_forward_ios'],
+[dir='rtl'] [data-icon='arrow_back_ios'],
+[dir='rtl'] [data-icon='keyboard_arrow_right'],
+[dir='rtl'] [data-icon='keyboard_arrow_left'],
+[dir='rtl'] [data-icon='dock_to_left'],
+[dir='rtl'] [data-icon='send'] {
+  transform: scaleX(-1);
+}

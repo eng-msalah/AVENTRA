@@ -1,0 +1,3393 @@
+{
+  "clients": {
+    "states": [
+      {
+        "clients": [
+          {
+            "_id": "cl1",
+            "fullName": "Ada",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "cl2",
+            "fullName": "Bob",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "clients": [
+          {
+            "_id": "cl3",
+            "fullName": "Cleo",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "cl1",
+            "fullName": "Ada",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "cl2",
+            "fullName": "Bob",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "clients": [
+          {
+            "_id": "cl3",
+            "fullName": "Cleo",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "cl1",
+            "fullName": "Ada Lovelace",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "cl2",
+            "fullName": "Bob",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "clients": [
+          {
+            "_id": "cl3",
+            "fullName": "Cleo",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "cl1",
+            "fullName": "Ada Lovelace",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "cl2",
+            "fullName": "Bob",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "clients": [
+          {
+            "_id": "cl3",
+            "fullName": "Cleo",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "cl1",
+            "fullName": "Ada Lovelace",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "cl2",
+            "fullName": "Bob",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "clients": [
+          {
+            "_id": "cl3",
+            "fullName": "Cleo",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "cl1",
+            "fullName": "Ada Lovelace",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "cl2",
+            "fullName": "Bob",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "clients": [
+          {
+            "_id": "cl3",
+            "fullName": "Cleo",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "cl1",
+            "fullName": "Ada Lovelace",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "cl2",
+            "fullName": "Bob",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "clients": [
+          {
+            "_id": "cl1",
+            "fullName": "Ada Lovelace",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "cl2",
+            "fullName": "Bob",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "clients": [
+          {
+            "_id": "cl1",
+            "fullName": "Ada Lovelace",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "cl2",
+            "fullName": "Bob",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "clients": [
+          {
+            "_id": "cl9",
+            "fullName": "Zed",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          }
+        ]
+      }
+    ],
+    "actionTypes": [
+      "clients/addClient",
+      "clients/updateClient",
+      "clients/updateClient",
+      "clients/archiveClient",
+      "clients/restoreClient",
+      "clients/archiveClient",
+      "clients/deleteClient",
+      "clients/deleteClient",
+      "clients/hydrateClients"
+    ]
+  },
+  "providers": {
+    "states": [
+      {
+        "providers": [
+          {
+            "_id": "pr1",
+            "name": "Nile Tours",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "pr2",
+            "name": "Delta Travel",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "providers": [
+          {
+            "_id": "pr3",
+            "name": "Sinai Fun",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "pr1",
+            "name": "Nile Tours",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "pr2",
+            "name": "Delta Travel",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "providers": [
+          {
+            "_id": "pr3",
+            "name": "Sinai Fun",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "pr1",
+            "name": "Nile Tours Ltd",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "pr2",
+            "name": "Delta Travel",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "providers": [
+          {
+            "_id": "pr3",
+            "name": "Sinai Fun",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "pr1",
+            "name": "Nile Tours Ltd",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "pr2",
+            "name": "Delta Travel",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "providers": [
+          {
+            "_id": "pr3",
+            "name": "Sinai Fun",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "pr1",
+            "name": "Nile Tours Ltd",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "pr2",
+            "name": "Delta Travel",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "providers": [
+          {
+            "_id": "pr3",
+            "name": "Sinai Fun",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "pr1",
+            "name": "Nile Tours Ltd",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "pr2",
+            "name": "Delta Travel",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "providers": [
+          {
+            "_id": "pr3",
+            "name": "Sinai Fun",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "pr1",
+            "name": "Nile Tours Ltd",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "pr2",
+            "name": "Delta Travel",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "providers": [
+          {
+            "_id": "pr1",
+            "name": "Nile Tours Ltd",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "pr2",
+            "name": "Delta Travel",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "providers": [
+          {
+            "_id": "pr1",
+            "name": "Nile Tours Ltd",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "pr2",
+            "name": "Delta Travel",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "providers": [
+          {
+            "_id": "pr9",
+            "name": "Z",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          }
+        ]
+      }
+    ],
+    "actionTypes": [
+      "providers/addProvider",
+      "providers/updateProvider",
+      "providers/updateProvider",
+      "providers/archiveProvider",
+      "providers/restoreProvider",
+      "providers/archiveProvider",
+      "providers/deleteProvider",
+      "providers/deleteProvider",
+      "providers/hydrateProviders"
+    ]
+  },
+  "hotels": {
+    "states": [
+      {
+        "hotels": [
+          {
+            "_id": "ho1",
+            "name": "Pyramids Hotel",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ho2",
+            "name": "Nile Hilton",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "hotels": [
+          {
+            "_id": "ho3",
+            "name": "Red Sea Resort",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ho1",
+            "name": "Pyramids Hotel",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ho2",
+            "name": "Nile Hilton",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "hotels": [
+          {
+            "_id": "ho3",
+            "name": "Red Sea Resort",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ho1",
+            "name": "Pyramids Hotel & Spa",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ho2",
+            "name": "Nile Hilton",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "hotels": [
+          {
+            "_id": "ho3",
+            "name": "Red Sea Resort",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ho1",
+            "name": "Pyramids Hotel & Spa",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ho2",
+            "name": "Nile Hilton",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "hotels": [
+          {
+            "_id": "ho3",
+            "name": "Red Sea Resort",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ho1",
+            "name": "Pyramids Hotel & Spa",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ho2",
+            "name": "Nile Hilton",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "hotels": [
+          {
+            "_id": "ho3",
+            "name": "Red Sea Resort",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ho1",
+            "name": "Pyramids Hotel & Spa",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ho2",
+            "name": "Nile Hilton",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "hotels": [
+          {
+            "_id": "ho3",
+            "name": "Red Sea Resort",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ho1",
+            "name": "Pyramids Hotel & Spa",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ho2",
+            "name": "Nile Hilton",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "hotels": [
+          {
+            "_id": "ho1",
+            "name": "Pyramids Hotel & Spa",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ho2",
+            "name": "Nile Hilton",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "hotels": [
+          {
+            "_id": "ho1",
+            "name": "Pyramids Hotel & Spa",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ho2",
+            "name": "Nile Hilton",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "hotels": [
+          {
+            "_id": "ho9",
+            "name": "Z",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          }
+        ]
+      }
+    ],
+    "actionTypes": [
+      "hotels/addHotel",
+      "hotels/updateHotel",
+      "hotels/updateHotel",
+      "hotels/archiveHotel",
+      "hotels/restoreHotel",
+      "hotels/archiveHotel",
+      "hotels/deleteHotel",
+      "hotels/deleteHotel",
+      "hotels/hydrateHotels"
+    ]
+  },
+  "employees": {
+    "states": [
+      {
+        "employees": [
+          {
+            "_id": "em1",
+            "name": "Sam",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "em2",
+            "name": "Lina",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "employees": [
+          {
+            "_id": "em3",
+            "name": "Omar",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "em1",
+            "name": "Sam",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "em2",
+            "name": "Lina",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "employees": [
+          {
+            "_id": "em3",
+            "name": "Omar",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "em1",
+            "name": "Sammy",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "em2",
+            "name": "Lina",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "employees": [
+          {
+            "_id": "em3",
+            "name": "Omar",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "em1",
+            "name": "Sammy",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "em2",
+            "name": "Lina",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "employees": [
+          {
+            "_id": "em3",
+            "name": "Omar",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "em1",
+            "name": "Sammy",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "em2",
+            "name": "Lina",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "employees": [
+          {
+            "_id": "em3",
+            "name": "Omar",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "em1",
+            "name": "Sammy",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "em2",
+            "name": "Lina",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "employees": [
+          {
+            "_id": "em3",
+            "name": "Omar",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "em1",
+            "name": "Sammy",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "em2",
+            "name": "Lina",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "employees": [
+          {
+            "_id": "em1",
+            "name": "Sammy",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "em2",
+            "name": "Lina",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "employees": [
+          {
+            "_id": "em1",
+            "name": "Sammy",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "em2",
+            "name": "Lina",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "employees": [
+          {
+            "_id": "em9",
+            "name": "Z",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          }
+        ]
+      }
+    ],
+    "actionTypes": [
+      "employees/addEmployee",
+      "employees/updateEmployee",
+      "employees/updateEmployee",
+      "employees/archiveEmployee",
+      "employees/restoreEmployee",
+      "employees/archiveEmployee",
+      "employees/deleteEmployee",
+      "employees/deleteEmployee",
+      "employees/hydrateEmployees"
+    ]
+  },
+  "airlines": {
+    "states": [
+      {
+        "airlines": [
+          {
+            "_id": "al1",
+            "name": "EgyptAir",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "al2",
+            "name": "Nile Air",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "airlines": [
+          {
+            "_id": "al3",
+            "name": "Air Cairo",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "al1",
+            "name": "EgyptAir",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "al2",
+            "name": "Nile Air",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "airlines": [
+          {
+            "_id": "al3",
+            "name": "Air Cairo",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "al1",
+            "name": "EgyptAir Intl",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "al2",
+            "name": "Nile Air",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "airlines": [
+          {
+            "_id": "al3",
+            "name": "Air Cairo",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "al1",
+            "name": "EgyptAir Intl",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "al2",
+            "name": "Nile Air",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "airlines": [
+          {
+            "_id": "al3",
+            "name": "Air Cairo",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "al1",
+            "name": "EgyptAir Intl",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "al2",
+            "name": "Nile Air",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "airlines": [
+          {
+            "_id": "al3",
+            "name": "Air Cairo",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "al1",
+            "name": "EgyptAir Intl",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "al2",
+            "name": "Nile Air",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "airlines": [
+          {
+            "_id": "al3",
+            "name": "Air Cairo",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "al1",
+            "name": "EgyptAir Intl",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "al2",
+            "name": "Nile Air",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "airlines": [
+          {
+            "_id": "al1",
+            "name": "EgyptAir Intl",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "al2",
+            "name": "Nile Air",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "airlines": [
+          {
+            "_id": "al1",
+            "name": "EgyptAir Intl",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "al2",
+            "name": "Nile Air",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "airlines": [
+          {
+            "_id": "al9",
+            "name": "Z",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          }
+        ]
+      }
+    ],
+    "actionTypes": [
+      "airlines/addAirline",
+      "airlines/updateAirline",
+      "airlines/updateAirline",
+      "airlines/archiveAirline",
+      "airlines/restoreAirline",
+      "airlines/archiveAirline",
+      "airlines/deleteAirline",
+      "airlines/deleteAirline",
+      "airlines/hydrateAirlines"
+    ]
+  },
+  "emailTemplates": {
+    "states": [
+      {
+        "emailTemplates": [
+          {
+            "_id": "et1",
+            "name": "Welcome",
+            "subject": "Hi",
+            "body": "Hello",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "et2",
+            "name": "Invoice",
+            "subject": "Bill",
+            "body": "Pay",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "emailTemplates": [
+          {
+            "_id": "et3",
+            "name": "Reminder",
+            "subject": "Ping",
+            "body": "Tick",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "et1",
+            "name": "Welcome",
+            "subject": "Hi",
+            "body": "Hello",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "et2",
+            "name": "Invoice",
+            "subject": "Bill",
+            "body": "Pay",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "emailTemplates": [
+          {
+            "_id": "et3",
+            "name": "Reminder",
+            "subject": "Ping",
+            "body": "Tick",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "et1",
+            "name": "Welcome v2",
+            "subject": "Hi",
+            "body": "Hello",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "et2",
+            "name": "Invoice",
+            "subject": "Bill",
+            "body": "Pay",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "emailTemplates": [
+          {
+            "_id": "et3",
+            "name": "Reminder",
+            "subject": "Ping",
+            "body": "Tick",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "et1",
+            "name": "Welcome v2",
+            "subject": "Hi",
+            "body": "Hello",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "et2",
+            "name": "Invoice",
+            "subject": "Bill",
+            "body": "Pay",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "emailTemplates": [
+          {
+            "_id": "et3",
+            "name": "Reminder",
+            "subject": "Ping",
+            "body": "Tick",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "et1",
+            "name": "Welcome v2",
+            "subject": "Hi",
+            "body": "Hello",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "et2",
+            "name": "Invoice",
+            "subject": "Bill",
+            "body": "Pay",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "emailTemplates": [
+          {
+            "_id": "et3",
+            "name": "Reminder",
+            "subject": "Ping",
+            "body": "Tick",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "et1",
+            "name": "Welcome v2",
+            "subject": "Hi",
+            "body": "Hello",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "et2",
+            "name": "Invoice",
+            "subject": "Bill",
+            "body": "Pay",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "emailTemplates": [
+          {
+            "_id": "et3",
+            "name": "Reminder",
+            "subject": "Ping",
+            "body": "Tick",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "et1",
+            "name": "Welcome v2",
+            "subject": "Hi",
+            "body": "Hello",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "et2",
+            "name": "Invoice",
+            "subject": "Bill",
+            "body": "Pay",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "emailTemplates": [
+          {
+            "_id": "et1",
+            "name": "Welcome v2",
+            "subject": "Hi",
+            "body": "Hello",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "et2",
+            "name": "Invoice",
+            "subject": "Bill",
+            "body": "Pay",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "emailTemplates": [
+          {
+            "_id": "et1",
+            "name": "Welcome v2",
+            "subject": "Hi",
+            "body": "Hello",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "et2",
+            "name": "Invoice",
+            "subject": "Bill",
+            "body": "Pay",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "emailTemplates": [
+          {
+            "_id": "et9",
+            "name": "Z",
+            "subject": "",
+            "body": "",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          }
+        ]
+      }
+    ],
+    "actionTypes": [
+      "emailTemplates/addEmailTemplate",
+      "emailTemplates/updateEmailTemplate",
+      "emailTemplates/updateEmailTemplate",
+      "emailTemplates/archiveEmailTemplate",
+      "emailTemplates/restoreEmailTemplate",
+      "emailTemplates/archiveEmailTemplate",
+      "emailTemplates/deleteEmailTemplate",
+      "emailTemplates/deleteEmailTemplate",
+      "emailTemplates/hydrateEmailTemplates"
+    ]
+  },
+  "cities": {
+    "states": [
+      {
+        "cities": [
+          {
+            "_id": "ci1",
+            "nameEn": "Paris"
+          },
+          {
+            "_id": "ci2",
+            "nameEn": "Rome"
+          }
+        ]
+      },
+      {
+        "cities": [
+          {
+            "_id": "ci1",
+            "nameEn": "Paris"
+          },
+          {
+            "_id": "ci2",
+            "nameEn": "Rome"
+          },
+          {
+            "_id": "ci3",
+            "nameEn": "Cairo"
+          }
+        ]
+      },
+      {
+        "cities": [
+          {
+            "_id": "ci1",
+            "nameEn": "Paris FR"
+          },
+          {
+            "_id": "ci2",
+            "nameEn": "Rome"
+          },
+          {
+            "_id": "ci3",
+            "nameEn": "Cairo"
+          }
+        ]
+      },
+      {
+        "cities": [
+          {
+            "_id": "ci1",
+            "nameEn": "Paris FR"
+          },
+          {
+            "_id": "ci2",
+            "nameEn": "Rome"
+          },
+          {
+            "_id": "ci3",
+            "nameEn": "Cairo"
+          }
+        ]
+      },
+      {
+        "cities": [
+          {
+            "_id": "ci1",
+            "nameEn": "Paris FR"
+          },
+          {
+            "_id": "ci3",
+            "nameEn": "Cairo"
+          }
+        ]
+      },
+      {
+        "cities": [
+          {
+            "_id": "ci1",
+            "nameEn": "Paris FR"
+          },
+          {
+            "_id": "ci3",
+            "nameEn": "Cairo"
+          }
+        ]
+      },
+      {
+        "cities": [
+          {
+            "_id": "ci9",
+            "nameEn": "Z"
+          }
+        ]
+      },
+      {
+        "cities": [
+          {
+            "_id": "ci9",
+            "nameEn": "Z"
+          }
+        ]
+      }
+    ],
+    "actionTypes": [
+      "cities/addCity",
+      "cities/updateCity",
+      "cities/updateCity",
+      "cities/deleteCity",
+      "cities/deleteCity",
+      "cities/hydrateCities",
+      "cities/hydrateCities"
+    ]
+  },
+  "bookings": {
+    "states": [
+      {
+        "bookings": [
+          {
+            "_id": "bk1",
+            "clientName": "Ada",
+            "hotelName": "H1",
+            "bookingNumber": "1111111111",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "bk2",
+            "clientName": "Bob",
+            "hotelName": "H2",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "bookings": [
+          {
+            "_id": "bk3",
+            "clientName": "Cleo",
+            "hotelName": "H3",
+            "bookingNumber": "2222222222",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "bk1",
+            "clientName": "Ada",
+            "hotelName": "H1",
+            "bookingNumber": "1111111111",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "bk2",
+            "clientName": "Bob",
+            "hotelName": "H2",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "bookings": [
+          {
+            "_id": "bk4",
+            "clientName": "Dan",
+            "hotelName": "H4",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "bookingNumber": "6562305898"
+          },
+          {
+            "_id": "bk3",
+            "clientName": "Cleo",
+            "hotelName": "H3",
+            "bookingNumber": "2222222222",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "bk1",
+            "clientName": "Ada",
+            "hotelName": "H1",
+            "bookingNumber": "1111111111",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "bk2",
+            "clientName": "Bob",
+            "hotelName": "H2",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "bookings": [
+          {
+            "_id": "bk4",
+            "clientName": "Dan",
+            "hotelName": "H4",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "bookingNumber": "6562305898"
+          },
+          {
+            "_id": "bk3",
+            "clientName": "Cleo",
+            "hotelName": "H3",
+            "bookingNumber": "2222222222",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "bk1",
+            "clientName": "Ada K",
+            "hotelName": "H1",
+            "bookingNumber": "1111111111",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "bk2",
+            "clientName": "Bob",
+            "hotelName": "H2",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "bookings": [
+          {
+            "_id": "bk4",
+            "clientName": "Dan",
+            "hotelName": "H4",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "bookingNumber": "6562305898"
+          },
+          {
+            "_id": "bk3",
+            "clientName": "Cleo",
+            "hotelName": "H3",
+            "bookingNumber": "2222222222",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "bk1",
+            "clientName": "Ada K",
+            "hotelName": "H1",
+            "bookingNumber": "1111111111",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "bk2",
+            "clientName": "Bob",
+            "hotelName": "H2",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "bookings": [
+          {
+            "_id": "bk4",
+            "clientName": "Dan",
+            "hotelName": "H4",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "bookingNumber": "6562305898"
+          },
+          {
+            "_id": "bk3",
+            "clientName": "Cleo",
+            "hotelName": "H3",
+            "bookingNumber": "2222222222",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "bk1",
+            "clientName": "Ada K",
+            "hotelName": "H1",
+            "bookingNumber": "1111111111",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "bk2",
+            "clientName": "Bob",
+            "hotelName": "H2",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "bookings": [
+          {
+            "_id": "bk4",
+            "clientName": "Dan",
+            "hotelName": "H4",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "bookingNumber": "6562305898"
+          },
+          {
+            "_id": "bk3",
+            "clientName": "Cleo",
+            "hotelName": "H3",
+            "bookingNumber": "2222222222",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "bk1",
+            "clientName": "Ada K",
+            "hotelName": "H1",
+            "bookingNumber": "1111111111",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "bk2",
+            "clientName": "Bob",
+            "hotelName": "H2",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "bookings": [
+          {
+            "_id": "bk4",
+            "clientName": "Dan",
+            "hotelName": "H4",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "bookingNumber": "6562305898"
+          },
+          {
+            "_id": "bk3",
+            "clientName": "Cleo",
+            "hotelName": "H3",
+            "bookingNumber": "2222222222",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "bk1",
+            "clientName": "Ada K",
+            "hotelName": "H1",
+            "bookingNumber": "1111111111",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "bk2",
+            "clientName": "Bob",
+            "hotelName": "H2",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "bookings": [
+          {
+            "_id": "bk4",
+            "clientName": "Dan",
+            "hotelName": "H4",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "bookingNumber": "6562305898"
+          },
+          {
+            "_id": "bk1",
+            "clientName": "Ada K",
+            "hotelName": "H1",
+            "bookingNumber": "1111111111",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "bk2",
+            "clientName": "Bob",
+            "hotelName": "H2",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "bookings": [
+          {
+            "_id": "bk4",
+            "clientName": "Dan",
+            "hotelName": "H4",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "bookingNumber": "6562305898"
+          },
+          {
+            "_id": "bk1",
+            "clientName": "Ada K",
+            "hotelName": "H1",
+            "bookingNumber": "1111111111",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "bk2",
+            "clientName": "Bob",
+            "hotelName": "H2",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "bookings": [
+          {
+            "_id": "bk9",
+            "clientName": "Z",
+            "hotelName": "H",
+            "bookingNumber": "9999999999",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          }
+        ]
+      }
+    ],
+    "actionTypes": [
+      "bookings/addBooking",
+      "bookings/addBooking",
+      "bookings/updateBooking",
+      "bookings/updateBooking",
+      "bookings/archiveBooking",
+      "bookings/restoreBooking",
+      "bookings/archiveBooking",
+      "bookings/deleteBooking",
+      "bookings/deleteBooking",
+      "bookings/hydrateBookings"
+    ]
+  },
+  "transfers": {
+    "states": [
+      {
+        "transfers": [
+          {
+            "_id": "tr1",
+            "carId": "car1",
+            "transferNumber": "3333333333",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr2",
+            "carId": "car2",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr3",
+            "carId": "car1",
+            "transferNumber": "5555555555",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "transfers": [
+          {
+            "_id": "tr4",
+            "carId": "car9",
+            "transferNumber": "4444444444",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr1",
+            "carId": "car1",
+            "transferNumber": "3333333333",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr2",
+            "carId": "car2",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr3",
+            "carId": "car1",
+            "transferNumber": "5555555555",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "transfers": [
+          {
+            "_id": "tr5",
+            "carId": "car8",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "transferNumber": "6562305898"
+          },
+          {
+            "_id": "tr4",
+            "carId": "car9",
+            "transferNumber": "4444444444",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr1",
+            "carId": "car1",
+            "transferNumber": "3333333333",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr2",
+            "carId": "car2",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr3",
+            "carId": "car1",
+            "transferNumber": "5555555555",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "transfers": [
+          {
+            "_id": "tr5",
+            "carId": "car8",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "transferNumber": "6562305898"
+          },
+          {
+            "_id": "tr4",
+            "carId": "car9",
+            "transferNumber": "4444444444",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr1",
+            "carId": "car5",
+            "transferNumber": "3333333333",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr2",
+            "carId": "car2",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr3",
+            "carId": "car1",
+            "transferNumber": "5555555555",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "transfers": [
+          {
+            "_id": "tr5",
+            "carId": "car8",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "transferNumber": "6562305898"
+          },
+          {
+            "_id": "tr4",
+            "carId": "car9",
+            "transferNumber": "4444444444",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr1",
+            "carId": "car5",
+            "transferNumber": "3333333333",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr2",
+            "carId": "car2",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr3",
+            "carId": "car1",
+            "transferNumber": "5555555555",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "transfers": [
+          {
+            "_id": "tr5",
+            "carId": "car8",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "transferNumber": "6562305898"
+          },
+          {
+            "_id": "tr4",
+            "carId": "car9",
+            "transferNumber": "4444444444",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr1",
+            "carId": "car5",
+            "transferNumber": "3333333333",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr2",
+            "carId": "car2",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr3",
+            "carId": "car1",
+            "transferNumber": "5555555555",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "transfers": [
+          {
+            "_id": "tr5",
+            "carId": "car8",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "transferNumber": "6562305898"
+          },
+          {
+            "_id": "tr4",
+            "carId": "car9",
+            "transferNumber": "4444444444",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr1",
+            "carId": "car5",
+            "transferNumber": "3333333333",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr2",
+            "carId": "car2",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr3",
+            "carId": "car1",
+            "transferNumber": "5555555555",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "transfers": [
+          {
+            "_id": "tr5",
+            "carId": "car8",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "transferNumber": "6562305898"
+          },
+          {
+            "_id": "tr4",
+            "carId": "car9",
+            "transferNumber": "4444444444",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr1",
+            "carId": "car5",
+            "transferNumber": "3333333333",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr2",
+            "carId": "car2",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr3",
+            "carId": "car1",
+            "transferNumber": "5555555555",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "transfers": [
+          {
+            "_id": "tr5",
+            "carId": "car8",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "transferNumber": "6562305898"
+          },
+          {
+            "_id": "tr4",
+            "carId": "car9",
+            "transferNumber": "4444444444",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr1",
+            "carId": "car5",
+            "transferNumber": "3333333333",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr2",
+            "carId": "car2",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr3",
+            "carId": "",
+            "transferNumber": "5555555555",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "transfers": [
+          {
+            "_id": "tr5",
+            "carId": "car8",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "transferNumber": "6562305898"
+          },
+          {
+            "_id": "tr4",
+            "carId": "car9",
+            "transferNumber": "4444444444",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr1",
+            "carId": "car5",
+            "transferNumber": "3333333333",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr2",
+            "carId": "car2",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr3",
+            "carId": "",
+            "transferNumber": "5555555555",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "transfers": [
+          {
+            "_id": "tr5",
+            "carId": "car8",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "transferNumber": "6562305898"
+          },
+          {
+            "_id": "tr1",
+            "carId": "car5",
+            "transferNumber": "3333333333",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr2",
+            "carId": "car2",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr3",
+            "carId": "",
+            "transferNumber": "5555555555",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "transfers": [
+          {
+            "_id": "tr5",
+            "carId": "car8",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "transferNumber": "6562305898"
+          },
+          {
+            "_id": "tr1",
+            "carId": "car5",
+            "transferNumber": "3333333333",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr2",
+            "carId": "car2",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          },
+          {
+            "_id": "tr3",
+            "carId": "",
+            "transferNumber": "5555555555",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "transfers": [
+          {
+            "_id": "tr9",
+            "carId": "c",
+            "transferNumber": "9999999999",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          }
+        ]
+      }
+    ],
+    "actionTypes": [
+      "transfers/addTransfer",
+      "transfers/addTransfer",
+      "transfers/updateTransfer",
+      "transfers/updateTransfer",
+      "transfers/archiveTransfer",
+      "transfers/restoreTransfer",
+      "transfers/archiveTransfer",
+      "transfers/detachCar",
+      "transfers/detachCar",
+      "transfers/deleteTransfer",
+      "transfers/deleteTransfer",
+      "transfers/hydrateTransfers"
+    ]
+  },
+  "excursions": {
+    "states": [
+      {
+        "excursions": [
+          {
+            "_id": "ex1",
+            "excursionNumber": "6666666666",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ex2",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "excursions": [
+          {
+            "_id": "ex3",
+            "excursionNumber": "7777777777",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ex1",
+            "excursionNumber": "6666666666",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ex2",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "excursions": [
+          {
+            "_id": "ex4",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "excursionNumber": "6562305898"
+          },
+          {
+            "_id": "ex3",
+            "excursionNumber": "7777777777",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ex1",
+            "excursionNumber": "6666666666",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ex2",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "excursions": [
+          {
+            "_id": "ex4",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "excursionNumber": "6562305898"
+          },
+          {
+            "_id": "ex3",
+            "excursionNumber": "7777777777",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ex1",
+            "excursionNumber": "6666666666",
+            "name": "Nile",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ex2",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "excursions": [
+          {
+            "_id": "ex4",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "excursionNumber": "6562305898"
+          },
+          {
+            "_id": "ex3",
+            "excursionNumber": "7777777777",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ex1",
+            "excursionNumber": "6666666666",
+            "name": "Nile",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ex2",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "excursions": [
+          {
+            "_id": "ex4",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "excursionNumber": "6562305898"
+          },
+          {
+            "_id": "ex3",
+            "excursionNumber": "7777777777",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ex1",
+            "excursionNumber": "6666666666",
+            "name": "Nile",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ex2",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "excursions": [
+          {
+            "_id": "ex4",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "excursionNumber": "6562305898"
+          },
+          {
+            "_id": "ex3",
+            "excursionNumber": "7777777777",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ex1",
+            "excursionNumber": "6666666666",
+            "name": "Nile",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ex2",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "excursions": [
+          {
+            "_id": "ex4",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "excursionNumber": "6562305898"
+          },
+          {
+            "_id": "ex3",
+            "excursionNumber": "7777777777",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ex1",
+            "excursionNumber": "6666666666",
+            "name": "Nile",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ex2",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "excursions": [
+          {
+            "_id": "ex4",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "excursionNumber": "6562305898"
+          },
+          {
+            "_id": "ex1",
+            "excursionNumber": "6666666666",
+            "name": "Nile",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ex2",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "excursions": [
+          {
+            "_id": "ex4",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "excursionNumber": "6562305898"
+          },
+          {
+            "_id": "ex1",
+            "excursionNumber": "6666666666",
+            "name": "Nile",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "ex2",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "excursions": [
+          {
+            "_id": "ex9",
+            "excursionNumber": "9999999999",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          }
+        ]
+      }
+    ],
+    "actionTypes": [
+      "excursions/addExcursion",
+      "excursions/addExcursion",
+      "excursions/updateExcursion",
+      "excursions/updateExcursion",
+      "excursions/archiveExcursion",
+      "excursions/restoreExcursion",
+      "excursions/archiveExcursion",
+      "excursions/deleteExcursion",
+      "excursions/deleteExcursion",
+      "excursions/hydrateExcursions"
+    ]
+  },
+  "flights": {
+    "states": [
+      {
+        "flights": [
+          {
+            "_id": "fl1",
+            "flightNumber": "1234567890",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "fl2",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "flights": [
+          {
+            "_id": "fl3",
+            "flightNumber": "2345678901",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "fl1",
+            "flightNumber": "1234567890",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "fl2",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "flights": [
+          {
+            "_id": "fl4",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "flightNumber": "6562305898"
+          },
+          {
+            "_id": "fl3",
+            "flightNumber": "2345678901",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "fl1",
+            "flightNumber": "1234567890",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "fl2",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "flights": [
+          {
+            "_id": "fl4",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "flightNumber": "6562305898"
+          },
+          {
+            "_id": "fl3",
+            "flightNumber": "2345678901",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "fl1",
+            "flightNumber": "1234567890",
+            "airline": "MS",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "fl2",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "flights": [
+          {
+            "_id": "fl4",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "flightNumber": "6562305898"
+          },
+          {
+            "_id": "fl3",
+            "flightNumber": "2345678901",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "fl1",
+            "flightNumber": "1234567890",
+            "airline": "MS",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "fl2",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "flights": [
+          {
+            "_id": "fl4",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "flightNumber": "6562305898"
+          },
+          {
+            "_id": "fl3",
+            "flightNumber": "2345678901",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "fl1",
+            "flightNumber": "1234567890",
+            "airline": "MS",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "fl2",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "flights": [
+          {
+            "_id": "fl4",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "flightNumber": "6562305898"
+          },
+          {
+            "_id": "fl3",
+            "flightNumber": "2345678901",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "fl1",
+            "flightNumber": "1234567890",
+            "airline": "MS",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "fl2",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "flights": [
+          {
+            "_id": "fl4",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "flightNumber": "6562305898"
+          },
+          {
+            "_id": "fl3",
+            "flightNumber": "2345678901",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "fl1",
+            "flightNumber": "1234567890",
+            "airline": "MS",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "fl2",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "flights": [
+          {
+            "_id": "fl4",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "flightNumber": "6562305898"
+          },
+          {
+            "_id": "fl1",
+            "flightNumber": "1234567890",
+            "airline": "MS",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "fl2",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "flights": [
+          {
+            "_id": "fl4",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "flightNumber": "6562305898"
+          },
+          {
+            "_id": "fl1",
+            "flightNumber": "1234567890",
+            "airline": "MS",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "fl2",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "flights": [
+          {
+            "_id": "fl9",
+            "flightNumber": "9999999999",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          }
+        ]
+      }
+    ],
+    "actionTypes": [
+      "flights/addFlight",
+      "flights/addFlight",
+      "flights/updateFlight",
+      "flights/updateFlight",
+      "flights/archiveFlight",
+      "flights/restoreFlight",
+      "flights/archiveFlight",
+      "flights/deleteFlight",
+      "flights/deleteFlight",
+      "flights/hydrateFlights"
+    ]
+  },
+  "cars": {
+    "states": [
+      {
+        "cars": [
+          {
+            "_id": "car1",
+            "name": "Van",
+            "operationalCosts": [],
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "car2",
+            "name": "Sedan",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "cars": [
+          {
+            "_id": "car3",
+            "name": "Bus",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "car1",
+            "name": "Van",
+            "operationalCosts": [],
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "car2",
+            "name": "Sedan",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "cars": [
+          {
+            "_id": "car3",
+            "name": "Bus",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "car1",
+            "name": "Van XL",
+            "operationalCosts": [],
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "car2",
+            "name": "Sedan",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "cars": [
+          {
+            "_id": "car3",
+            "name": "Bus",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "car1",
+            "name": "Van XL",
+            "operationalCosts": [],
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "car2",
+            "name": "Sedan",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "cars": [
+          {
+            "_id": "car3",
+            "name": "Bus",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "car1",
+            "name": "Van XL",
+            "operationalCosts": [],
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "car2",
+            "name": "Sedan",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "cars": [
+          {
+            "_id": "car3",
+            "name": "Bus",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "car1",
+            "name": "Van XL",
+            "operationalCosts": [],
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "car2",
+            "name": "Sedan",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "cars": [
+          {
+            "_id": "car3",
+            "name": "Bus",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "car1",
+            "name": "Van XL",
+            "operationalCosts": [],
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "car2",
+            "name": "Sedan",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "cars": [
+          {
+            "_id": "car3",
+            "name": "Bus",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "car1",
+            "name": "Van XL",
+            "operationalCosts": [
+              {
+                "id": "oc1",
+                "label": "Fuel",
+                "amount": 100
+              }
+            ],
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          },
+          {
+            "_id": "car2",
+            "name": "Sedan",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "cars": [
+          {
+            "_id": "car3",
+            "name": "Bus",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "operationalCosts": [
+              {
+                "id": "oc2",
+                "label": "Toll",
+                "amount": 20
+              }
+            ],
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          },
+          {
+            "_id": "car1",
+            "name": "Van XL",
+            "operationalCosts": [
+              {
+                "id": "oc1",
+                "label": "Fuel",
+                "amount": 100
+              }
+            ],
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          },
+          {
+            "_id": "car2",
+            "name": "Sedan",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "cars": [
+          {
+            "_id": "car3",
+            "name": "Bus",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "operationalCosts": [
+              {
+                "id": "oc2",
+                "label": "Toll",
+                "amount": 20
+              }
+            ],
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          },
+          {
+            "_id": "car1",
+            "name": "Van XL",
+            "operationalCosts": [
+              {
+                "id": "oc1",
+                "label": "Fuel",
+                "amount": 120
+              }
+            ],
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          },
+          {
+            "_id": "car2",
+            "name": "Sedan",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "cars": [
+          {
+            "_id": "car3",
+            "name": "Bus",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "operationalCosts": [
+              {
+                "id": "oc2",
+                "label": "Toll",
+                "amount": 20
+              }
+            ],
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          },
+          {
+            "_id": "car1",
+            "name": "Van XL",
+            "operationalCosts": [
+              {
+                "id": "oc1",
+                "label": "Fuel",
+                "amount": 120
+              }
+            ],
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          },
+          {
+            "_id": "car2",
+            "name": "Sedan",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "cars": [
+          {
+            "_id": "car3",
+            "name": "Bus",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "operationalCosts": [
+              {
+                "id": "oc2",
+                "label": "Toll",
+                "amount": 20
+              }
+            ],
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          },
+          {
+            "_id": "car1",
+            "name": "Van XL",
+            "operationalCosts": [],
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          },
+          {
+            "_id": "car2",
+            "name": "Sedan",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "cars": [
+          {
+            "_id": "car3",
+            "name": "Bus",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "operationalCosts": [
+              {
+                "id": "oc2",
+                "label": "Toll",
+                "amount": 20
+              }
+            ],
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          },
+          {
+            "_id": "car1",
+            "name": "Van XL",
+            "operationalCosts": [],
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          },
+          {
+            "_id": "car2",
+            "name": "Sedan",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "cars": [
+          {
+            "_id": "car1",
+            "name": "Van XL",
+            "operationalCosts": [],
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          },
+          {
+            "_id": "car2",
+            "name": "Sedan",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "cars": [
+          {
+            "_id": "car1",
+            "name": "Van XL",
+            "operationalCosts": [],
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          },
+          {
+            "_id": "car2",
+            "name": "Sedan",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "cars": [
+          {
+            "_id": "car9",
+            "name": "Z",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          }
+        ]
+      }
+    ],
+    "actionTypes": [
+      "cars/addCar",
+      "cars/updateCar",
+      "cars/updateCar",
+      "cars/archiveCar",
+      "cars/restoreCar",
+      "cars/archiveCar",
+      "cars/addOperationalCost",
+      "cars/addOperationalCost",
+      "cars/updateOperationalCost",
+      "cars/updateOperationalCost",
+      "cars/removeOperationalCost",
+      "cars/removeOperationalCost",
+      "cars/deleteCar",
+      "cars/deleteCar",
+      "cars/hydrateCars"
+    ]
+  },
+  "inquiries": {
+    "states": [
+      {
+        "inquiries": [
+          {
+            "_id": "iq1",
+            "clientName": "Ada",
+            "status": "new",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "iq2",
+            "clientName": "Bob",
+            "status": "contacted",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "inquiries": [
+          {
+            "_id": "iq3",
+            "clientName": "Cleo",
+            "status": "new",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "iq1",
+            "clientName": "Ada",
+            "status": "new",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "iq2",
+            "clientName": "Bob",
+            "status": "contacted",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "inquiries": [
+          {
+            "_id": "iq3",
+            "clientName": "Cleo",
+            "status": "new",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "iq1",
+            "clientName": "Ada",
+            "status": "contacted",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "iq2",
+            "clientName": "Bob",
+            "status": "contacted",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "inquiries": [
+          {
+            "_id": "iq3",
+            "clientName": "Cleo",
+            "status": "new",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "iq1",
+            "clientName": "Ada",
+            "status": "contacted",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "iq2",
+            "clientName": "Bob",
+            "status": "contacted",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "inquiries": [
+          {
+            "_id": "iq3",
+            "clientName": "Cleo",
+            "status": "new",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "iq1",
+            "clientName": "Ada",
+            "status": "contacted",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "updatedAt": "2026-01-01T00:00:00.000Z",
+            "archived": true
+          },
+          {
+            "_id": "iq2",
+            "clientName": "Bob",
+            "status": "contacted",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": true
+          }
+        ]
+      },
+      {
+        "inquiries": [
+          {
+            "_id": "iq3",
+            "clientName": "Cleo",
+            "status": "new",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "iq1",
+            "clientName": "Ada",
+            "status": "contacted",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "updatedAt": "2026-01-01T00:00:00.000Z",
+            "archived": true
+          },
+          {
+            "_id": "iq2",
+            "clientName": "Bob",
+            "status": "contacted",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "inquiries": [
+          {
+            "_id": "iq3",
+            "clientName": "Cleo",
+            "status": "new",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "iq1",
+            "clientName": "Ada",
+            "status": "contacted",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "updatedAt": "2026-01-01T00:00:00.000Z",
+            "archived": true
+          },
+          {
+            "_id": "iq2",
+            "clientName": "Bob",
+            "status": "contacted",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "inquiries": [
+          {
+            "_id": "iq3",
+            "clientName": "Cleo",
+            "status": "new",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          },
+          {
+            "_id": "iq1",
+            "clientName": "Ada",
+            "status": "contacted",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "updatedAt": "2026-01-01T00:00:00.000Z",
+            "archived": true
+          },
+          {
+            "_id": "iq2",
+            "clientName": "Bob",
+            "status": "lost",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z",
+            "lostReason": "price"
+          }
+        ]
+      },
+      {
+        "inquiries": [
+          {
+            "_id": "iq3",
+            "clientName": "Cleo",
+            "status": "won",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          },
+          {
+            "_id": "iq1",
+            "clientName": "Ada",
+            "status": "contacted",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "updatedAt": "2026-01-01T00:00:00.000Z",
+            "archived": true
+          },
+          {
+            "_id": "iq2",
+            "clientName": "Bob",
+            "status": "lost",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z",
+            "lostReason": "price"
+          }
+        ]
+      },
+      {
+        "inquiries": [
+          {
+            "_id": "iq3",
+            "clientName": "Cleo",
+            "status": "contacted",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          },
+          {
+            "_id": "iq1",
+            "clientName": "Ada",
+            "status": "contacted",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "updatedAt": "2026-01-01T00:00:00.000Z",
+            "archived": true
+          },
+          {
+            "_id": "iq2",
+            "clientName": "Bob",
+            "status": "lost",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z",
+            "lostReason": "price"
+          }
+        ]
+      },
+      {
+        "inquiries": [
+          {
+            "_id": "iq3",
+            "clientName": "Cleo",
+            "status": "contacted",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          },
+          {
+            "_id": "iq1",
+            "clientName": "Ada",
+            "status": "contacted",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "updatedAt": "2026-01-01T00:00:00.000Z",
+            "archived": true
+          },
+          {
+            "_id": "iq2",
+            "clientName": "Bob",
+            "status": "lost",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z",
+            "lostReason": "price"
+          }
+        ]
+      },
+      {
+        "inquiries": [
+          {
+            "_id": "iq3",
+            "clientName": "Cleo",
+            "status": "contacted",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          },
+          {
+            "_id": "iq1",
+            "clientName": "Ada",
+            "status": "won",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "updatedAt": "2026-01-01T00:00:00.000Z",
+            "archived": true,
+            "converted": {
+              "kind": "booking",
+              "id": "bk1"
+            }
+          },
+          {
+            "_id": "iq2",
+            "clientName": "Bob",
+            "status": "lost",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z",
+            "lostReason": "price"
+          }
+        ]
+      },
+      {
+        "inquiries": [
+          {
+            "_id": "iq3",
+            "clientName": "Cleo",
+            "status": "contacted",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          },
+          {
+            "_id": "iq1",
+            "clientName": "Ada",
+            "status": "won",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "updatedAt": "2026-01-01T00:00:00.000Z",
+            "archived": true,
+            "converted": {
+              "kind": "booking",
+              "id": "bk1"
+            }
+          },
+          {
+            "_id": "iq2",
+            "clientName": "Bob",
+            "status": "lost",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z",
+            "lostReason": "price"
+          }
+        ]
+      },
+      {
+        "inquiries": [
+          {
+            "_id": "iq1",
+            "clientName": "Ada",
+            "status": "won",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "updatedAt": "2026-01-01T00:00:00.000Z",
+            "archived": true,
+            "converted": {
+              "kind": "booking",
+              "id": "bk1"
+            }
+          },
+          {
+            "_id": "iq2",
+            "clientName": "Bob",
+            "status": "lost",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z",
+            "lostReason": "price"
+          }
+        ]
+      },
+      {
+        "inquiries": [
+          {
+            "_id": "iq1",
+            "clientName": "Ada",
+            "status": "won",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "updatedAt": "2026-01-01T00:00:00.000Z",
+            "archived": true,
+            "converted": {
+              "kind": "booking",
+              "id": "bk1"
+            }
+          },
+          {
+            "_id": "iq2",
+            "clientName": "Bob",
+            "status": "lost",
+            "createdAt": "2025-06-01T00:00:00.000Z",
+            "archived": false,
+            "updatedAt": "2026-01-01T00:00:00.000Z",
+            "lostReason": "price"
+          }
+        ]
+      },
+      {
+        "inquiries": [
+          {
+            "_id": "iq9",
+            "clientName": "Z",
+            "status": "new",
+            "createdAt": "2025-06-01T00:00:00.000Z"
+          }
+        ]
+      }
+    ],
+    "actionTypes": [
+      "inquiries/addInquiry",
+      "inquiries/updateInquiry",
+      "inquiries/updateInquiry",
+      "inquiries/archiveInquiry",
+      "inquiries/restoreInquiry",
+      "inquiries/archiveInquiry",
+      "inquiries/setInquiryStatus",
+      "inquiries/setInquiryStatus",
+      "inquiries/setInquiryStatus",
+      "inquiries/setInquiryStatus",
+      "inquiries/convertInquiry",
+      "inquiries/convertInquiry",
+      "inquiries/deleteInquiry",
+      "inquiries/deleteInquiry",
+      "inquiries/hydrateInquiries"
+    ]
+  }
+}

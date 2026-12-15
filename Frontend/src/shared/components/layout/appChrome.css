@@ -1,0 +1,281 @@
+/* ============================================================
+   App chrome — neutralization + shell geometry + breakpoint
+   behavior for the shared AppHeader / AppSidebar components.
+
+   Both components reuse the dashboard's `.dash-root` utility classes from
+   dashboardOps.css, wrapped in a `.dash-root.app-chrome-root` container.
+   `.dash-root` carries the `--c-*` palette/fonts those utilities rely on;
+   inside the shared shell the wrapper must be a zero-size transparent box so
+   only the fixed children render.
+   ============================================================ */
+
+/* `.dash-root` palette/fonts stay in scope; the wrapper itself must not
+   participate in layout or double the dark page background. */
+.dash-root.app-chrome-root {
+  display: block;
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+/* Shell geometry: the 256px chrome drives the standard shell offsets. */
+.app-shell {
+  --sidebar-w: 16rem;
+  --header-h: 4rem;
+}
+.app-shell.app-shell--sidebar-collapsed {
+  --sidebar-w: 5.5rem;
+}
+
+/* ::-- the shared header (`.dash-root` wrapper around the shared
+   `<header>`) ----------------------------------------------------------
+   The header is pinned to the left edge of the shell so it clears the fixed
+   256px sidebar; keep `left` in lock-step with the shell's sidebar width,
+   falling back when the header is not wrapped by the shared shell. */
+.dash-root.app-chrome-root header {
+  left: var(--sidebar-w, 16rem);
+  transition: left 0.2s ease, right 0.2s ease;
+}
+@media (min-width: 1024px) {
+  .dash-root.app-chrome-root .app-chrome-sidebar:not(.app-chrome-sidebar--mobile) {
+    width: var(--sidebar-w, 16rem);
+    transition: width 0.2s ease;
+  }
+}
+
+/* Below the desktop seam the sidebar is hidden and opened as a drawer from
+   the header's hamburger, so the header spans the full viewport. */
+@media (max-width: 1023.98px) {
+  .app-shell .dash-root.app-chrome-root header {
+    left: 0;
+  }
+}
+
+/* Mobile hamburger. The drawer can never paint on desktop: it is only mounted
+   below 1024px, and this rule guarantees it stays hidden if a stale
+   `mobileOpen` state ever tried to mount it here.
+
+   The hamburger's own size is owned here (44×44 wherever it is visible — it
+   opens a full-screen drawer, so it keeps the phone touch-target size up to
+   the shell breakpoint). Both rules must be scoped under
+   `.dash-root.app-chrome-root` (0,3,0) to out-specify the dashboard's scoped
+   utilities `.dash-root .flex` / `.dash-root .w-9` (0,2,0) in
+   dashboardOps.css. */
+.dash-root.app-chrome-root .app-chrome-header__menu {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+@media (min-width: 1024px) {
+  .dash-root.app-chrome-root .app-chrome-header__menu {
+    display: none;
+  }
+  .dash-root.app-chrome-root .app-chrome-sidebar--mobile {
+    display: none;
+  }
+}
+
+/* ::-- the shared sidebar --------------------------------------------------
+   All layout/theme comes from the dashboard's utility classes on the element
+   itself (`w-64`, `bg-surface-container-lowest`, ...), so the base rule only
+   adds what those don't cover: hidden scrollbars + `overflow-x`. */
+.app-chrome-sidebar {
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.app-chrome-sidebar::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+/* ---------- Desktop icon-only state ---------- */
+.dash-root.app-chrome-root .app-chrome-sidebar--collapsed .app-chrome-sidebar__body {
+  padding-inline: 0.5rem;
+}
+.dash-root.app-chrome-root .app-chrome-sidebar--collapsed .app-chrome-sidebar__header {
+  justify-content: center;
+  padding-inline: 0;
+}
+.dash-root.app-chrome-root .app-chrome-sidebar--collapsed .app-chrome-sidebar__brand {
+  width: 100%;
+  justify-content: center;
+  padding-inline: 0;
+}
+.dash-root.app-chrome-root .app-chrome-sidebar--collapsed .app-chrome-sidebar__brand-copy,
+.dash-root.app-chrome-root .app-chrome-sidebar--collapsed .app-chrome-sidebar__status,
+.dash-root.app-chrome-root .app-chrome-sidebar--collapsed .app-chrome-sidebar__section-label,
+.dash-root.app-chrome-root .app-chrome-sidebar--collapsed .app-chrome-sidebar__label,
+.dash-root.app-chrome-root .app-chrome-sidebar--collapsed .app-chrome-sidebar__identity-copy,
+.dash-root.app-chrome-root .app-chrome-sidebar--collapsed .app-chrome-sidebar__sync-text {
+  display: none;
+}
+.dash-root.app-chrome-root .app-chrome-sidebar--collapsed .app-chrome-sidebar__link {
+  min-height: 2.5rem;
+  justify-content: center;
+  gap: 0;
+  padding-inline: 0;
+}
+.dash-root.app-chrome-root .app-chrome-sidebar--collapsed .app-chrome-sidebar__footer {
+  padding: 0.75rem 0.5rem;
+  gap: 0.5rem;
+}
+.dash-root.app-chrome-root .app-chrome-sidebar--collapsed .app-chrome-sidebar__footer-row {
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.dash-root.app-chrome-root .app-chrome-sidebar--collapsed .app-chrome-sidebar__sync {
+  justify-content: center;
+  width: 100%;
+  padding: 0.375rem 0;
+}
+.dash-root.app-chrome-root .app-chrome-sidebar--collapsed .app-chrome-sidebar__logout {
+  width: 100%;
+  min-height: 2.5rem;
+  gap: 0;
+  padding-inline: 0;
+}
+
+/* ---------- Mobile drawer ---------- */
+/* Backdrop sits under the drawer but above the fixed header (z-40). */
+.app-chrome-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  background-color: rgb(16 18 27 / 0.5);
+  animation: app-chrome-fade 0.2s ease both;
+}
+/* `w-64` (16rem) would tie the plain single-class width, so the drawer width
+   is scoped under the wrapper to win the cascade. */
+.dash-root.app-chrome-root .app-chrome-sidebar--mobile {
+  width: 18rem;
+  max-width: 85vw;
+  z-index: 45;
+  box-shadow: 12px 0 40px rgb(0 0 0 / 0.4);
+  animation: app-chrome-drawer 0.25s ease both;
+}
+.app-chrome-sidebar--mobile .app-chrome-drawer__close {
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+}
+
+/* The ConflictBanner panel sits directly under the fixed header. */
+.app-topbar-area {
+  top: var(--header-h);
+  z-index: 35;
+}
+
+/* ::-- sidebar responsive behavior (every page) -------------------------
+   Below the desktop seam the sidebar is never shown inline — it is opened as
+   a drawer from the header's hamburger. The drawer variant itself is exempt. */
+@media (max-width: 1023.98px) {
+  .app-shell .dash-root.app-chrome-root > aside:not(.app-chrome-sidebar--mobile) {
+    display: none;
+  }
+}
+
+/* ::-- phone header (<640px) ----------------------------------------------
+   Single 4rem row: the hamburger replaces the language pill so the brand line
+   and the controls share one line. The language switch stays reachable on
+   wider screens, and every header control meets the 44px touch target. */
+@media (max-width: 639.98px) {
+  .app-shell .dash-root.app-chrome-root header > div {
+    flex-wrap: nowrap;
+    height: 4rem;
+    gap: 0.5rem;
+    padding-inline: 0.75rem;
+  }
+  .app-shell .dash-root.app-chrome-root header > div > div:first-child {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .app-shell .dash-root.app-chrome-root header > div > div:first-child > div:first-of-type {
+    min-width: 0;
+    max-width: 100%;
+    padding-inline: 0.5rem;
+  }
+  .app-shell .dash-root.app-chrome-root header > div > div:first-child > div:first-of-type > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .app-shell .dash-root.app-chrome-root header > div > div:last-child {
+    justify-content: flex-end;
+    gap: 0.375rem;
+  }
+  /* Language pill is dropped on phones so the single row stays compact. */
+  .app-shell .dash-root.app-chrome-root header > div > div:last-child > button:nth-of-type(1) {
+    display: none;
+  }
+  .app-shell .dash-root.app-chrome-root header > div > div:last-child > a {
+    width: 2.25rem;
+    padding-inline: 0;
+    font-size: 0;
+  }
+
+  /* Every header control ≥44×44 on phones. `min-*` wins over the utilities'
+     `width`/`height`, so the 36px pills only grow here, never at ≥640px. */
+  .dash-root.app-chrome-root header > div > div:first-child > button,
+  .dash-root.app-chrome-root header > div > div:last-child > button,
+  .dash-root.app-chrome-root header > div > div:last-child > div > button,
+  .dash-root.app-chrome-root header > div > div:last-child > a {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@keyframes app-chrome-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes app-chrome-drawer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+/* ============================================================
+   RTL (Arabic) — the chrome is built from physical left-* utilities
+   (fixed top-0 left-64 right-0, aside left-0 border-r), so under
+   `html[dir='rtl']` the fixed geometry is mirrored here instead of relying
+   on the inherited direction. Content pages already mirror on their own.
+   ============================================================ */
+
+/* Sidebar (and the mobile drawer) anchor to the inline-end edge. */
+html[dir='rtl'] .dash-root.app-chrome-root > aside {
+  left: auto;
+  right: 0;
+  border-right-width: 0;
+  border-left-width: 1px;
+}
+
+/* Header spans the viewport from the edge to the sidebar on the right. */
+html[dir='rtl'] .dash-root.app-chrome-root header {
+  left: 0;
+  right: var(--sidebar-w, 16rem);
+}
+
+/* Below the desktop seam the sidebar is hidden (drawer only), so the header
+   spans the full viewport width. */
+@media (max-width: 1023.98px) {
+  html[dir='rtl'] .app-shell .dash-root.app-chrome-root header {
+    left: 0;
+    right: 0;
+  }
+}
+
+/* The drawer slides in from the right and casts its shadow on the left. The
+   selector must out-specify the base `.dash-root.app-chrome-root
+   .app-chrome-sidebar--mobile` shorthand (which sets the LTR animation). */
+html[dir='rtl'] .dash-root.app-chrome-root .app-chrome-sidebar--mobile {
+  box-shadow: -12px 0 40px rgb(0 0 0 / 0.4);
+  animation-name: app-chrome-drawer-rtl;
+}
+@keyframes app-chrome-drawer-rtl {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}

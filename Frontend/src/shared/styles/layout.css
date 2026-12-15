@@ -1,0 +1,182 @@
+/* ============================================================
+   Aviora shared layout primitives.
+   Purpose-named classes only (no utility mini-classes).
+   ============================================================ */
+
+/* Full page wrapper: light-gray canvas with responsive padding */
+.page {
+  width: min(100%, 1600px);
+  min-height: calc(100vh - 4rem);
+  margin-inline: auto;
+  background-color: var(--color-bg);
+  padding: var(--space-3);
+}
+@media (min-width: 640px) {
+  .page {
+    padding: var(--space-4);
+  }
+}
+@media (min-width: 768px) {
+  .page {
+    padding: var(--space-6);
+  }
+}
+@media (min-width: 1024px) {
+  .page {
+    padding: var(--space-8);
+  }
+}
+
+/* Vertical rhythm between page sections */
+.page > * + * {
+  margin-top: var(--space-5);
+}
+
+/* Page header: back button + title block on the start side, actions on the end */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.page-header__start {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  flex: 1 1 16rem;
+}
+.page-header__title {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-black);
+  color: var(--color-text);
+  word-break: break-word;
+}
+@media (min-width: 640px) {
+  .page-header__title {
+    font-size: var(--text-2xl);
+  }
+}
+.page-header__subtitle {
+  margin-top: var(--space-0_5);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  white-space: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (min-width: 640px) {
+  .page-header__subtitle {
+    font-size: var(--text-base);
+    white-space: nowrap;
+  }
+}
+.page-header__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+@media (max-width: 479.98px) {
+  .page-header {
+    align-items: flex-start;
+  }
+
+  .page-header__start {
+    flex-basis: 100%;
+  }
+
+  .page-header__actions {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .page-header__actions > * {
+    flex: 1 1 auto;
+  }
+}
+
+/* Card: white rounded surface with soft shadow used by every panel */
+.card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+.card--flat {
+  box-shadow: none;
+}
+.card--hover:hover {
+  box-shadow: var(--shadow-lg);
+  border-color: var(--color-border-strong);
+}
+
+/* Generic centered-flex container (empty states, confirmations) */
+.flex-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* Vertical rhythm stack: consistent gap between page sections */
+.stack > * + * {
+  margin-top: var(--space-6);
+}
+
+/* Two-column grid used by dashboard charts / summary cards */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+}
+@media (min-width: 1024px) {
+  .grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.grid-2 > .span-2 {
+  grid-column: span 1;
+}
+@media (min-width: 1024px) {
+  .grid-2 > .span-2 {
+    grid-column: span 2;
+  }
+}
+
+/* Responsive summary-card grid */
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+@media (min-width: 640px) {
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+}
+@media (min-width: 1280px) {
+  .summary-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+.summary-grid--4 {
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+@media (min-width: 640px) {
+  .summary-grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+}
+@media (min-width: 1280px) {
+  .summary-grid--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

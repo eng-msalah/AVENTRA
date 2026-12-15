@@ -1,0 +1,7 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`superadmin sparkline rendering characterization > announcements keeps its rendered markup 1`] = `"<svg class="sah-spark sah-spark--primary" viewBox="0 0 200 36" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M0.0 32.0 L100.0 4.0 L200.0 18.0" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path><path d="M0.0 32.0 L100.0 4.0 L200.0 18.0 L200.0 36 L0 36 Z" fill="currentColor" fill-opacity="0.1"></path></svg>"`;
+
+exports[`superadmin sparkline rendering characterization > audit log keeps its rendered markup 1`] = `"<svg class="sah-spark sah-spark--primary" viewBox="0 0 200 40" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M0.0 36.0 L100.0 4.0 L200.0 20.0" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path><path d="M0.0 36.0 L100.0 4.0 L200.0 20.0 L200.0 40 L0 40 Z" fill="currentColor" fill-opacity="0.1"></path></svg>"`;
+
+exports[`superadmin sparkline rendering characterization > system health keeps its rendered markup 1`] = `"<svg class="sah-spark sah-spark--primary" viewBox="0 0 200 40" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M0.0 36.0 L100.0 4.0 L200.0 20.0" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path><path d="M0.0 36.0 L100.0 4.0 L200.0 20.0 L200.0 40 L0 40 Z" fill="currentColor" fill-opacity="0.1"></path></svg>"`;

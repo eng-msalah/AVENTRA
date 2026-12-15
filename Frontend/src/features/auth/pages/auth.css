@@ -1,0 +1,1024 @@
+/* ============================================================
+   Auth: "mission control" login screen.
+
+   Two-column dark console: a left showcase (gradient surface,
+   radar-grid backdrop, animated flight map, trust strip) and a
+   right sign-in panel. Self-contained palette (`--login-*`) and
+   type scale, deliberately independent from the dashboard theme
+   (see styles/tokens.css) — the console is always dark.
+
+   Layout follows the design's 12-column grid: one column below
+   `lg`, 6/6 columns above it. Physical left/right values are
+   expressed as logical properties so the Arabic (RTL) layout
+   mirrors correctly; only true gradients/pseudo-element corners
+   need an explicit `html[dir='rtl']` override.
+   ============================================================ */
+
+html:has(.login-page),
+body:has(.login-page) {
+  overflow: hidden;
+}
+
+.login-page {
+  overflow: hidden;
+
+  /* --- Surfaces --- */
+  --login-surface-container-lowest: #060e20;
+  --login-surface-container-low: #131b2e;
+  --login-surface-container: #171f33;
+  --login-surface-container-high: #222a3d;
+  --login-surface-container-highest: #2d3449;
+
+  /* --- Text / outline --- */
+  --login-on-surface: #dae2fd;
+  --login-on-surface-variant: #bfc7d2;
+  --login-outline: #89929b;
+  --login-outline-variant: #3f4850;
+
+  /* --- Accents --- */
+  --login-primary-container: #3198dc;
+  --login-primary-fixed-dim: #93ccff;
+  --login-on-primary-container: #002c47;
+  --login-secondary: #4fdbc8;
+  --login-secondary-container: #04b4a2;
+  --login-secondary-fixed: #71f8e4;
+  --login-on-secondary: #003731;
+  --login-tertiary: #7bd0ff;
+  --login-error: #ffb4ab;
+  --login-error-container: #93000a;
+
+  /* --- Type (design scale: value / line-height) --- */
+  --login-fs-headline: 2.25rem;
+  --login-fs-headline-lh: 2.75rem;
+  --login-fs-headline-sm: 1.25rem;
+  --login-fs-headline-sm-lh: 1.75rem;
+  --login-fs-body: 0.875rem;
+  --login-fs-body-lh: 1.5rem;
+  --login-fs-body-sm: 0.75rem;
+  --login-fs-body-sm-lh: 1.25rem;
+  --login-fs-caps: 0.6875rem;
+  --login-fs-caps-lh: 1rem;
+  --login-fs-telemetry: 0.8125rem;
+  --login-fs-telemetry-lh: 1.25rem;
+
+  /* Space Grotesk / Hanken Grotesk fall back to the app's Arabic face. */
+  --login-font-headline: var(--font-space);
+  --login-font-body: var(--font-hanken);
+
+  min-height: 100dvh;
+  color: var(--login-on-surface);
+  background-color: var(--login-surface-container-lowest);
+  font-family: var(--login-font-body);
+  font-size: var(--login-fs-body);
+  line-height: var(--login-fs-body-lh);
+  animation: page-enter 0.3s ease-out;
+}
+
+.login-page ::selection {
+  background-color: var(--login-primary-container);
+  color: var(--login-on-primary-container);
+}
+
+/* ============================================================
+   Grid shell
+   ============================================================ */
+
+.login-page__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100dvh;
+  background-color: var(--login-surface-container-lowest);
+}
+
+/* ============================================================
+   Left showcase
+   ============================================================ */
+
+.login-showcase {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* justify-content: space-between; */
+  /* gap: var(--space-8); */
+  overflow: hidden;
+  padding: var(--space-8);
+  color: var(--login-on-surface);
+  background-image: linear-gradient(
+    135deg,
+    var(--login-surface-container-low) 0%,
+    var(--login-surface-container) 50%,
+    var(--login-surface-container-high) 100%
+  );
+}
+
+@media (max-width: 1023.98px) {
+  .login-showcase {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .login-showcase {
+    padding: var(--space-12);
+  }
+}
+@media (min-width: 1024px) {
+  .login-page__grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .login-showcase,
+  .login-panel {
+    grid-column: span 6;
+  }
+  /* .login-showcase {
+    padding: var(--space-16);
+  } */
+  /* Above `lg` the grid row height governs both sections; a forced 100dvh on
+     the panel would overflow the row on short viewports.
+
+     `min-height` on the grid only sets a floor, so a short viewport still let
+     the showcase's intrinsic height (~737px of layers plus padding) grow the row
+     past `100dvh` and hand the document a scrollbar that appeared once webfonts
+     swapped in. Clamping the row to an exact `100dvh` keeps the shell
+     viewport-sized at every height; the panel becomes the scroll container when
+     the form cannot fit, so the page itself never scrolls. */
+  .login-page__grid {
+    min-height: 0;
+    height: 100dvh;
+  }
+
+  .login-showcase,
+  .login-panel {
+    min-height: 0;
+  }
+
+  .login-showcase__layer {
+    min-height: 0;
+  }
+
+  .login-panel {
+    overflow-y: auto;
+  }
+
+  /* --- Wavy edge where the showcase meets the panel ---
+
+     That edge undulates instead of running straight.
+     Drawn as a filled shape in a flat colour rather than
+     as a `mask` on the showcase itself: a mask image has to cover the whole
+     element, and a 150px wave tile repeated on a ~660px column would either have
+     to be stretched (scaling the wave amplitude with the viewport) or would leave
+     the remainder of the column unmasked and therefore invisible.
+
+     The filler is painted in the panel's own colour (`--login-surface-container-low`)
+     rather than the page background, so the form reads as flowing into the showcase
+     behind the wavy edge instead of leaving a dark seam along it. It is a flat
+     colour because the panel is flat. `z-index: calc(var(--z-base) + 1)` puts it
+     above the content layers so the wave trims the dots, glows and illustration
+     too, not just the gradient.
+
+     The bite is at most 36px deep, inside the 48px content padding, so it never
+     reaches the trust strip or the art. The tile is a square 150x150 viewBox
+     rendered at `mask-size: 150px 150px` -> 1:1, so the curve is undistorted at
+     any viewport size. The path is a half-cosine per segment (cubic Hermite with
+     exact analytic slopes); `x'(0) = x'(150) = 0`, so it tiles C1-continuously
+     with no corner at the seam, and `repeat-y` gives ~6 periods per 900px.
+
+     `inset-inline-end` keeps the strip on the edge shared with the panel in both
+     directions (the 6/6 grid mirrors in RTL); the wave itself is asymmetric, so
+     RTL flips it rather than inheriting the mirror for free. */
+  .login-showcase::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: calc(var(--z-base) + 1);
+    width: 150px;
+    pointer-events: none;
+    background-color: var(--login-surface-container-low);
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 150'%3E%3Cpath d='M150 0C150 12.5 141.42 25 132 37.5C122.58 50 114 62.5 114 75C114 87.5 122.58 100 132 112.5C141.42 125 150 137.5 150 150Z' fill='%23000'/%3E%3C/svg%3E");
+    -webkit-mask-size: 150px 150px;
+    -webkit-mask-repeat: repeat-y;
+    -webkit-mask-position: right top;
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 150'%3E%3Cpath d='M150 0C150 12.5 141.42 25 132 37.5C122.58 50 114 62.5 114 75C114 87.5 122.58 100 132 112.5C141.42 125 150 137.5 150 150Z' fill='%23000'/%3E%3C/svg%3E");
+    mask-size: 150px 150px;
+    mask-repeat: repeat-y;
+    mask-position: right top;
+  }
+  /* The wave bites from the strip's right; mirror it so in RTL it bites from the
+     strip's left, which is the edge that then faces the panel. */
+  html[dir='rtl'] .login-showcase::after {
+    transform: scaleX(-1);
+  }
+}
+
+/* Decorative layers (behind the content, clipped by overflow: hidden) */
+.login-showcase__dots {
+  position: absolute;
+  inset: 0;
+  opacity: 0.15;
+  pointer-events: none;
+  background-image: radial-gradient(var(--login-primary-fixed-dim) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.login-showcase__glow {
+  position: absolute;
+  width: 24rem;
+  height: 24rem;
+  border-radius: var(--radius-full);
+  pointer-events: none;
+  filter: blur(64px);
+}
+.login-showcase__glow--secondary {
+  top: -6rem;
+  inset-inline-start: -6rem;
+  background-color: rgba(4, 180, 162, 0.2);
+}
+.login-showcase__glow--primary {
+  bottom: -6rem;
+  inset-inline-end: -6rem;
+  background-color: rgba(49, 152, 220, 0.15);
+}
+
+.login-showcase__layer {
+  position: relative;
+  z-index: var(--z-base);
+}
+
+.login-showcase__top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* --- Status badge --- */
+.login-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: fit-content;
+  padding: var(--space-1_5) var(--space-3);
+  border-radius: var(--radius-full);
+  background-color: var(--login-surface-container-highest);
+  box-shadow: var(--shadow-sm);
+}
+.login-badge__dot {
+  width: var(--space-2);
+  height: var(--space-2);
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background-color: var(--login-secondary);
+  animation: login-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.login-caps {
+  font-family: var(--login-font-headline);
+  font-size: var(--login-fs-caps);
+  line-height: var(--login-fs-caps-lh);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.login-badge__label {
+  color: var(--login-secondary-fixed);
+  letter-spacing: 0.1em;
+}
+
+/* --- Headline + lede --- */
+.login-showcase__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 28rem;
+}
+.login-showcase__heading {
+  margin: 0;
+  font-family: var(--login-font-headline);
+  font-size: var(--login-fs-headline);
+  line-height: var(--login-fs-headline-lh);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--login-on-surface);
+}
+.login-showcase__text {
+  margin: 0;
+  color: var(--login-on-surface-variant);
+}
+
+/* --- Flight map --- */
+.login-showcase__art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* margin-block: var(--space-8);
+  padding-block: var(--space-4); */
+}
+.login-map {
+  position: relative;
+  width: 100%;
+  max-width: 32rem;
+  color: var(--login-primary-fixed-dim);
+}
+.login-map__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.login-map__label {
+  fill: var(--login-on-surface-variant);
+  font-family: var(--login-font-headline);
+  font-size: 10px;
+}
+
+/* --- Trust strip --- */
+.login-trust {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: 1rem;
+  background-color: rgba(34, 42, 61, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+.login-trust__main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.login-trust__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background-color: rgba(79, 219, 200, 0.1);
+  color: var(--login-secondary);
+}
+.login-trust__copy {
+  min-width: 0;
+}
+.login-trust__title {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--login-font-headline);
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.login-trust__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 2px 0 0;
+  font-size: var(--login-fs-body-sm);
+  line-height: var(--login-fs-body-sm-lh);
+  letter-spacing: -0.01em;
+  color: var(--login-on-surface-variant);
+}
+.login-trust__dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background-color: var(--login-secondary);
+}
+.login-trust__aside {
+  display: none;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  padding-inline-start: var(--space-3);
+  text-align: end;
+}
+@media (min-width: 640px) {
+  .login-trust__aside {
+    display: flex;
+  }
+}
+.login-trust__scope {
+  font-size: var(--login-fs-body-sm);
+  line-height: var(--login-fs-body-sm-lh);
+  letter-spacing: -0.01em;
+  color: var(--login-secondary-fixed);
+  white-space: nowrap;
+}
+.login-trust__scope-sub {
+  color: var(--login-outline);
+  white-space: nowrap;
+  font-size: 0.625rem;
+  line-height: 1rem;
+}
+
+/* ============================================================
+   Right panel (sign-in)
+   ============================================================ */
+
+.login-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-8);
+  min-height: 100dvh;
+  padding: var(--space-8);
+  color: var(--login-on-surface);
+  background-color: var(--login-surface-container-low);
+}
+@media (min-width: 768px) {
+  .login-panel {
+    padding: var(--space-12);
+  }
+}
+
+.login-panel__main,
+.login-panel__foot {
+  width: 100%;
+  max-width: 32rem;
+  margin-inline: auto;
+}
+.login-panel__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.login-panel__foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  /* margin-top: var(--space-6); */
+  /* padding-top: var(--space-8); */
+}
+
+/* --- Brand row (logo + portal label + language toggle) --- */
+.login-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.login-panel__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.login-brand__logo {
+  width: auto;
+  height: 2.25rem;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+.login-brand__logo--text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-full);
+  background-color: var(--login-surface-container-highest);
+  color: var(--login-on-surface);
+  font-family: var(--login-font-headline);
+  font-size: var(--login-fs-body-sm);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+/* Product wordmark next to the Aviora mark. */
+.login-brand__name {
+  flex-shrink: 0;
+  font-family: var(--login-font-headline);
+  font-size: var(--login-fs-headline-sm);
+  line-height: var(--login-fs-headline-sm-lh);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--login-on-surface);
+}
+.login-panel__lang {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background-color: var(--login-surface-container-high);
+  color: var(--login-secondary-fixed);
+  font-size: var(--login-fs-telemetry);
+  line-height: var(--login-fs-telemetry-lh);
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.login-panel__lang:hover {
+  background-color: var(--login-surface-container-highest);
+}
+.login-panel__lang-dot {
+  width: var(--space-2);
+  height: var(--space-2);
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background-color: var(--login-secondary-fixed);
+  animation: login-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* --- Intro --- */
+.login-panel__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1_5);
+  padding-top: var(--space-4);
+}
+.login-eyebrow {
+  color: var(--login-secondary);
+  letter-spacing: 0.12em;
+}
+.login-title {
+  margin: 0;
+  font-family: var(--login-font-headline);
+  font-size: var(--login-fs-headline);
+  line-height: var(--login-fs-headline-lh);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  /* Explicit: base.css sets `color` on every h1, and a direct declaration
+     always beats inheritance from .login-panel — without this the heading
+     renders in the app theme's --color-text on the login panel. */
+  color: var(--login-on-surface);
+}
+.login-lede {
+  margin: 0;
+  color: var(--login-on-surface-variant);
+}
+
+/* --- Alerts --- */
+.login-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2_5);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(251, 191, 36, 0.32);
+  background-color: rgba(251, 191, 36, 0.1);
+  font-size: var(--login-fs-body);
+  line-height: var(--login-fs-body-lh);
+  font-weight: 500;
+  color: #fde68a;
+}
+.login-alert--error {
+  border-color: rgba(255, 180, 171, 0.32);
+  background-color: rgba(147, 0, 10, 0.35);
+  color: var(--login-error);
+}
+.login-alert__icon {
+  flex-shrink: 0;
+  margin-top: 3px;
+  font-size: 18px;
+}
+
+/* --- Form --- */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding-top: var(--space-3);
+}
+
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1_5);
+}
+.login-field__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.login-label {
+  color: var(--login-on-surface-variant);
+}
+
+.login-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+/* Email/password values stay LTR even in the Arabic layout, so the leading and
+   trailing controls are pinned to physical sides (not logical insets) — otherwise
+   they jump to the opposite edge of the field when the language changes. */
+.login-control__icon {
+  position: absolute;
+  left: var(--space-4);
+  display: flex;
+  color: var(--login-outline);
+  pointer-events: none;
+}
+.login-input {
+  width: 100%;
+  height: 3.25rem;
+  padding: 0 var(--space-4);
+  padding-left: var(--space-12);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  background-color: var(--login-surface-container);
+  color: var(--login-on-surface);
+  font-family: var(--login-font-body);
+  font-size: var(--login-fs-body);
+  line-height: var(--login-fs-body-lh);
+  box-shadow: var(--shadow-sm);
+  outline: none;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+.login-input--password {
+  padding-right: var(--space-12);
+}
+.login-input::placeholder {
+  color: rgba(137, 146, 155, 0.6);
+}
+.login-input:hover {
+  border-color: var(--login-outline-variant);
+}
+.login-input:focus {
+  background-color: var(--login-surface-container-high);
+  border-color: var(--login-secondary);
+}
+/* Email/password values stay LTR even in the Arabic layout. */
+.login-input--ltr {
+  direction: ltr;
+  text-align: start;
+}
+/* html[dir='rtl'] .login-input--ltr {
+  text-align: right;
+} */
+
+.login-visibility {
+  position: absolute;
+  right: var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--login-outline);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.login-visibility:hover {
+  color: var(--login-on-surface);
+}
+
+/* --- Remember me --- */
+.login-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-1);
+}
+.login-remember {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  cursor: pointer;
+  user-select: none;
+}
+/* Custom checkbox: the real input covers the box (so clicks, keyboard and
+   screen readers are unchanged) while the tick is drawn from borders. */
+.login-checkbox {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.login-checkbox__input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.login-checkbox__box {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 1.5px solid var(--login-outline);
+  border-radius: var(--radius-sm);
+  background-color: var(--login-surface-container-high);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.login-checkbox__box::after {
+  content: '';
+  width: 0.5rem;
+  height: 0.25rem;
+  margin-top: -0.125rem;
+  border-bottom: 2px solid var(--login-on-secondary);
+  border-left: 2px solid var(--login-on-secondary);
+  opacity: 0;
+  transform: rotate(-45deg) scale(0.5);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+.login-remember:hover .login-checkbox__box {
+  border-color: var(--login-secondary-fixed);
+}
+.login-checkbox__input:checked + .login-checkbox__box {
+  background-color: var(--login-secondary);
+  border-color: var(--login-secondary);
+}
+.login-checkbox__input:checked + .login-checkbox__box::after {
+  opacity: 1;
+  transform: rotate(-45deg) scale(1);
+}
+.login-checkbox__input:focus-visible + .login-checkbox__box {
+  outline: 2px solid var(--login-primary-fixed-dim);
+  outline-offset: 2px;
+}
+.login-remember__label {
+  font-size: var(--login-fs-body-sm);
+  line-height: var(--login-fs-body-sm-lh);
+  letter-spacing: 0.01em;
+  color: var(--login-on-surface-variant);
+  transition: color 0.15s ease;
+}
+.login-remember:hover .login-remember__label {
+  color: var(--login-on-surface);
+}
+
+/* --- Submit + keyboard hint --- */
+.login-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+}
+.login-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-4) var(--space-6);
+  border-radius: var(--radius-full);
+  background-image: linear-gradient(
+    to right,
+    var(--login-secondary-container) 0%,
+    var(--login-secondary) 50%,
+    var(--login-primary-container) 100%
+  );
+  color: var(--login-on-secondary);
+  font-family: var(--login-font-headline);
+  font-size: var(--login-fs-headline-sm);
+  line-height: var(--login-fs-headline-sm-lh);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: 0 10px 24px rgba(4, 180, 162, 0.22);
+  cursor: pointer;
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.1s ease,
+    opacity 0.2s ease;
+}
+html[dir='rtl'] .login-submit {
+  background-image: linear-gradient(
+    to left,
+    var(--login-secondary-container) 0%,
+    var(--login-secondary) 50%,
+    var(--login-primary-container) 100%
+  );
+}
+.login-submit:hover:not(:disabled) {
+  box-shadow: 0 12px 28px rgba(79, 219, 200, 0.32);
+  transform: scale(1.01);
+}
+.login-submit:active:not(:disabled) {
+  transform: scale(0.99);
+}
+.login-submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+/* Explicit box: the shared Spinner has no intrinsic width/height, and the
+   design's arrow glyph is a 20px box. */
+.login-submit__icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+html[dir='rtl'] .login-submit__icon {
+  transform: scaleX(-1);
+}
+
+/* --- Super Admin access + legal line --- */
+.login-panel__bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+  font-size: var(--login-fs-body-sm);
+  line-height: var(--login-fs-body-sm-lh);
+  color: var(--login-on-surface-variant);
+}
+@media (min-width: 640px) {
+  .login-panel__bottom {
+    flex-direction: row;
+  }
+}
+.login-superadmin {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--login-secondary);
+  font-size: var(--login-fs-body-sm);
+  line-height: var(--login-fs-body-sm-lh);
+  font-weight: 500;
+  text-underline-offset: 4px;
+  transition: color 0.15s ease;
+}
+.login-superadmin:hover {
+  color: var(--login-secondary-fixed);
+  text-decoration: underline;
+}
+.login-superadmin__arrow {
+  font-size: 16px;
+  transition: transform 0.15s ease;
+}
+html[dir='rtl'] .login-superadmin__arrow {
+  transform: scaleX(-1);
+}
+.login-legal {
+  margin: 0;
+  color: var(--login-outline);
+  text-align: center;
+}
+
+.login-legal-links {
+  margin: 0.25rem 0 0;
+  text-align: center;
+}
+
+.login-legal-links a {
+  color: var(--login-outline);
+  font-size: var(--login-body-sm, 0.75rem);
+  text-decoration: none;
+  transition: color 200ms ease;
+}
+
+.login-legal-links a:hover {
+  color: var(--login-on-surface);
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+
+@media (max-width: 639.98px) {
+  .login-panel__bottom {
+    text-align: center;
+  }
+}
+
+/* bp-keep: 480/481 1px-hole seam (merging shifts integer-480 output) */
+@media (max-width: 480px) {
+  .login-showcase,
+  .login-panel {
+    padding: var(--space-6) var(--space-5);
+  }
+  /* Below ~360px the 2.25rem/1.75rem headline no longer fits one line. */
+  .login-showcase__heading,
+  .login-title {
+    font-size: 1.75rem;
+    line-height: 2.25rem;
+    letter-spacing: -0.02em;
+  }
+  .login-trust {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .login-panel__head {
+    flex-wrap: wrap;
+  }
+}
+
+/* ============================================================
+   Motion — flight map + status indicators
+   ============================================================ */
+
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -40;
+  }
+}
+@keyframes beacon-ping {
+  0% {
+    r: 4px;
+    opacity: 0.9;
+    stroke-width: 1.5px;
+  }
+  100% {
+    r: 22px;
+    opacity: 0;
+    stroke-width: 0.5px;
+  }
+}
+@keyframes shimmer-glow {
+  0%,
+  100% {
+    opacity: 0.35;
+    filter: drop-shadow(0 0 2px rgba(79, 219, 200, 0.3));
+  }
+  50% {
+    opacity: 0.95;
+    filter: drop-shadow(0 0 8px rgba(147, 204, 255, 0.85));
+  }
+}
+@keyframes waypoint-blink {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+@keyframes login-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes login-ping {
+  75%,
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+.login-map .flight-trail {
+  stroke-dasharray: 6 6;
+  animation: dash-flow 2.4s linear infinite;
+}
+.login-map .beacon-ping {
+  animation: beacon-ping 2.6s cubic-bezier(0.2, 0.8, 0.4, 1) infinite;
+  transform-origin: center;
+}
+.login-map .beacon-ping-delay {
+  animation: beacon-ping 2.6s cubic-bezier(0.2, 0.8, 0.4, 1) infinite;
+  animation-delay: 1.3s;
+  transform-origin: center;
+}
+.login-map .arc-shimmer {
+  animation: shimmer-glow 4s ease-in-out infinite;
+}
+.login-map .waypoint-pulse {
+  animation: waypoint-blink 2.5s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Honour the OS "reduce motion" setting: keep the composition, drop the loops. */
+@media (prefers-reduced-motion: reduce) {
+  .login-map .flight-trail,
+  .login-map .beacon-ping,
+  .login-map .beacon-ping-delay,
+  .login-map .arc-shimmer,
+  .login-map .waypoint-pulse,
+  .login-badge__dot,
+  .login-panel__lang-dot {
+    animation: none;
+  }
+  .login-page {
+    animation: none;
+  }
+  .login-submit:hover:not(:disabled),
+  .login-submit:active:not(:disabled) {
+    transform: none;
+  }
+  .login-checkbox__box,
+  .login-checkbox__box::after,
+  .login-remember__label {
+    transition: none;
+  }
+}

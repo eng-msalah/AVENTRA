@@ -1,0 +1,351 @@
+/* ============================================================
+   Aviora design tokens — single source of truth for the
+   internal orange/navy SaaS dashboard theme.
+   Color, spacing, radius and shadow values should come from a
+   variable defined here. Font-family and typography tokens are
+   centralized in public/fonts/fonts.css. Semantic status colors
+   (success/warning/danger/info) stay meaning-driven and are NOT
+   re-themed.
+   The login page and invoice/voucher print templates use their
+   own fixed `--login-*` / `--invoice-*` palettes and are left
+   untouched.
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   RESPONSIVE BREAKPOINT SCALE (single documented scale)
+   ------------------------------------------------------------
+   Canonical steps (min-width, px), mobile-first:
+
+       480   sm   small phone -> large phone
+       640   md   phone -> large phone / small tablet
+       768   lg   tablet portrait
+      1024   xl   tablet landscape / small desktop (app-shell: fixed sidebar)
+      1280  xxl   desktop
+
+   Rules:
+   1. Prefer `min-width` queries on a canonical step above.
+   2. The `max-width` twin of a canonical step is the step minus 0.02px
+      (e.g. `(max-width: 639.98px)`) so it never overlaps its `min-width`
+      counterpart and never drops a fractional width.
+   3. The JavaScript mirror of this scale is `hooks/breakpoints.ts`
+      (`BREAKPOINTS`, `minWidth`, `maxWidthTwin`, `SHELL_DESKTOP_QUERY`).
+      `prefers-*`, `print`, reduced-motion and min/max-height queries are
+      out of scope and are left untouched.
+   4. The non-canonical widths below were checked and kept: each encodes a
+      real layout seam (or a genuine 1px hole) that cannot be retargeted
+      without changing rendering at an integer viewport width. They carry an
+      inline `bp-keep:` comment at every use.
+
+      - 430px           phone-portrait seam (no canonical step nearby)
+      - 480px / 481px   `max-width:480` + `min-width:481` leaves a 1px hole
+                        at exactly 480px; merging shifts integer-480 output
+      - 520px           superadmin donut seam
+      - 559px / 560px   large-phone seam pair
+      - 640px / 641px   `max-width:640` overlaps the canonical `min-width:640`
+                        step; retargeting changes integer-640 output
+      - 700px / 720px   tablet seam between the 640 and 768 steps
+      - 800px / 820px   tablet-landscape seam
+      - 900px           narrow-desktop seam
+      - 1100px          stat-card 3-up seam (retained by design)
+      - 1199px / 1200px wide-desktop 2-up vs 3-up seam
+      - 1300px / 1440px ultra-wide seams
+   ------------------------------------------------------------ */
+
+:root {
+  color-scheme: light;
+
+  /* --- Design-system brand tokens (canonical names) --- */
+  --accent-primary: #ff6b35;       /* aviora orange */
+  --accent-primary-strong: #f25a20;
+  --accent-primary-soft: #fff0ea;
+  --accent-primary-ink: #c2410c;   /* deep orange for on-soft text */
+  --accent-secondary: #1a1f36;     /* deep navy */
+  --accent-secondary-soft: #eef0f6;
+  --accent-secondary-ink: #232a4d;
+  --track-neutral: #e4e4ea;
+  --bg-page: #f2f2f5;
+  --bg-card: #ffffff;
+
+  /* --- Brand / accent (legacy aliases, consumed app-wide) --- */
+  --color-primary: var(--accent-primary);
+  --color-primary-strong: var(--accent-primary-strong);
+  --color-primary-soft: var(--accent-primary-soft);
+  --color-primary-ink: var(--accent-primary-ink);
+
+  /* --- Surfaces --- */
+  --color-bg: var(--bg-page);
+  --color-surface: var(--bg-card);
+  --color-surface-muted: #f7f7fa;
+  --color-border: #ebebf0;
+  --color-border-strong: #dcdce6;
+
+  /* --- Dark navigation / master panels (navy) --- */
+  --color-panel-dark: var(--accent-secondary);
+  --color-panel-dark-alt: var(--accent-secondary-ink);
+
+  /* --- Text (contrast is the rule: dark text only on light
+       backgrounds, light text only on dark backgrounds) --- */
+  --color-text: var(--accent-secondary);
+  --color-text-muted: #5c6070;
+  --color-text-faint: #676c7e;
+  --color-text-on-dark: #ffffff;
+  --color-text-on-dark-muted: #c8cdd9;
+  --color-text-on-dark-soft: #9aa1b0;
+
+  /* --- Control boundaries + focus (WCAG 1.4.11 >= 3:1) ---
+     `--color-field-border` is the visible boundary for inputs/selects/
+     date pickers and is deliberately darker than the decorative
+     `--color-border-strong`. `--color-on-brand` is the label ink used on
+     bright brand fills (orange primary / red danger) where white would
+     fall below 4.5:1. `--color-focus-visible` is the focus indicator,
+     kept >= 3:1 against every surface it can appear over. */
+  --color-field-border: #868a9c;
+  --color-on-brand: #12151f;
+  --color-focus-visible: #c2410c;
+
+  /* --- Semantic status colors (payment states, alerts) --- */
+  --color-success: #10b981;
+  --color-success-soft: #d1fae5;
+  --color-success-ink: #047857;
+  --color-warning: #f59e0b;
+  --color-warning-soft: #fef3c7;
+  --color-warning-ink: #b45309;
+  --color-danger: #ef4444;
+  --color-danger-soft: #fee2e2;
+  --color-danger-ink: #b91c1c;
+  --color-info: #3b82f6;
+  --color-info-soft: #dbeafe;
+  --color-info-ink: #1d4ed8;
+
+  /* --- Extra accents for summary icons --- */
+  --color-sky: #0ea5e9;
+  --color-sky-soft: #e0f2fe;
+  --color-violet: var(--accent-secondary); /* secondary = navy */
+  --color-violet-soft: var(--accent-secondary-soft);
+
+  /* --- Chrome: sticky header, scrims --- */
+  --color-header-bg: rgba(255, 255, 255, 0.85);
+  --color-scrim: rgba(15, 23, 42, 0.5);
+  --color-scrim-strong: rgba(26, 26, 46, 0.6);
+  --color-focus-ring: rgba(255, 107, 53, 0.25);
+  --color-focus-ring-danger: rgba(239, 68, 68, 0.25);
+
+
+  /* --- Spacing scale (rem). Use these instead of magic numbers. --- */
+  --space-0: 0px;
+  --space-px: 1px;
+  --space-0_5: 0.125rem; /* 2px */
+  --space-1: 0.25rem; /* 4px */
+  --space-1_5: 0.375rem; /* 6px */
+  --space-2: 0.5rem; /* 8px */
+  --space-2_5: 0.625rem; /* 10px */
+  --space-3: 0.75rem; /* 12px */
+  --space-3_5: 0.875rem; /* 14px */
+  --space-4: 1rem; /* 16px */
+  --space-5: 1.25rem; /* 20px */
+  --space-6: 1.5rem; /* 24px */
+  --space-7: 1.75rem; /* 28px */
+  --space-8: 2rem; /* 32px */
+  --space-9: 2.25rem; /* 36px */
+  --space-10: 2.5rem; /* 40px */
+  --space-11: 2.75rem; /* 44px */
+  --space-12: 3rem; /* 48px */
+  --space-14: 3.5rem; /* 56px */
+  --space-16: 4rem; /* 64px */
+
+  /* --- Form controls ---
+     ONE shared height for every single-line form field (plain inputs,
+     ModernSelect triggers, entity-picker triggers, date pickers). Custom
+     field components must fit their internal content into this box so any
+     two fields sitting side-by-side always align at the same height. */
+  --form-field-height: var(--space-11); /* 44px */
+
+  /* --- Border radius --- */
+  --radius-sm: 0.375rem; /* 6px */
+  --radius: 0.5rem; /* 8px */
+  --radius-md: 0.5rem; /* 8px — alias of --radius */
+  --radius-lg: 0.75rem; /* 12px */
+  --radius-xl: 1rem; /* 16px */
+  --radius-2xl: 1.375rem; /* 22px */
+  --radius-full: 9999px;
+
+  /* --- Shadows (soft, elevation-based) --- */
+  --shadow-sm: 0 1px 2px rgba(26, 31, 54, 0.05);
+  --shadow: 0 4px 12px rgba(26, 31, 54, 0.07);
+  --shadow-lg: 0 8px 24px rgba(26, 31, 54, 0.1);
+  --shadow-xl: 0 12px 40px rgba(26, 31, 54, 0.16);
+  --shadow-primary: 0 2px 8px rgba(242, 90, 32, 0.35);
+
+  /* --- Glass (on-dark) button tokens --- */
+  --color-glass-bg: rgba(255, 255, 255, 0.12);
+  --color-glass-hover: rgba(255, 255, 255, 0.22);
+  --color-glass-border: rgba(255, 255, 255, 0.16);
+  --color-glass-active: rgba(255, 255, 255, 0.28);
+  --color-glass-strong: rgba(255, 255, 255, 0.4);
+
+  /* --- Typography --- */
+  --text-xs: 0.75rem; /* 12px */
+  --text-sm: 0.875rem; /* 14px */
+  --text-base: 1rem; /* 16px */
+  --text-lg: 1.125rem; /* 18px */
+  --text-xl: 1.25rem; /* 20px */
+  --text-2xl: 1.5rem; /* 24px */
+  --text-3xl: 1.875rem; /* 30px */
+
+  /* --- Font size: extra small (tooltips, table heads) --- */
+  --text-2xs: 0.6875rem; /* 11px */
+
+  /* --- Fluid type scale (clamp) ------------------------------------
+     One documented type ramp so text stays legible from a 320px phone
+     up to a wide desktop, instead of a fixed px size patched per media
+     query. Each step is `clamp(min, preferred, max)`:
+       - `min`  is the 320px value,
+       - `max`  is the value at the wide end and is reached by ~1024px,
+     so **desktop typography (>= 1024px) is identical to the static
+     `--text-*` value it replaces** while small screens get a size that
+     fits without horizontal overflow.
+     The clamp() form reuses the pattern already present in this app
+     (e.g. the hero stat below). Use these for page/heading hierarchy;
+     keep the fixed `--text-*` tokens for dense controls, tables and
+     anything that must not reflow.
+
+       step         320px   1024px   typical use
+       display      28px    36px     page h1 / hero titles
+       heading      20px    24px     section titles
+       subheading   16px    18px     card / dialog titles
+       body         15px    16px     running text
+       small        13px    14px     secondary text, metadata
+       caption      11px    12px     labels, captions, overlines      */
+  --fs-display: clamp(1.75rem, 1.4rem + 1.75vw, 2.25rem); /* 28 -> 36px */
+  --fs-heading: clamp(1.25rem, 1.1rem + 0.9vw, 1.5rem); /* 20 -> 24px */
+  --fs-subheading: clamp(1rem, 0.875rem + 0.5vw, 1.125rem); /* 16 -> 18px */
+  --fs-body: clamp(0.9375rem, 0.9rem + 0.2vw, 1rem); /* 15 -> 16px */
+  --fs-small: clamp(0.8125rem, 0.8rem + 0.1vw, 0.875rem); /* 13 -> 14px */
+  --fs-caption: clamp(0.6875rem, 0.66rem + 0.15vw, 0.75rem); /* 11 -> 12px */
+  /* Hero stat number: kept verbatim from the original one-off so the
+     migration to this scale is bit-identical. */
+  --fs-stat-hero: clamp(1.5rem, 4.5vw, 2.4rem); /* 24 -> 38.4px */
+
+  /* Line-heights paired with the ramp. Unitless so they track each
+     fluid step; `display`/`heading` are tight, `body` is Arabic-safe. */
+  --lh-display: 1.22;
+  --lh-heading: 1.33;
+  --lh-body: 1.5;
+
+  /* --- Fluid block-gap scale ---------------------------------------
+     Vertical rhythm between stacked blocks. `min` at 320px, `max` at
+     the wide end (reached by ~1024px); desktop is unchanged from the
+     equivalent fixed `--space-*` step. */
+  --gap-block-sm: clamp(0.75rem, 0.6rem + 0.75vw, 1rem); /* 12 -> 16px */
+  --gap-block-md: clamp(1rem, 0.75rem + 1.25vw, 1.5rem); /* 16 -> 24px */
+  --gap-block-lg: clamp(1.5rem, 1.25rem + 1.25vw, 2rem); /* 24 -> 32px */
+
+  /* --- Z-index scale --- */
+  --z-base: 1;
+  --z-dropdown: 40;
+  --z-sticky: 42;
+  --z-overlay: 44;
+  --z-drawer: 45;
+  --z-modal: 50;
+  --z-header: 60;
+
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-black: 800;
+}
+
+/* ============================================================
+   Dark mode — every themeable token gets a dark equivalent,
+   scoped under the `data-theme="dark"` attribute set on <html>.
+   The client-facing invoice/voucher templates keep their own
+   fixed `--invoice-*` palette (index.css) and are NOT re-themed.
+   ============================================================ */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* --- Design-system brand tokens (dark equivalents) --- */
+  --accent-primary: #ff7a47;
+  --accent-primary-strong: #ff8f63;
+  --accent-primary-soft: rgba(255, 122, 71, 0.16);
+  --accent-primary-ink: #ffa37e;
+  --accent-secondary: #2a3356;
+  --accent-secondary-soft: #232948;
+  --accent-secondary-ink: #323c63;
+  --track-neutral: #2c3148;
+  --bg-page: #10121b;
+  --bg-card: #191c2b;
+
+  /* --- Brand / accent (brightened for dark-card legibility) --- */
+  --color-primary: var(--accent-primary);
+  --color-primary-strong: var(--accent-primary-strong);
+  --color-primary-soft: var(--accent-primary-soft);
+  --color-primary-ink: var(--accent-primary-ink);
+
+  /* --- Surfaces --- */
+  --color-bg: var(--bg-page);
+  --color-surface: var(--bg-card);
+  --color-surface-muted: #20243a;
+  --color-border: #2a2f46;
+  --color-border-strong: #363c58;
+
+  /* --- Dark navigation / master panels (kept navy so the
+       master list still reads as a raised panel on the dark page) --- */
+  --color-panel-dark: var(--accent-secondary);
+  --color-panel-dark-alt: var(--accent-secondary-ink);
+
+  /* --- Text --- */
+  --color-text: #ececf4;
+  --color-text-muted: #a2a7ba;
+  --color-text-faint: #8b90a3;
+  --color-text-on-dark: #ffffff;
+  --color-text-on-dark-muted: #c9cedd;
+  --color-text-on-dark-soft: #9aa1b0;
+
+  /* --- Control boundaries + focus (WCAG 1.4.11 >= 3:1) --- */
+  --color-field-border: #707690;
+  --color-on-brand: #12151f;
+  --color-focus-visible: #ff7a47;
+
+  /* --- Semantic status colors (desaturated chip bg + bright text) --- */
+  --color-success: #34d399;
+  --color-success-soft: #0e2a20;
+  --color-success-ink: #6ee7b7;
+  --color-warning: #fbbf24;
+  --color-warning-soft: #2a2110;
+  --color-warning-ink: #fcd34d;
+  --color-danger: #f87171;
+  --color-danger-soft: #311418;
+  --color-danger-ink: #fca5a5;
+  --color-info: #60a5fa;
+  --color-info-soft: #10233f;
+  --color-info-ink: #93c5fd;
+
+  /* --- Extra accents for summary icons --- */
+  --color-sky: #38bdf8;
+  --color-sky-soft: #0d2332;
+  --color-violet: var(--accent-secondary); /* secondary = navy */
+  --color-violet-soft: var(--accent-secondary-soft);
+
+  /* --- Chrome: sticky header, scrims --- */
+  --color-header-bg: rgba(27, 27, 42, 0.85);
+  --color-scrim: rgba(7, 7, 15, 0.6);
+  --color-scrim-strong: rgba(10, 10, 20, 0.72);
+  --color-focus-ring: rgba(255, 122, 71, 0.38);
+  --color-focus-ring-danger: rgba(248, 113, 113, 0.32);
+
+  /* --- Shadows (deeper, black-based for dark surfaces) --- */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-xl: 0 12px 40px rgba(0, 0, 0, 0.6);
+  --shadow-primary: 0 2px 8px rgba(255, 138, 99, 0.4);
+
+  /* --- Glass (on-dark) button tokens --- */
+  --color-glass-bg: rgba(255, 255, 255, 0.08);
+  --color-glass-hover: rgba(255, 255, 255, 0.14);
+  --color-glass-border: rgba(255, 255, 255, 0.1);
+  --color-glass-active: rgba(255, 255, 255, 0.18);
+  --color-glass-strong: rgba(255, 255, 255, 0.28);
+}

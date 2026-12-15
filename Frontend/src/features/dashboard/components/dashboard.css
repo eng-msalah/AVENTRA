@@ -1,0 +1,188 @@
+/* ============================================================
+   Dashboard page: summary cards + charts + employee performance.
+   ============================================================ */
+
+.dash-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.dash-heading__title {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+}
+@media (min-width: 640px) {
+  .dash-heading__title {
+    font-size: var(--text-2xl);
+  }
+}
+.dash-heading__subtitle {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+@media (min-width: 640px) {
+  .dash-heading__subtitle {
+    font-size: var(--text-base);
+  }
+}
+
+.dash-loading {
+  text-align: center;
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
+}
+
+/* Warning strip for missing exchange rates */
+.summary-alert {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-warning-soft);
+  background-color: var(--color-warning-soft);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-warning-ink);
+  margin-bottom: var(--space-4);
+}
+
+/* Chart cards */
+.chart-card {
+  padding: var(--space-4);
+}
+.chart-card__title {
+  margin-bottom: var(--space-4);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+}
+.chart-holder {
+  height: 16rem;
+  width: 100%;
+}
+@media (min-width: 640px) {
+  .chart-holder {
+    height: 18rem;
+  }
+}
+
+/* Employee performance */
+.perf-card {
+  padding: var(--space-4);
+}
+@media (min-width: 640px) {
+  .perf-card {
+    padding: var(--space-5);
+  }
+}
+.perf-card > * + * {
+  margin-top: var(--space-4);
+}
+.perf-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.perf-card__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+}
+.perf-card__hint {
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
+}
+.perf-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+@media (min-width: 768px) {
+  .perf-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.perf-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-muted);
+  padding: var(--space-3);
+}
+.perf-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-ink);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
+.perf-row__body {
+  flex: 1;
+  min-width: 0;
+}
+.perf-row__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.perf-name {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.perf-count {
+  flex-shrink: 0;
+  background-color: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+.perf-amounts {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+.perf-profit {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  color: var(--color-success);
+}
+.perf-profit-usd {
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
+}
+.perf-bar {
+  margin-top: var(--space-1_5);
+  height: 6px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background-color: var(--color-border);
+}
+.perf-bar__fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background-color: var(--color-success);
+}

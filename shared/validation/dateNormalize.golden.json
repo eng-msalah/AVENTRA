@@ -1,0 +1,20 @@
+[
+  { "id": "date-only-iso", "input": "2024-03-05", "expectedWeb": "2024-03-05", "expectedServer": "2024-03-05" },
+  { "id": "date-only-trimmed", "input": " 2024-03-05 ", "expectedWeb": "2024-03-05", "expectedServer": "2024-03-05" },
+  { "id": "month-first-slash", "input": "3/5/2024", "expectedWeb": "2024-03-05", "expectedServer": "2024-03-05" },
+  { "id": "month-first-dash", "input": "12-31-2024", "expectedWeb": "2024-12-31", "expectedServer": "2024-12-31" },
+  { "id": "utc-date-boundary", "input": { "$date": "2024-01-01T00:30:00+02:00" }, "expectedWeb": "2023-12-31", "expectedServer": "2023-12-31" },
+  { "id": "utc-year-boundary", "input": { "$date": "2023-12-31T23:30:00-02:00" }, "expectedWeb": "2024-01-01", "expectedServer": "2024-01-01" },
+  { "id": "leap-day-valid", "input": "2024-02-29", "expectedWeb": "2024-02-29", "expectedServer": "2024-02-29" },
+  { "id": "leap-day-invalid", "input": "2023-02-29", "expectedWeb": null, "expectedServer": "2023-02-29" },
+  { "id": "impossible-month-end", "input": "4/31/2024", "expectedWeb": null, "expectedServer": "4/31/2024" },
+  { "id": "iso-datetime-string-not-supported", "input": "2024-03-05T12:00:00Z", "expectedWeb": null, "expectedServer": "2024-03-05T12:00:00Z" },
+  { "id": "offset-datetime-string-not-supported", "input": "2024-01-01T00:30:00+02:00", "expectedWeb": null, "expectedServer": "2024-01-01T00:30:00+02:00" },
+  { "id": "empty-string", "input": "", "expectedWeb": null, "expectedServer": null },
+  { "id": "whitespace-string", "input": "   ", "expectedWeb": null, "expectedServer": "   " },
+  { "id": "malformed-string", "input": "tomorrow", "expectedWeb": null, "expectedServer": "tomorrow" },
+  { "id": "null-input", "input": null, "expectedWeb": null, "expectedServer": null },
+  { "id": "undefined-input", "input": { "$undefined": true }, "expectedWeb": null, "expectedServer": null },
+  { "id": "unsupported-number", "input": 42, "expectedWeb": null, "expectedServer": 42 },
+  { "id": "utc-date-object", "input": { "$date": "2024-02-29T23:30:00-02:00" }, "expectedWeb": "2024-03-01", "expectedServer": "2024-03-01" }
+]

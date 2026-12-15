@@ -1,0 +1,79 @@
+/* Shared area-chart chrome used by the dashboard revenue chart and the
+   client-profile spend chart. Kept unscoped so it works outside `.dash-root`. */
+
+.dash-chart__plot {
+  pointer-events: none;
+}
+
+.dash-chart__y-tick,
+.dash-chart__x-tick {
+  font-family: var(--font-space);
+}
+
+.dash-chart__dot {
+  transition: r 0.15s ease;
+}
+
+.dash-chart__current-line {
+  stroke-linecap: round;
+}
+
+.area-chart .recharts-tooltip-wrapper,
+.dash-chart .recharts-tooltip-wrapper {
+  z-index: 4;
+}
+
+.dash-chart__ph {
+  width: 100%;
+  height: 100%;
+}
+
+.dash-chart__empty {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  border-block: 1px solid rgb(255 255 255 / 0.08);
+  color: var(--c-on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.dash-chart__tooltip {
+  display: flex;
+  min-width: 9rem;
+  max-width: min(16rem, calc(100vw - 2rem));
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid rgb(79 219 200 / 0.25);
+  border-radius: 0.625rem;
+  background: rgb(19 27 46 / 0.97);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  color: var(--c-on-surface-variant);
+  font-family: var(--font-space);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  overflow-wrap: break-word;
+}
+
+.dash-chart__tooltip strong {
+  color: var(--c-on-surface);
+  font-weight: 600;
+}
+
+.dash-chart__tooltip span:nth-child(2) {
+  color: var(--c-secondary);
+  font-weight: 600;
+}
+
+.dash-chart__tooltip-progress {
+  align-self: flex-start;
+  padding: 0.125rem 0.4375rem;
+  border: 1px dashed rgb(113 248 228 / 0.45);
+  border-radius: var(--radius-full);
+  color: var(--c-secondary-fixed);
+  font-size: 0.625rem;
+  line-height: 1rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}

@@ -1,0 +1,185 @@
+/* ------------------------------------------------------------------ */
+/*  ProfileBanner — shared navy banner for Client / Employee / Hotel   */
+/* ------------------------------------------------------------------ */
+
+.pb-banner {
+  position: relative;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(120deg, #2a5079 0%, #1e3a5f 55%, #162c49 100%);
+  color: #ffffff;
+  box-shadow: var(--shadow-sm);
+}
+
+.pb-banner__content {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  max-width: 100%;
+  padding: var(--space-5) var(--space-5) var(--space-6);
+}
+@media (min-width: 640px) {
+  .pb-banner__content {
+    padding: var(--space-7);
+  }
+}
+
+/* Optional decorative art layer */
+.pb-banner__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  border-radius: inherit;
+  overflow: hidden;
+}
+html[dir='rtl'] .pb-banner__art {
+  transform: scaleX(-1);
+}
+
+/* ---- Eyebrow ---- */
+.pb-banner__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-on-dark-soft);
+}
+.pb-banner__eyebrow-icon {
+  color: var(--accent-primary);
+}
+.pb-banner__eyebrow-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-text-on-dark-soft);
+  opacity: 0.7;
+}
+
+/* ---- Head row ---- */
+.pb-banner__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-5);
+  margin-top: var(--space-4);
+}
+
+/* ---- Identity (avatar + text) ---- */
+.pb-banner__identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3_5);
+  min-width: 0;
+}
+.pb-banner__identity-text {
+  min-width: 0;
+}
+.pb-banner__title {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-black);
+  line-height: 1.15;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 640px) {
+  .pb-banner__title {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+  }
+}
+.pb-banner__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: var(--space-0_5) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-on-dark-muted);
+}
+.pb-banner__meta-sep {
+  margin-inline: var(--space-1_5);
+  color: var(--color-text-on-dark-soft);
+}
+
+/* ---- Side (badge + actions) ---- */
+.pb-banner__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+/* bp-keep: 559/560 large-phone seam */
+@media (max-width: 559px) {
+  .pb-banner__side {
+    width: 100%;
+    align-items: flex-start;
+  }
+}
+.pb-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+/* bp-keep: 559/560 large-phone seam */
+@media (max-width: 559px) {
+  .pb-banner__actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .pb-banner__actions > .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ---- Avatar (shared across all profiles) ---- */
+.pb-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background-image: linear-gradient(135deg, var(--color-primary), var(--color-primary-strong));
+  color: #fff;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-black);
+  box-shadow: var(--shadow);
+}
+/* Agency logo shown inside the avatar circle (same brand as the shell chrome). */
+.pb-avatar__logo {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: contain;
+  background-color: #ffffff;
+  padding: var(--space-1_5);
+}
+
+/* ---- Ghost button (used inside banner actions) ---- */
+.pb-banner__btn {
+  border-radius: var(--radius-full);
+}
+.pb-banner__btn--ghost {
+  background-color: var(--color-glass-bg);
+  border: 1px solid var(--color-glass-border);
+  color: #ffffff;
+}
+.pb-banner__btn--ghost:hover:not(:disabled) {
+  background-color: var(--color-glass-hover);
+  border-color: var(--color-glass-strong);
+  color: #ffffff;
+}
+
+/* ---- Badge icon helper ---- */
+.pb-banner__count-icon {
+  display: inline-block;
+  vertical-align: -2px;
+}
