@@ -1,9 +1,10 @@
-/**
+﻿/**
  * Backend API configuration for MERN stack.
  * Set via environment variable VITE_API_URL (see .env.example) to pin a fixed
- * or remote backend. Without it, the API base is derived from the host the
- * page is served from (same host, port 5000), so it keeps working whether you
- * browse via `localhost` or any machine IP — no stale-IP problem.
+ * or remote backend. Without it, production builds default to the Railway
+ * deployment and development derives the API base from the host the page is
+ * served from (same host, port 8000), so local dev keeps working whether you
+ * browse via `localhost` or any machine IP.
  *
  * This module is the only place the web app reads the environment: every
  * build-time flag and every `VITE_*` value is resolved here and handed to the
@@ -18,7 +19,12 @@
  */
 export const IS_DEV: boolean = Boolean(import.meta.env?.DEV);
 
+const PRODUCTION_API_URL = 'https://aventra.up.railway.app/api';
+
 function detectApiUrl(): string {
+  if (import.meta.env.PROD) {
+    return PRODUCTION_API_URL;
+  }
   if (typeof window !== 'undefined') {
     return `${window.location.protocol}//${window.location.hostname}:8000/api`;
   }
@@ -55,11 +61,11 @@ export const FAQ_API_DOCS_URL = publicEnv('VITE_API_DOCS_URL');
 /**
  * ARCH-006 / FRONTEND-005: per-collection delta sync.
  *
- * On (default) — pushes send only the collections that changed since the last
+ * On (default) ï¿½?" pushes send only the collections that changed since the last
  * successful push, and `state_updated` pings carry the changed slices so a
  * client re-fetches only those via `GET /api/state?slices=...` instead of the
  * whole dataset.
- * Off (`VITE_DELTA_SYNC=0/false/no/off`) — the app falls back to the legacy
+ * Off (`VITE_DELTA_SYNC=0/false/no/off`) ï¿½?" the app falls back to the legacy
  * whole-state behaviour: every push sends the full snapshot and every ping
  * re-pulls it. The server treats both shapes identically, so the two modes are
  * wire-compatible and the fallback stays available.
@@ -89,7 +95,7 @@ export function resolveUploadUrl(url?: string | null): string {
       return `${new URL(API_URL).origin}${parsed.pathname}${parsed.search}${parsed.hash}`;
     }
   } catch {
-    // Not a parseable absolute URL — leave untouched.
+    // Not a parseable absolute URL ï¿½?" leave untouched.
   }
   return value;
 }
