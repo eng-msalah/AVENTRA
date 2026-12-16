@@ -122,3 +122,73 @@ test('corsMisconfigWarning is emitted only for an empty allowlist outside produc
 test('exposes the env var name', () => {
   assert.equal(CORS_ORIGIN_ENV_VAR, 'CORS_ORIGIN');
 });
+
+// ---------------------------------------------------------------------------
+// Origin rejection: explicit 403, never a plain Error (which became HTTP 500)
+// ---------------------------------------------------------------------------
+
+test('corsOriginDeniedError is a 403 AppError with the CORS_ORIGIN_DENIED code', async () => {
+  const { corsOriginDeniedError, CORS_ORIGIN_DENIED_CODE } = await import('./corsGuard.js');
+  const { AppError } = await import('../../errors/AppError.js');
+  const err = corsOriginDeniedError();
+  assert.ok(err instanceof AppError);
+  assert.equal(err.statusCode, 403);
+  assert.equal(err.code, CORS_ORIGIN_DENIED_CODE);
+  assert.equal(CORS_ORIGIN_DENIED_CODE, 'CORS_ORIGIN_DENIED');
+});
+
+test('corsOriginDeniedError message does not echo the attacker-supplied origin', async () => {
+  const { corsOriginDeniedError } = await import('./corsGuard.js');
+  assert.doesNotMatch(corsOriginDeniedError().message, /evil\.example/);
+});
+
+test('corsOriginCallback allows listed origins and origin-less requests', async () => {
+  const { corsOriginCallback } = await import('./corsGuard.js');
+  const env = { NODE_ENV: 'production' };
+  const cb = corsOriginCallback(['https://app.example.com'], env);
+  const results = [];
+  cb('https://app.example.com', (err, ok) => results.push(['listed', err, ok]));
+  cb(undefined, (err, ok) => results.push(['no-origin', err, ok]));
+  assert.deepEqual(results, [
+    ['listed', null, true],
+    ['no-origin', null, true],
+  ]);
+});
+
+test('corsOriginCallback passes a 403 error (not a plain Error) for unlisted origins', async () => {
+  const { corsOriginCallback } = await import('./corsGuard.js');
+  const env = { NODE_ENV: 'production' };
+  const cb = corsOriginCallback(['https://app.example.com'], env);
+  let received;
+  cb('https://evil.example.com', (err, ok) => {
+    received = { err, ok };
+  });
+  assert.equal(received.ok, undefined, 'must not allow the origin');
+  assert.equal(received.err.statusCode, 403);
+  assert.equal(received.err.code, 'CORS_ORIGIN_DENIED');
+});
+
+test('exact origin matching: scheme, port, case and trailing slash are all significant', () => {
+  const env = { NODE_ENV: 'production' };
+  const allowed = ['https://app.example.com'];
+  assert.equal(isOriginAllowed('https://app.example.com', allowed, env), true);
+  assert.equal(isOriginAllowed('http://app.example.com', allowed, env), false, 'scheme');
+  assert.equal(isOriginAllowed('https://app.example.com:8443', allowed, env), false, 'port');
+  assert.equal(isOriginAllowed('https://APP.example.com', allowed, env), false, 'case');
+  assert.equal(isOriginAllowed('https://app.example.com/', allowed, env), false, 'trailing slash');
+  assert.equal(isOriginAllowed('https://app.example.com.evil.com', allowed, env), false, 'suffix');
+});
+
+test('exact matching rejects Vercel preview domains unless listed explicitly', () => {
+  const env = { NODE_ENV: 'production' };
+  const allowed = ['https://aventra-orpin.vercel.app'];
+  assert.equal(isOriginAllowed('https://aventra-orpin.vercel.app', allowed, env), true);
+  assert.equal(isOriginAllowed('https://aventra-git-feature-x.vercel.app', allowed, env), false);
+});
+
+test('parseAllowedOrigins keeps a comma-separated multi-origin list exact', () => {
+  assert.deepEqual(
+    parseAllowedOrigins({ CORS_ORIGIN: 'https://a.example.com,https://b.example.com/' }),
+    ['https://a.example.com', 'https://b.example.com/'],
+  );
+});

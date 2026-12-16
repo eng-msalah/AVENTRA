@@ -25,6 +25,8 @@
  */
 
 import { envSource } from '../env.js';
+import { AppError } from '../../errors/AppError.js';
+import { HTTP } from '../constants.js';
 
 export const CORS_ORIGIN_ENV_VAR = 'CORS_ORIGIN';
 
@@ -80,6 +82,34 @@ export function isOriginAllowed(origin, allowedOrigins = [], env = envSource()) 
   if (isProduction(env)) return false;
   if (isTestEnv(env)) return true;
   return isLocalhostOrigin(origin);
+}
+
+/** Error code carried by a CORS origin rejection (HTTP 403). */
+export const CORS_ORIGIN_DENIED_CODE = 'CORS_ORIGIN_DENIED';
+
+/**
+ * Error passed to the cors() origin callback for a disallowed origin.
+ *
+ * It must be an AppError with statusCode 403: a plain Error reaches the global
+ * errorHandler without a status and becomes HTTP 500. Passing `cb(null, false)`
+ * instead is unsafe: cors then skips its headers and calls next(), so the
+ * request still reaches routing and application handlers. The message is
+ * deliberately generic and does not echo the attacker-supplied Origin.
+ */
+export function corsOriginDeniedError() {
+  return new AppError('Origin not allowed', HTTP.STATUS_FORBIDDEN, CORS_ORIGIN_DENIED_CODE);
+}
+
+/**
+ * Builds the `origin` option for cors(). Allowed origins (and requests with no
+ * Origin header) pass through; every other origin is refused with a 403 error
+ * so the request never reaches a route handler.
+ */
+export function corsOriginCallback(allowedOrigins = [], env = envSource()) {
+  return function origin(requestOrigin, cb) {
+    if (isOriginAllowed(requestOrigin, allowedOrigins, env)) return cb(null, true);
+    return cb(corsOriginDeniedError());
+  };
 }
 
 /**
