@@ -36,7 +36,9 @@ export function validateCookieCsrf(req, sessionId) {
   if (!UNSAFE.has(String(req.method || '').toUpperCase())) return true;
   const origin = requestOrigin(req);
   if (!origin || !isTrustedOrigin(origin)) return false;
-  if (String(req.headers['sec-fetch-site'] || '').toLowerCase() === 'cross-site') return false;
+  // Sec-Fetch-Site may be "cross-site" for legitimate deployments where the
+  // frontend and API are on different sites (e.g. Vercel + Railway). The
+  // explicit Origin allowlist + per-session CSRF token are the CSRF boundary.
   const supplied = req.headers[HEADER];
   const expected = csrfTokenForSession(sessionId);
   if (typeof supplied !== 'string' || !expected) return false;

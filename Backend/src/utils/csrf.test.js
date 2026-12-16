@@ -18,7 +18,9 @@ test('CSRF token is bound to session and accepts only trusted unsafe browser req
   assert.equal(validateCookieCsrf({ ...request, headers: { ...request.headers, 'x-csrf-token': '' } }, 'session-1'), false);
   assert.equal(validateCookieCsrf({ ...request, headers: { 'x-csrf-token': csrf } }, 'session-1'), false);
   assert.equal(validateCookieCsrf({ ...request, headers: { ...request.headers, origin: 'https://evil.example' } }, 'session-1'), false);
-  assert.equal(validateCookieCsrf({ ...request, headers: { ...request.headers, 'sec-fetch-site': 'cross-site' } }, 'session-1'), false);
+  // Cross-site is allowed when Origin is explicitly trusted and the CSRF token is valid
+  // (needed for split frontend/API deployments, e.g. Vercel + Railway).
+  assert.equal(validateCookieCsrf({ ...request, headers: { ...request.headers, 'sec-fetch-site': 'cross-site' } }, 'session-1'), true);
 });
 
 test('safe methods need no CSRF token; login origin allowlist rejects hostile sites', () => {
