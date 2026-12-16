@@ -137,6 +137,9 @@ export const env = {
 
     /** How long MongoDB waits for a usable server during a connection attempt. */
     serverSelectionTimeoutMs: (fallback) => parseEnvInteger('MONGODB_SERVER_SELECTION_TIMEOUT_MS', fallback),
+
+    /** Optional comma-separated DNS servers for mongodb+srv SRV/TXT lookup (e.g. 8.8.8.8,1.1.1.1). */
+    dnsServers: () => parseEnvString('MONGODB_DNS_SERVERS'),
   },
 
   /**

@@ -26,6 +26,11 @@ export function createApp() {
 
   const app = express();
 
+  // Behind Railway/other reverse proxies, trust the first proxy hop so
+  // req.secure, req.ip, and secure-cookie handling reflect the real client
+  // connection (TLS terminates at the proxy).
+  app.set('trust proxy', 1);
+
   const allowedOrigins = parseAllowedOrigins();
 
   const corsWarning = corsMisconfigWarning();

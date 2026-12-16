@@ -20,6 +20,7 @@ export const ENV_SCHEMA = Object.freeze({
     requiredInProduction: true,
   },
   JWT_SECRET: { type: 'string', minLength: 32, requiredInProduction: true, secret: true },
+  MONGODB_DNS_SERVERS: { type: 'string', label: 'comma-separated DNS server IPs' },
 
   // Numeric settings.
   PORT: { type: 'integer', defaultValue: 8000, min: 0 },
