@@ -5,7 +5,7 @@ import { assertAuthDisabledAllowed } from '../config/guards/authGuard.js';
 import {
   assertCorsConfigured,
   parseAllowedOrigins,
-  isOriginAllowed,
+  corsOriginCallback,
   corsMisconfigWarning,
 } from '../config/guards/corsGuard.js';
 import { notFound, errorHandler } from '../http/middleware/errors.js';
@@ -43,12 +43,12 @@ export function createApp() {
   // CORS middleware. With CORS_ORIGIN unset the API only accepts localhost in
   // development (any Origin in the test suite); production must configure an
   // explicit allowlist (enforced above), so unlisted origins are rejected.
+  // A disallowed origin is refused with a 403 AppError (CORS_ORIGIN_DENIED), not
+  // a plain Error (which the errorHandler would turn into a 500). The request is
+  // never allowed to continue to routing, so no route handler runs for it.
   app.use(
     cors({
-      origin(origin, cb) {
-        if (isOriginAllowed(origin, allowedOrigins)) return cb(null, true);
-        return cb(new Error(`Origin ${origin} not allowed by CORS`));
-      },
+      origin: corsOriginCallback(allowedOrigins),
       // Browser API and protected media requests carry the HttpOnly session cookie.
       credentials: true,
     }),
